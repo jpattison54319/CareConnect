@@ -1,51 +1,126 @@
+/* Button set 334:5689. Stroke stays inside the surface, including at fractional width. */
 .button {
-  min-height: var(--cc-control-height);
-  padding: var(--cc-control-padding);
-  border: var(--cc-border-width) solid var(--cc-color-control-border);
-  border-radius: var(--cc-control-radius);
-  background: var(--cc-color-surface);
-  color: var(--cc-color-text);
-  font: inherit;
-  font-size: var(--cc-font-size-small);
-  font-weight: var(--cc-font-weight-emphasis);
+  --button-ink: var(--cc-brand-700);
+  --button-stroke: 0px;
+  --button-press-inset: 1px;
+  --button-height: 50px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 96px;
+  min-block-size: var(--button-height);
+  max-inline-size: 100%;
+  gap: var(--cc-space-8);
+  padding: var(--cc-space-12) calc(var(--cc-space-12) + var(--button-stroke));
+  border: 0;
+  border-radius: var(--cc-radius-8);
+  background: transparent;
+  color: var(--button-ink);
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-m);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--cc-weight-medium);
+  line-height: var(--cc-line-height-body-m);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--button-fill);
+  box-shadow: inset 0 0 0 var(--button-stroke) var(--button-stroke-color, currentColor);
+  pointer-events: none;
+}
+
+.button:is(:hover, :active):enabled {
   cursor: pointer;
-  transition: border-color var(--cc-interaction-duration), background-color var(--cc-interaction-duration);
-}
-
-.secondary:hover:enabled {
-  border-color: var(--cc-color-control-border-hover);
-  background: var(--cc-color-surface-muted);
-}
-
-.secondary:active:enabled {
-  border-color: var(--cc-color-action);
-  background: var(--cc-color-surface-muted);
 }
 
 .button:focus-visible {
   outline: var(--cc-focus-width) solid var(--cc-color-focus);
-  outline-offset: var(--cc-focus-offset);
+  outline-offset: var(--cc-focus-offset, 2px);
 }
 
 .primary {
-  border-color: var(--cc-color-action);
-  background: var(--cc-color-action);
-  color: var(--cc-color-on-action);
+  --button-ink: var(--cc-grayscale-0);
+  --button-fill: var(--cc-brand-700);
 }
 
-.primary:hover:enabled {
-  border-color: var(--cc-color-action-hover);
-  background: var(--cc-color-action-hover);
+.secondary {
+  --button-fill: var(--cc-grayscale-0);
+  --button-stroke: 1.5px;
+  --button-press-inset: -0.5px;
 }
 
-.primary:active:enabled {
-  border-color: var(--cc-color-action-active);
-  background: var(--cc-color-action-active);
+.tertiary {
+  --button-fill: transparent;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconOnly {
+  --button-press-inset: 1px;
+  inline-size: var(--button-height);
+  min-inline-size: var(--button-height);
+  padding: 0;
+}
+
+.compact {
+  --button-height: 48px;
+  --button-press-inset: 0px;
+  padding-block: 0;
+}
+
+.button:is(:active, [data-preview-pressed]):enabled {
+  --button-ink: var(--cc-brand-500);
+}
+
+.button.primary:is(:active, [data-preview-pressed]):enabled {
+  --button-ink: var(--cc-grayscale-0);
+  --button-fill: var(--cc-brand-500);
+}
+
+/* Preserve the hit target and neighboring layout while the surface changes height on press. */
+.button.standard:active:enabled::before {
+  inset-block: var(--button-press-inset);
+}
+
+.button.standard[data-preview-pressed]:enabled {
+  min-block-size: calc(var(--button-height) - 2 * var(--button-press-inset));
+}
+
+.button.standard[data-preview-pressed]:enabled::before {
+  inset-block: 0;
 }
 
 .button:disabled {
-  border-color: var(--cc-color-border);
-  background: var(--cc-color-surface-muted);
-  color: var(--cc-color-disabled-text);
+  --button-fill: var(--cc-grayscale-100);
+  --button-ink: var(--cc-grayscale-600);
   cursor: not-allowed;
+}
+
+.tertiary:disabled {
+  --button-fill: transparent;
+}
+
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid ButtonText;
+  }
+
+  .button:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
 }

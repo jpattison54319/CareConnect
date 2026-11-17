@@ -1,43 +1,50 @@
-.field {
-  display: grid;
-  gap: 0.375rem;
-  width: 100%;
-  font-size: var(--cc-font-size-small);
-  font-weight: var(--cc-font-weight-emphasis);
-}
-
+/* Input Field 556:7846, Empty 556:7824 and Filled 556:7847. */
 .input {
-  min-width: 0;
-  min-height: var(--cc-control-height);
-  width: 100%;
-  padding: var(--cc-control-padding);
-  border: var(--cc-border-width) solid var(--cc-color-control-border);
-  border-radius: var(--cc-control-radius);
-  background: var(--cc-color-surface);
-  color: var(--cc-color-text);
-  font: inherit;
-  font-size: var(--cc-font-size-body);
-  font-weight: var(--cc-font-weight-body);
-  transition: border-color var(--cc-interaction-duration), background-color var(--cc-interaction-duration);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--cc-field-height, 44px);
+  padding: var(--cc-field-padding, 11px 14px);
+  border: var(--cc-field-border-width, 1px) solid var(--cc-field-border, var(--cc-brand-300));
+  border-radius: var(--cc-field-radius, var(--cc-radius-8));
+  background: var(--cc-grayscale-0);
+  color: var(--cc-field-value-color, var(--cc-brand-900));
+  caret-color: currentColor;
+  font-family: var(--cc-field-font, var(--cc-font-body));
+  font-size: var(--cc-field-font-size, var(--cc-font-size-body-s));
+  font-weight: var(--cc-weight-regular);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cc-field-line-height, var(--cc-line-height-body-s));
 }
 
-.input:hover:enabled {
-  border-color: var(--cc-color-control-border-hover);
+.input::placeholder {
+  color: var(--cc-field-placeholder, var(--cc-grayscale-500));
+  opacity: 1;
+}
+
+.input:not(:placeholder-shown),
+.input:hover:enabled,
+.input:active:enabled {
+  border-color: var(--cc-field-filled-border, var(--cc-brand-500));
 }
 
 .input:focus-visible {
   outline: var(--cc-focus-width) solid var(--cc-color-focus);
-  outline-offset: var(--cc-focus-offset);
-}
-
-.input:active:enabled {
-  border-color: var(--cc-color-action);
-  background: var(--cc-color-surface-muted);
+  outline-offset: var(--cc-focus-offset, 2px);
 }
 
 .input:disabled {
   border-color: var(--cc-color-border);
   background: var(--cc-color-surface-muted);
-  color: var(--cc-color-disabled-text);
+  color: var(--cc-color-disabled-text, var(--cc-grayscale-500));
   cursor: not-allowed;
+}
+
+.input:disabled::placeholder {
+  color: var(--cc-color-disabled-text, var(--cc-grayscale-500));
+}
+
+.multiline {
+  display: block;
+  block-size: var(--cc-field-height, 44px);
+  resize: none;
 }

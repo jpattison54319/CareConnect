@@ -1,0 +1,49 @@
+/* S11 Standalone Zip Code 332:5169 with the native caret from S12. */
+.standalone {
+  --cc-field-font: var(--cc-font-legacy, Inter, sans-serif);
+  --cc-field-font-size: var(--cc-font-size-body-m);
+  --cc-field-line-height: 19px;
+  --cc-field-height: 48px;
+  --cc-field-padding: 0 14px 0 40px;
+  --cc-field-border: #000;
+  --cc-field-filled-border: #000;
+  --cc-field-value-color: #000;
+  --cc-field-placeholder: #6b6b6b;
+  --cc-field-radius: 20px;
+  position: relative;
+  max-inline-size: 332px;
+}
+
+.standalone::before {
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline-start: 15px;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  background: #d9d9d9;
+  content: '';
+  pointer-events: none;
+}
+
+.standalone:focus-within {
+  --cc-field-placeholder: transparent;
+}
+
+/* Member hero 613:10689 and guest hero 332:5559 use 180 × 70 Input Field instances. */
+.hero,
+.hero-guest {
+  max-inline-size: 180px;
+}
+
+.hero-guest {
+  --cc-field-label-color: var(--cc-brand-900);
+  --cc-field-border-width: 2px;
+  --cc-field-border: var(--cc-brand-700);
+  --cc-field-filled-border: var(--cc-brand-700);
+  --cc-field-padding: 10px 14px;
+}
+
+.input {
+  min-inline-size: 0;
+}

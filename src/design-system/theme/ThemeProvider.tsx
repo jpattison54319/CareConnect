@@ -2,6 +2,7 @@ import type { CSSProperties, PropsWithChildren } from 'react'
 import { ThemeContext } from './ThemeContext'
 import type { Theme, ThemeTokens } from './theme'
 import styles from './ThemeProvider.module.css'
+import './fonts.css'
 
 type ThemeProviderProps = PropsWithChildren<{ theme: Theme }>
 

@@ -1,0 +1,144 @@
+.example {
+  max-inline-size: 960px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 4vw, 40px) 56px;
+}
+
+.example section {
+  padding-block: 24px;
+  border-block-end: 1px solid var(--cc-color-border);
+}
+
+.example > h1,
+.example section > h2,
+.treatment h3 {
+  margin-block: 0 16px;
+  font-family: var(--cc-font-display);
+  font-weight: var(--cc-weight-semibold);
+}
+
+.example > h1 {
+  font-size: var(--cc-font-size-heading-1);
+  line-height: var(--cc-line-height-heading-1);
+}
+
+.example section > h2 {
+  font-size: var(--cc-font-size-heading-2);
+  line-height: var(--cc-line-height-heading-2);
+}
+
+.treatment h3 {
+  font-size: var(--cc-font-size-heading-3);
+  line-height: var(--cc-line-height-heading-3);
+}
+
+.treatments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(124px, 100%), 1fr));
+  gap: 24px;
+  max-inline-size: 580px;
+}
+
+.treatment {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+}
+
+.treatment h3 {
+  margin-block: 0;
+}
+
+.buttonPair {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.addIcon {
+  inline-size: 20px;
+  block-size: 20px;
+  mask: url('/assets/brand/add.svg') center / contain no-repeat;
+  background: currentColor;
+}
+
+.links {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.triggers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.message {
+  display: block;
+  margin-block-start: 12px;
+  color: var(--cc-color-text-muted);
+}
+
+.message:empty {
+  margin-block-start: 0;
+}
+
+.panelMessage {
+  margin-block: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.searchForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+
+.wide,
+.searchActions {
+  grid-column: 1 / -1;
+}
+
+.searchActions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  min-block-size: 116px;
+}
+
+.inquiryForm {
+  display: grid;
+  gap: 16px;
+}
+
+.inquiryMessage {
+  inline-size: calc(100% + 12px);
+}
+
+.inquiryMessage textarea {
+  resize: none;
+}
+
+@media (max-width: 550px) {
+  .searchForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .searchActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-block-size: auto;
+    padding-block: 8px;
+  }
+
+  .searchActions button:last-child {
+    flex: 1;
+  }
+
+  .inquiryMessage {
+    inline-size: 100%;
+  }
+}

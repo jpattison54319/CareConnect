@@ -1,0 +1,121 @@
+/* Search overlay 638:4111 and 613:10767, inquiry 591:9572, confirmation 602:9983. */
+.dialog {
+  --dialog-width: 720px;
+  --dialog-gap: 20px;
+  --dialog-padding: clamp(20px, 6vw, 32px);
+  position: fixed;
+  inset: 0;
+  inline-size: min(var(--dialog-width), calc(100% - 32px));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 20px;
+  background: var(--cc-grayscale-0);
+  color: var(--cc-brand-900);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 16%);
+}
+
+.dialog:is([data-variant='inquiry'], [data-variant='confirmation']) {
+  --dialog-width: 520px;
+  --dialog-gap: 16px;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.dialog[data-variant='confirmation']::backdrop {
+  background: transparent;
+}
+
+.surface {
+  display: grid;
+  gap: var(--dialog-gap);
+  padding: var(--dialog-padding);
+}
+
+/* Header 638:4113, 613:10769 and 591:9906. */
+.header {
+  --close-inline-offset: -13px;
+  --close-block-offset: -8px;
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding-block: 10px;
+  color: var(--cc-brand-900);
+}
+
+.header.inquiry {
+  --close-inline-offset: -4px;
+}
+
+.header.confirmation {
+  --close-inline-offset: -8px;
+  --close-block-offset: -12px;
+  justify-items: center;
+  gap: 12px;
+  padding-block: 47px 0;
+  text-align: center;
+}
+
+.title,
+.description {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  padding-inline-end: 48px;
+  font-family: var(--cc-font-display);
+  font-size: var(--cc-font-size-heading-1);
+  font-weight: var(--cc-weight-semibold);
+  line-height: var(--cc-line-height-heading-1);
+}
+
+.confirmation .title {
+  padding-inline-end: 0;
+}
+
+.description,
+.close {
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-s);
+  font-weight: var(--cc-weight-regular);
+  line-height: var(--cc-line-height-body-s);
+}
+
+.inquiry .description {
+  max-inline-size: 447px;
+}
+
+.close {
+  position: absolute;
+  inset-block-start: var(--close-block-offset);
+  inset-inline-end: var(--close-inline-offset);
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #000; /* Unbound paint on text layer 638:4117. */
+}
+
+.close:is(:hover, :active):enabled {
+  cursor: pointer;
+}
+
+.close:disabled {
+  color: var(--cc-grayscale-600);
+  cursor: not-allowed;
+}
+
+.close:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: calc(-1 * var(--cc-focus-width));
+}

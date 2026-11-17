@@ -1,0 +1,153 @@
+/* Range component 332:5232, including full and partial tracks 332:5233, 332:5255 and 332:5266. */
+.slider {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 360px;
+  min-block-size: 54px;
+  color: #6b6b6b;
+  font-family: var(--cc-font-legacy, Inter, sans-serif);
+  font-size: var(--cc-font-size-body-m);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.09;
+}
+
+.track,
+.activeTrack {
+  position: absolute;
+  inset-block-start: 29px;
+  block-size: 4px;
+  pointer-events: none;
+}
+
+.track {
+  inset-inline: 10.278% 11.944%;
+  border-radius: var(--cc-radius-8);
+  background: #e5e7eb;
+}
+
+.activeTrack {
+  inset-block-start: 30px;
+  inset-inline: var(--cc-range-min-position) calc(100% - var(--cc-range-max-position));
+  block-size: 2px;
+  background: currentColor;
+}
+
+.slider[data-complete="true"] .activeTrack {
+  inset-block-start: 29px;
+  inset-inline: 11.944%;
+  block-size: 4px;
+}
+
+.control {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 6px;
+  inset-inline-start: calc(11.667% - 24px);
+  inline-size: calc(75.833% + 48px);
+  block-size: 48px;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: grab;
+  pointer-events: none;
+}
+
+.control::-webkit-slider-thumb {
+  inline-size: 48px;
+  block-size: 48px;
+  appearance: none;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.control::-moz-range-thumb {
+  inline-size: 48px;
+  block-size: 48px;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.slider[data-merged-max="true"] .minimum {
+  z-index: 2;
+}
+
+.handle {
+  position: absolute;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  block-size: 48px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.lower {
+  inset-inline-start: var(--cc-range-min-position);
+}
+
+.upper {
+  inset-inline-start: var(--cc-range-max-position);
+}
+
+.amount {
+  block-size: 17px;
+  white-space: nowrap;
+}
+
+.thumb {
+  position: absolute;
+  inset-block-start: 20px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: #000;
+  box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
+}
+
+.lower .thumb {
+  inset-block-start: 21px;
+}
+
+.slider[data-merged="true"] .upper,
+.slider[data-merged="true"][data-merged-max="true"] .lower {
+  visibility: hidden;
+}
+
+.slider[data-merged="true"][data-merged-max="true"] .upper {
+  visibility: visible;
+}
+
+.minimum:hover:enabled ~ .lower .thumb,
+.maximum:hover:enabled ~ .upper .thumb {
+  background: #2b2b2b;
+}
+
+.minimum:active:enabled ~ .lower .thumb,
+.maximum:active:enabled ~ .upper .thumb {
+  background: currentColor;
+}
+
+.slider:has(.minimum:focus-visible) .lower,
+.slider:has(.maximum:focus-visible) .upper {
+  visibility: visible;
+  z-index: 2;
+}
+
+.minimum:focus-visible ~ .lower .thumb,
+.maximum:focus-visible ~ .upper .thumb {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.minimum:disabled ~ .lower .thumb,
+.maximum:disabled ~ .upper .thumb {
+  background: var(--cc-color-disabled-text, var(--cc-grayscale-500));
+}
+
+.control:disabled {
+  cursor: not-allowed;
+}

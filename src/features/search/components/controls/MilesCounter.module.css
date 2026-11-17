@@ -1,0 +1,60 @@
+/* Miles Counter 406:4036, with the 40 px SVGs in their 60 px hit areas. */
+.counter {
+  display: grid;
+  grid-template-columns: minmax(44px, 60px) minmax(43px, max-content) minmax(44px, 60px);
+  justify-content: center;
+  align-items: start;
+  gap: min(7.143%, 24px);
+  inline-size: 100%;
+  max-inline-size: 336px;
+  min-block-size: var(--cc-miles-height, 97px);
+  color: var(--cc-brand-900);
+}
+
+.value {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  text-align: center;
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-l);
+  line-height: var(--cc-line-height-body-l);
+}
+
+.number {
+  font-family: var(--cc-font-display);
+  font-size: var(--cc-font-size-display-l);
+  font-weight: var(--cc-weight-bold);
+  line-height: var(--cc-line-height-display-l);
+  font-variant-numeric: proportional-nums; /* 106:1133 uses Baloo 2's 19px-wide 1. */
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cc-radius-8);
+  background: none;
+  cursor: pointer;
+}
+
+.control:enabled:hover img {
+  filter: brightness(0.94);
+}
+
+.control:enabled:active img {
+  filter: brightness(0.85);
+}
+
+.control:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.control:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

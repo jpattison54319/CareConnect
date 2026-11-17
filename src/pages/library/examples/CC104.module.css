@@ -1,0 +1,72 @@
+.example {
+  display: grid;
+  gap: var(--cc-space-24);
+  inline-size: 100%;
+  max-inline-size: 1100px;
+  margin-inline: auto;
+  padding-inline: var(--cc-space-16);
+}
+
+.example h1,
+.example h2,
+.example h3 {
+  margin: 0;
+}
+
+.section {
+  display: grid;
+  gap: var(--cc-space-16);
+  min-inline-size: 0;
+  padding-block: var(--cc-space-20);
+  border-block-start: var(--cc-border-width) solid var(--cc-color-border);
+}
+
+.fieldGrid,
+.zipGrid,
+.choiceGrid {
+  display: grid;
+  align-items: start;
+  gap: var(--cc-space-24);
+}
+
+.fieldGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+}
+
+.textFields {
+  inline-size: 100%;
+  max-inline-size: 960px;
+}
+
+.zipGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.choiceGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.zipGrid > div,
+.birthDate {
+  display: grid;
+  gap: var(--cc-space-8);
+  min-inline-size: 0;
+}
+
+.birthDate {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 154px), 1fr));
+  gap: min(5%, var(--cc-space-16));
+  max-inline-size: 362px;
+}
+
+.partTime {
+  --cc-option-width: 302px;
+}
+
+.kind {
+  --cc-option-gap: 20.14px;
+}
+
+.schedule {
+  --cc-option-gap: 15.67px;
+}

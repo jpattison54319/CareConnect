@@ -1,0 +1,178 @@
+/* Care type 346:833 uses the authored Inter treatment in the standalone set. */
+.field {
+  --cc-field-font: var(--cc-font-legacy, Inter, sans-serif);
+  --cc-field-gap: var(--cc-space-8);
+  --cc-field-label-weight: var(--cc-weight-semibold);
+  --cc-field-label-color: #1a1a1a;
+  --cc-select-border: #c7c7c7;
+  --cc-select-radius: var(--cc-radius-8);
+  --cc-select-trigger-height: 50px;
+  --cc-select-trigger-padding: 12px;
+  --cc-select-menu-inset: 0px;
+  --cc-select-menu-gap: 4px;
+  --cc-select-menu-border: 1px solid var(--cc-select-border);
+  --cc-select-menu-shadow: 0 4px 12px rgb(0 0 0 / 14%);
+  --cc-select-option-padding: 13px;
+  color: var(--cc-field-label-color);
+  font-family: var(--cc-field-font);
+  font-size: var(--cc-font-size-body-m);
+  line-height: var(--cc-line-height-body-m);
+}
+
+.careType {
+  max-inline-size: 406px;
+}
+
+/* Birth month 430:5697 and birth year 430:5827 share an inset open menu. */
+.birthDate {
+  --cc-field-font: var(--cc-font-body);
+  --cc-field-gap: 6px;
+  --cc-field-label-color: var(--cc-brand-900);
+  --cc-field-label-size: var(--cc-font-size-body-l);
+  --cc-field-label-line: var(--cc-line-height-body-l);
+  --cc-field-label-weight: var(--cc-weight-regular);
+  --cc-select-border: var(--cc-brand-900);
+  --cc-select-radius: var(--cc-radius-12);
+  --cc-select-trigger-height: 48px;
+  --cc-select-trigger-padding: var(--cc-space-16);
+  --cc-select-menu-inset: 4.5px;
+  --cc-select-menu-gap: 0px;
+  --cc-select-menu-border: 0;
+  --cc-select-menu-shadow: 0 8px 20px rgb(0 0 0 / 12%);
+  --cc-select-option-padding: var(--cc-space-16);
+  max-inline-size: 173px;
+  font-size: var(--cc-font-size-body-l);
+  line-height: var(--cc-line-height-body-l);
+}
+
+/* The member and guest advanced-search overlays use the S37 Input Field treatment. */
+.input {
+  --cc-field-font: var(--cc-font-body);
+  --cc-field-gap: 6px;
+  --cc-field-label-color: #000;
+  --cc-field-label-weight: var(--cc-weight-regular);
+  --cc-select-border: var(--cc-brand-300);
+  --cc-select-trigger-height: 44px;
+  --cc-select-trigger-padding: 14px;
+  color: var(--cc-brand-900);
+  font-size: var(--cc-font-size-body-s);
+  line-height: var(--cc-line-height-body-s);
+}
+
+.control {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-space-8);
+  inline-size: 100%;
+  min-block-size: var(--cc-select-trigger-height);
+  padding: 0 var(--cc-select-trigger-padding);
+  border: 1px solid var(--cc-select-border);
+  border-radius: var(--cc-select-radius);
+  background: var(--cc-grayscale-0);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  cursor: pointer;
+}
+
+.trigger img {
+  flex: none;
+}
+
+.birthDate .trigger {
+  gap: 10px;
+  font-weight: var(--cc-weight-semibold);
+}
+
+.birthDate .trigger[data-value="January"] {
+  border-color: #2b2b2b; /* January 430:5733 has an unbound border override. */
+}
+
+.birthDate .trigger[aria-expanded="true"] {
+  border: 2px solid var(--cc-brand-900);
+}
+
+.input .trigger:has(.value[data-placeholder="false"]) {
+  border-color: var(--cc-brand-500);
+}
+
+.input .value[data-placeholder="true"] {
+  color: var(--cc-grayscale-500);
+}
+
+.trigger:hover:enabled {
+  border-color: var(--cc-brand-500);
+}
+
+.trigger:active:enabled {
+  background: var(--cc-color-surface-muted);
+}
+
+.trigger:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.trigger:disabled {
+  border-color: var(--cc-color-border);
+  color: var(--cc-color-disabled-text, var(--cc-grayscale-500));
+  cursor: not-allowed;
+}
+
+.value {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.menu {
+  position: absolute;
+  z-index: 2;
+  inset-inline: var(--cc-select-menu-inset);
+  inset-block-start: calc(100% + var(--cc-select-menu-gap));
+  max-block-size: 70dvh;
+  overflow-y: auto;
+  overscroll-behavior-block: contain;
+  border: var(--cc-select-menu-border);
+  border-radius: var(--cc-select-radius);
+  background: var(--cc-grayscale-0);
+  box-shadow: var(--cc-select-menu-shadow);
+  font-variant-numeric: tabular-nums;
+}
+
+.menu[data-placement="above"] {
+  inset-block: auto calc(100% + var(--cc-select-menu-gap));
+}
+
+.birthDate .menu {
+  padding-block: var(--cc-space-8);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--cc-select-option-padding);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.option:hover:not([aria-disabled="true"]),
+.option[data-active="true"]:not([aria-disabled="true"]) {
+  background: var(--cc-color-surface-muted);
+}
+
+.option:active:not([aria-disabled="true"]) {
+  background: var(--cc-brand-200);
+}
+
+.option[aria-disabled="true"] {
+  color: var(--cc-color-disabled-text, var(--cc-grayscale-500));
+  cursor: not-allowed;
+}

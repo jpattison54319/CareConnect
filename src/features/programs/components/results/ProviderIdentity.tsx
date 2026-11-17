@@ -5,7 +5,7 @@ export type ProviderIdentityProps = {
   name: string
   location?: string
   miles?: number
-  variant?: 'result' | 'heading' | 'compact'
+  variant?: 'result' | 'heading' | 'compact' | 'preview'
   as?: 'h1' | 'h2' | 'h3' | 'span'
   onOpen?: () => void
   className?: string
@@ -20,8 +20,8 @@ export function ProviderIdentity({
   onOpen,
   className = '',
 }: ProviderIdentityProps) {
-  const titleStyle = variant === 'compact'
-    ? { variant: 'body-l', weight: 'bold' } as const
+  const titleStyle = variant === 'compact' || variant === 'preview'
+    ? { variant: variant === 'preview' ? 'body-m' : 'body-l', weight: 'bold' } as const
     : { variant: variant === 'heading' ? 'display-s' : 'heading-1' } as const
   const locationLine = [location, miles === undefined ? undefined : `${miles} miles away`]
     .filter(Boolean)

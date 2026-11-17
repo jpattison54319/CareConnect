@@ -1,0 +1,25 @@
+/* Inquiry controls 591:9914 through 591:9977 and corresponding recipient instances. */
+.form {
+  display: grid;
+  gap: var(--cc-space-16);
+  min-inline-size: 0;
+}
+
+.form .message {
+  inline-size: calc(100% + 12px);
+}
+
+.message textarea {
+  resize: none;
+}
+
+.error {
+  margin: 0;
+  color: var(--cc-error-800);
+}
+
+@media (max-width: 550px) {
+  .form .message {
+    inline-size: 100%;
+  }
+}

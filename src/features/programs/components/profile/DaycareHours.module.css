@@ -1,0 +1,108 @@
+/* 575:2299 and 575:2307 within Daycare / Hours 575:2338. */
+.hours {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 202px;
+  font-family: var(--cc-font-body);
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-space-8);
+  inline-size: 100%;
+  min-block-size: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cc-radius-6);
+  background: transparent;
+  color: var(--cc-grayscale-900);
+  font-family: inherit;
+  font-size: var(--cc-font-size-body-s);
+  font-weight: var(--cc-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cc-line-height-body-s);
+  text-align: start;
+  cursor: pointer;
+}
+
+.today {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trigger img {
+  flex: none;
+}
+
+.trigger:hover:enabled {
+  color: var(--cc-brand-700);
+}
+
+.trigger:active:enabled {
+  background: var(--cc-brand-100);
+}
+
+.trigger:focus-visible,
+.popover:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.trigger:disabled {
+  color: var(--cc-grayscale-500);
+  cursor: not-allowed;
+}
+
+.popover {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  inline-size: min(260px, calc(100vw - 24px));
+  padding: var(--cc-space-16);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--cc-grayscale-200);
+  border-radius: var(--cc-radius-8);
+  background: var(--cc-grayscale-0);
+  color: var(--cc-grayscale-900);
+  font-weight: var(--cc-weight-regular);
+  text-align: start;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 13%);
+}
+
+.popover[data-placement="above"] {
+  inset-block: auto calc(100% + 6px);
+}
+
+.title {
+  margin: 0 0 var(--cc-space-8);
+}
+
+.week,
+.day dd {
+  margin: 0;
+}
+
+.week {
+  display: grid;
+  gap: var(--cc-space-8);
+  font-size: var(--cc-font-size-body-s);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cc-line-height-body-s);
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-space-8);
+  min-block-size: 24px;
+}
+
+.day dt {
+  color: var(--cc-grayscale-700);
+}

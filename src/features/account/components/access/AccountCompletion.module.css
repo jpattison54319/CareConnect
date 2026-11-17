@@ -1,0 +1,43 @@
+/* Guided completion 556:7959 and direct completion 584:8672. */
+.completion {
+  min-block-size: 918px;
+  padding: 121px var(--cc-space-16) var(--cc-space-32);
+  background: var(--cc-color-page);
+  color: var(--cc-brand-900);
+}
+
+.completion[data-path='guided'] {
+  min-block-size: 926px;
+  padding-block-start: 129px;
+}
+
+.completion[data-notice='true'] {
+  padding-block-start: 55px;
+}
+
+.content {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  transform: translateX(-9.5px);
+}
+
+.content h1 {
+  margin: 0;
+  text-align: center;
+}
+
+.content button {
+  inline-size: min(325px, 100%);
+}
+
+@media (max-width: 760px), (max-height: 880px) {
+  .completion.completion {
+    min-block-size: 0;
+    padding-block-start: var(--cc-space-32);
+  }
+
+  .content {
+    transform: none;
+  }
+}

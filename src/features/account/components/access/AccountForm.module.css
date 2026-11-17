@@ -1,0 +1,166 @@
+/* Account frames 556:7507, 556:8128, 584:8629 and 584:8652. */
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-block-size: 926px;
+  padding: 68px 19px 85px;
+  background: var(--cc-color-page);
+  color: var(--cc-brand-900);
+}
+
+.stage[data-mode='login'] {
+  padding-block-start: 83px;
+}
+
+.stage[data-path='guided'] {
+  padding-block-start: 129px;
+}
+
+.stage[data-notice='true'] {
+  padding-block-start: 55px;
+}
+
+.notice {
+  align-self: center;
+  margin-block-end: 28px;
+  transform: translateX(-9.5px);
+}
+
+.intro {
+  text-align: center;
+}
+
+.intro h1,
+.intro p {
+  margin: 0;
+}
+
+.intro p {
+  margin-block-start: -3px;
+}
+
+.stage[data-mode='login'] .intro {
+  min-block-size: 37px;
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  inline-size: min(540px, 100%);
+  min-block-size: 556px;
+  margin-block-start: 37px;
+  padding: 16px 35px;
+  gap: var(--cc-space-20);
+  border: 1px solid var(--cc-brand-300);
+  border-radius: var(--cc-radius-24);
+  background: var(--cc-brand-50);
+}
+
+.stage[data-mode='login'] .panel {
+  min-block-size: 384px;
+  margin-block-start: 28px;
+  transform: translateX(1px);
+}
+
+.divider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  align-items: center;
+  justify-self: center;
+  inline-size: min(416px, 100%);
+  block-size: 24px;
+  color: var(--cc-brand-600);
+  font-family: var(--cc-font-legacy);
+  font-size: 15px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.divider::before,
+.divider::after {
+  block-size: 1px;
+  background: currentColor;
+  content: '';
+}
+
+.accountLink,
+.skip {
+  margin: 0;
+  font-size: var(--cc-font-size-body-s);
+  line-height: var(--cc-line-height-body-s);
+  text-align: center;
+}
+
+.skip {
+  color: var(--cc-brand-600);
+}
+
+.accountLink button,
+.skip button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+}
+
+.accountLink button:is(:hover, :active):enabled,
+.skip button:is(:hover, :active):enabled {
+  color: var(--cc-brand-700);
+  cursor: pointer;
+}
+
+.accountLink button:focus-visible,
+.skip button:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.accountLink button:disabled,
+.skip button:disabled {
+  color: var(--cc-grayscale-600);
+}
+
+.error {
+  margin: 0;
+  color: var(--cc-error-800);
+}
+
+.footer {
+  align-self: stretch;
+  margin-block-start: auto;
+  padding-block-start: var(--cc-space-24);
+}
+
+.footer .back {
+  --cc-brand-700: var(--cc-brand-900);
+  inline-size: min(520px, 100%);
+  border: 1px solid var(--cc-brand-900);
+  border-radius: var(--cc-radius-24);
+  font-family: var(--cc-font-display);
+  font-size: var(--cc-font-size-heading-1);
+  font-weight: var(--cc-weight-semibold);
+  line-height: var(--cc-line-height-heading-1);
+}
+
+@media (max-width: 760px), (max-height: 880px) {
+  .stage.stage {
+    min-block-size: 0;
+    padding-block: var(--cc-space-32);
+  }
+
+  .notice,
+  .stage[data-mode='login'] .panel {
+    transform: none;
+  }
+
+  .panel {
+    padding-inline: var(--cc-space-20);
+  }
+
+  .footer {
+    text-align: center;
+  }
+}

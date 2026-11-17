@@ -1,12 +1,12 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Button } from '../../../design-system/components/button/Button'
-import { Dialog } from '../../../design-system/components/dialog/Dialog'
 import { SiteHeader } from '../../../features/navigation/components/SiteHeader'
 import type { HeaderNavigationItem } from '../../../features/navigation/components/HeaderNavigation'
 import { QuickSearchForm, type QuickSearchSelection } from '../../../features/search/components/entry/QuickSearchForm'
 import { SearchHero } from '../../../features/search/components/entry/SearchHero'
 import { SearchBenefits } from '../../../features/search/components/entry/SearchBenefits'
-import { ZipCodeField } from '../../../features/search/components/controls/ZipCodeField'
+import { SearchCriteriaDialog } from '../../../features/search/components/criteria/SearchCriteriaDialog'
+import { createCriteriaExampleValues, criteriaExampleOptions } from '../criteria-demo'
 import styles from './CC103.module.css'
 
 const views = [
@@ -38,6 +38,7 @@ export default function CC103() {
   const [zipCode, setZipCode] = useState('')
   const [radius, setRadius] = useState(1)
   const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [criteria, setCriteria] = useState(createCriteriaExampleValues)
   const [message, setMessage] = useState('')
   const member = view === 'member'
   const dark = view === 'guest-dark'
@@ -52,7 +53,8 @@ export default function CC103() {
       onClick: (event) => {
         event.preventDefault()
         setActiveId(item.id)
-        setMessage(`${item.label} selected.`)
+        if (member && item.id === 'find') openAdvanced()
+        else setMessage(`${item.label} selected.`)
       },
     }))
 
@@ -64,10 +66,9 @@ export default function CC103() {
     }
   }
 
-  function submitAdvanced(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    submitSearch({ zipCode })
-    setAdvancedOpen(false)
+  function openAdvanced() {
+    setCriteria(previous => ({ ...previous, zipCode }))
+    setAdvancedOpen(true)
   }
 
   return (
@@ -117,7 +118,7 @@ export default function CC103() {
               zipCode={zipCode}
               onZipCodeChange={setZipCode}
               onSubmit={submitSearch}
-              onAdvancedSearch={() => setAdvancedOpen(true)}
+              onAdvancedSearch={openAdvanced}
             />
             {!member && <SearchBenefits />}
           </div>
@@ -125,20 +126,21 @@ export default function CC103() {
         <output className={styles.status} id="cc103-status">{message}</output>
       </div>
 
-      <Dialog
+      <SearchCriteriaDialog
         open={advancedOpen}
-        title="Search"
-        description="Refine your childcare criteria to find the best fit."
-        onClose={() => setAdvancedOpen(false)}
-      >
-        <form className={styles.overlayForm} onSubmit={submitAdvanced}>
-          <ZipCodeField appearance="input" value={zipCode} onValueChange={setZipCode} required />
-          <div className={styles.overlayActions}>
-            <Button onClick={() => setAdvancedOpen(false)}>Go back</Button>
-            <Button variant="primary" type="submit">Search</Button>
-          </div>
-        </form>
-      </Dialog>
+        context={member ? 'member' : 'guest'}
+        values={criteria}
+        options={criteriaExampleOptions}
+        requiredFields={['zipCode']}
+        onFieldChange={(field, value) => setCriteria(previous => ({ ...previous, [field]: value }))}
+        onSubmit={values => {
+          setZipCode(values.zipCode)
+          submitSearch({ zipCode: values.zipCode })
+          setAdvancedOpen(false)
+        }}
+        onBack={() => setAdvancedOpen(false)}
+        onDismiss={() => setAdvancedOpen(false)}
+      />
     </div>
   )
 }

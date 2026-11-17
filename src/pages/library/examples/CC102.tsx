@@ -1,10 +1,12 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Button, IconButton, type ButtonVariant } from '../../../design-system/components/button/Button'
 import { ContextBackLink } from '../../../design-system/components/context-back-link/ContextBackLink'
-import { Dialog, type DialogCloseReason } from '../../../design-system/components/dialog/Dialog'
-import type { DialogVariant } from '../../../design-system/components/dialog/DialogHeader'
+import type { DialogCloseReason } from '../../../design-system/components/dialog/Dialog'
 import { TabGroup, type TabItem } from '../../../design-system/components/tabs/Tabs'
-import { TextField } from '../../../design-system/components/text-field/TextField'
+import { SearchCriteriaDialog } from '../../../features/search/components/criteria/SearchCriteriaDialog'
+import { createCriteriaExampleValues, criteriaExampleOptions } from '../criteria-demo'
+import { ExampleInquiryDialog } from '../ExampleInquiryDialog'
+import { libraryProviders } from '../providers'
 import styles from './CC102.module.css'
 
 const treatments: Array<{ variant: ButtonVariant; label: string }> = [
@@ -22,14 +24,6 @@ const tabs: TabItem[] = [1, 2, 3, 4].map((number) => ({
   panel: <p className={styles.panelMessage}>Tab {number} selected.</p>,
 }))
 
-const dialogCopy = {
-  search: { title: 'Search', description: 'Refine your childcare criteria to find the best fit.' },
-  inquiry: { title: 'Request info', description: 'Ask Primrose School of Canal Winchester about openings, tours, or tuition.' },
-  confirmation: {
-    title: 'Request sent!',
-    description: 'Primrose School of Canal Winchester has received your message and will reach out to you soon.',
-  },
-}
 const closeMessages: Record<DialogCloseReason, string> = {
   closeButton: 'Closed with X.',
   escape: 'Closed with Escape.',
@@ -77,23 +71,13 @@ function ButtonSpecimen({ variant, content, pressed = false, onActivate }: Butto
 export default function CC102() {
   const [activeTab, setActiveTab] = useState('1')
   const [activation, setActivation] = useState('')
-  const [dialog, setDialog] = useState<DialogVariant | null>(null)
+  const [dialog, setDialog] = useState<'search' | 'inquiry' | null>(null)
+  const [criteria, setCriteria] = useState(createCriteriaExampleValues)
   const [dialogStatus, setDialogStatus] = useState('')
-  const variant = dialog ?? 'search'
 
   function dismiss(message: string) {
     setDialog(null)
     setDialogStatus(message)
-  }
-
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    dismiss('Search submitted.')
-  }
-
-  function submitInquiry(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setDialog('confirmation')
   }
 
   return (
@@ -141,54 +125,23 @@ export default function CC102() {
         <output className={styles.message}>{dialogStatus}</output>
       </section>
 
-      <Dialog
-        open={dialog !== null}
-        variant={variant}
-        {...dialogCopy[variant]}
-        onClose={(reason) => dismiss(closeMessages[reason])}
-      >
-        {dialog === 'search' && (
-          <form className={styles.searchForm} onSubmit={submitSearch}>
-            <TextField name="zipcode" label="Zip code" placeholder="Enter your zip code" inputMode="numeric" />
-            <TextField name="distance" label="Distance" placeholder="Select distance" />
-            <TextField name="childAge" label="Child's age" placeholder="Select child's age" />
-            <TextField name="careStart" label="Care start" placeholder="When do you need care?" />
-            <TextField name="careType" label="Care type" placeholder="Daycare center, nanny, etc." />
-            <TextField name="schedule" label="Schedule" placeholder="Select schedule" />
-            <TextField
-              name="tuition"
-              label="Maximum weekly tuition"
-              placeholder="Enter max weekly budget"
-              inputMode="decimal"
-              fieldClassName={styles.wide}
-            />
-            <div className={styles.searchActions}>
-              <Button onClick={() => dismiss('Returned to the search entry.')}>Go back</Button>
-              <Button type="submit" variant="primary">Search</Button>
-            </div>
-          </form>
-        )}
-        {dialog === 'inquiry' && (
-          <form className={styles.inquiryForm} onSubmit={submitInquiry}>
-            <TextField name="name" label="Your name" placeholder="Enter your full name" />
-            <TextField name="email" type="email" label="Email address" placeholder="Enter your email address" />
-            <TextField name="phone" type="tel" label="Phone number" placeholder="Enter your phone number" />
-            <TextField
-              multiline
-              name="message"
-              label="Message"
-              placeholder="Ask about availability, tours, or rates..."
-              fieldClassName={styles.inquiryMessage}
-            />
-            <Button type="submit" variant="primary" size="compact">Send request</Button>
-          </form>
-        )}
-        {dialog === 'confirmation' && (
-          <Button variant="primary" size="compact" onClick={() => dismiss('Returned to the inquiry entry.')}>
-            Back to provider
-          </Button>
-        )}
-      </Dialog>
+      <SearchCriteriaDialog
+        open={dialog === 'search'}
+        context="guest"
+        values={criteria}
+        options={criteriaExampleOptions}
+        onFieldChange={(field, value) => setCriteria(previous => ({ ...previous, [field]: value }))}
+        onSubmit={() => dismiss('Search submitted.')}
+        onBack={() => dismiss('Returned to the search entry.')}
+        onDismiss={reason => dismiss(closeMessages[reason])}
+      />
+      {dialog === 'inquiry' && (
+        <ExampleInquiryDialog
+          recipient={libraryProviders[0]}
+          onDismiss={reason => dismiss(closeMessages[reason])}
+          onReturn={() => dismiss('Returned to the inquiry entry.')}
+        />
+      )}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { FormField } from '../form-field/FormField'
 import birthChevron from './birth-chevron.svg'
 import careChevron from './care-chevron.svg'
@@ -20,6 +20,8 @@ type SelectFieldProps = {
   name?: string
   id?: string
   description?: ReactNode
+  required?: boolean
+  error?: string
   disabled?: boolean
   className?: string
 }
@@ -34,22 +36,40 @@ export function SelectField({
   name,
   id,
   description,
+  required = false,
+  error,
   disabled = false,
   className = '',
 }: SelectFieldProps) {
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const validator = useRef<HTMLInputElement>(null)
   const listbox = useRef<HTMLDivElement>(null)
+  const errorId = useId()
   const typeahead = useRef({ term: '', timestamp: 0 })
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
+  const [showRequiredError, setShowRequiredError] = useState(false)
   const expanded = open && !disabled
   const selectedIndex = options.findIndex((option) => option.value === value)
   const selected = options[selectedIndex]
+  const validationValue = selected && !selected.disabled ? value : ''
+  const missing = required && !disabled && validationValue === ''
+  const message = disabled ? undefined : error || (showRequiredError && missing ? `Select a value for ${label}.` : undefined)
   // Birth month and year reopen the same placeholder-labelled Figma variant from every selection.
   const showPlaceholder = !selected || (appearance === 'birthDate' && expanded)
 
   if (disabled && open) setOpen(false)
+  if (showRequiredError && !missing) setShowRequiredError(false)
+
+  useLayoutEffect(() => {
+    const control = validator.current
+    if (control) {
+      // The unnamed validator can block submission without changing the field's submitted value.
+      control.value = validationValue
+      control.defaultValue = validationValue
+    }
+  }, [required, validationValue])
 
   useEffect(() => {
     if (!expanded) return
@@ -122,10 +142,25 @@ export function SelectField({
 
   function select(index: number) {
     const option = options[index]
-    if (!option || option.disabled) return
+    if (!option || option.disabled || trigger.current?.matches(':disabled')) return
     onValueChange(option.value)
     setOpen(false)
     trigger.current?.focus()
+  }
+
+  function showValidationError(event: FormEvent<HTMLInputElement>) {
+    event.preventDefault()
+    setShowRequiredError(true)
+    setOpen(false)
+
+    const control = event.currentTarget
+    const firstInvalid = Array.from(control.form?.elements ?? []).find((element) =>
+      'willValidate' in element && element.willValidate && element.matches(':invalid'))
+    if (!firstInvalid || firstInvalid === control) {
+      requestAnimationFrame(() => {
+        if (control.isConnected && control.willValidate && !control.validity.valid) trigger.current?.focus()
+      })
+    }
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -179,61 +214,79 @@ export function SelectField({
       id={id}
       label={label}
       description={description}
+      describedBy={message ? errorId : undefined}
       className={`${styles.field} ${styles[appearance]} ${className}`}
     >
       {(control) => (
-        <div className={styles.control} ref={root}>
-          <button
-            {...control}
-            ref={trigger}
-            type="button"
-            className={styles.trigger}
-            disabled={disabled}
-            role="combobox"
-            aria-labelledby={`${control.id}-label`}
-            aria-expanded={expanded}
-            aria-controls={expanded ? `${control.id}-options` : undefined}
-            aria-activedescendant={expanded && options[activeIndex] ? `${control.id}-option-${activeIndex}` : undefined}
-            data-value={value}
-            onKeyDown={onKeyDown}
-            onBlur={(event) => {
-              if (!root.current?.contains(event.relatedTarget)) setOpen(false)
-            }}
-            onClick={() => {
-              if (expanded) setOpen(false)
-              else openList(-1)
-            }}
-          >
-            <span className={styles.value} data-placeholder={showPlaceholder}>{showPlaceholder ? placeholder : selected?.label}</span>
-            {appearance !== 'input' && <img src={appearance === 'birthDate' ? birthChevron : careChevron} alt="" />}
-          </button>
-          {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
-          {expanded && (
-            <div
-              id={`${control.id}-options`}
-              ref={listbox}
-              role="listbox"
+        <>
+          <div className={styles.control} ref={root}>
+            <button
+              {...control}
+              ref={trigger}
+              type="button"
+              className={styles.trigger}
+              disabled={disabled}
+              role="combobox"
               aria-labelledby={`${control.id}-label`}
-              className={styles.menu}
+              aria-expanded={expanded}
+              aria-controls={expanded ? `${control.id}-options` : undefined}
+              aria-activedescendant={expanded && options[activeIndex] ? `${control.id}-option-${activeIndex}` : undefined}
+              aria-required={required && !disabled ? true : undefined}
+              aria-invalid={message ? true : undefined}
+              data-value={value}
+              onKeyDown={onKeyDown}
+              onBlur={(event) => {
+                if (!root.current?.contains(event.relatedTarget)) setOpen(false)
+              }}
+              onClick={() => {
+                if (expanded) setOpen(false)
+                else openList(-1)
+              }}
             >
-              {options.map((option, index) => (
-                <div
-                  key={option.value}
-                  id={`${control.id}-option-${index}`}
-                  role="option"
-                  aria-selected={option.value === value}
-                  aria-disabled={option.disabled || undefined}
-                  data-active={activeIndex === index}
-                  className={styles.option}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => select(index)}
-                >
-                  {option.label}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+              <span className={styles.value} data-placeholder={showPlaceholder}>{showPlaceholder ? placeholder : selected?.label}</span>
+              {appearance !== 'input' && <img src={appearance === 'birthDate' ? birthChevron : careChevron} alt="" />}
+            </button>
+            {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
+            {required && (
+              <input
+                ref={validator}
+                className={styles.validator}
+                type="text"
+                tabIndex={-1}
+                aria-hidden="true"
+                disabled={disabled}
+                required
+                onInvalid={showValidationError}
+              />
+            )}
+            {expanded && (
+              <div
+                id={`${control.id}-options`}
+                ref={listbox}
+                role="listbox"
+                aria-labelledby={`${control.id}-label`}
+                className={styles.menu}
+              >
+                {options.map((option, index) => (
+                  <div
+                    key={option.value}
+                    id={`${control.id}-option-${index}`}
+                    role="option"
+                    aria-selected={option.value === value}
+                    aria-disabled={option.disabled || undefined}
+                    data-active={activeIndex === index}
+                    className={styles.option}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => select(index)}
+                  >
+                    {option.label}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div id={errorId} className={styles.error} role="alert" aria-atomic="true">{message}</div>
+        </>
       )}
     </FormField>
   )

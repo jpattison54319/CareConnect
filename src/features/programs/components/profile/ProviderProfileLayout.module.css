@@ -1,0 +1,246 @@
+/* 332:3887 and related member profiles; 662:5509 and related guest profiles. */
+.profile {
+  --cc-color-text: var(--cc-grayscale-950);
+  --cc-profile-shadow: 0 4px 4px rgb(0 0 0 / 25%);
+  background: var(--cc-color-page);
+  color: var(--cc-color-text);
+}
+
+.content {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+  padding: var(--cc-space-16);
+}
+
+.back {
+  justify-self: start;
+}
+
+.hero,
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.hero {
+  justify-content: space-between;
+  min-block-size: 100px;
+  padding: var(--cc-space-8) var(--cc-space-16);
+}
+
+.profile[data-session="guest"] .hero {
+  min-block-size: 78px;
+}
+
+.name {
+  padding: 10px;
+}
+
+.match {
+  flex: none;
+}
+
+.match [role="img"] {
+  inline-size: 64px;
+  block-size: 64px;
+}
+
+.match [role="img"] > [aria-hidden="true"] {
+  font-size: 16.659px;
+  line-height: 25px;
+}
+
+.actions {
+  flex: none;
+}
+
+@media (min-width: 1101px) {
+  .profile[data-session="member"] .actions {
+    position: relative;
+    inset-block-start: 14.5px;
+  }
+
+  .description {
+    min-block-size: 120px;
+  }
+}
+
+.summary,
+.bottom,
+.overview {
+  display: grid;
+}
+
+.summary {
+  grid-template-columns: minmax(0, 475fr) minmax(0, 897fr);
+  gap: var(--cc-space-16);
+  padding: 10px;
+}
+
+.photo,
+.overview,
+.detail {
+  min-inline-size: 0;
+  border: 1px solid var(--cc-grayscale-300);
+  border-radius: var(--cc-radius-16);
+  background: var(--cc-grayscale-0);
+  box-shadow: var(--cc-profile-shadow);
+}
+
+.photo {
+  padding: var(--cc-space-16);
+  border-color: var(--cc-brand-400);
+  background: var(--cc-brand-200);
+}
+
+.photo img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 441 / 250;
+  border-radius: var(--cc-radius-8);
+  object-fit: cover;
+}
+
+.overview {
+  grid-template-columns: minmax(0, 271fr) minmax(0, 624fr);
+}
+
+.about {
+  min-inline-size: 0;
+  padding: var(--cc-space-16);
+}
+
+.aboutHeading,
+.description,
+.detail h2,
+.tuition p {
+  margin: 0;
+}
+
+.description {
+  margin-block-start: var(--cc-space-4);
+}
+
+.aboutFacts,
+.pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cc-space-8);
+}
+
+.aboutFacts {
+  min-block-size: 80px;
+  margin-block-start: var(--cc-space-16);
+  padding: 10px;
+}
+
+.aboutFacts .fact:last-child {
+  inline-size: 202px;
+  max-inline-size: 100%;
+}
+
+.fact {
+  gap: 0;
+  text-align: center;
+}
+
+.fact > dt {
+  color: var(--cc-grayscale-900);
+  font-weight: var(--cc-weight-regular);
+}
+
+.fact > dd {
+  color: var(--cc-grayscale-950);
+  font-size: var(--cc-font-size-body-l);
+  font-weight: var(--cc-weight-semibold);
+  line-height: var(--cc-line-height-body-l);
+}
+
+.bottom {
+  grid-template-columns: minmax(0, 577fr) minmax(0, 821fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.details,
+.reviews {
+  min-inline-size: 0;
+  padding: var(--cc-space-16);
+}
+
+.details,
+.detail,
+.tuition {
+  display: grid;
+  gap: 10px;
+}
+
+.detail {
+  padding: var(--cc-space-16);
+}
+
+.pair,
+.tuition {
+  padding-inline: var(--cc-space-8);
+}
+
+.license {
+  gap: 12px;
+}
+
+@media (max-width: 1100px) {
+  .summary,
+  .bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo img {
+    max-block-size: 330px;
+  }
+}
+
+@media (max-width: 720px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero {
+    align-items: start;
+    flex-direction: column;
+    padding-inline: 0;
+  }
+
+  .name {
+    padding-inline: 0;
+  }
+
+  .name h1 {
+    font-size: var(--cc-font-size-heading-1);
+    line-height: var(--cc-line-height-heading-1);
+  }
+
+  .match [role="img"] {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+
+  .match [role="img"] > [aria-hidden="true"] {
+    font-size: var(--cc-font-size-caption);
+    line-height: var(--cc-line-height-caption);
+  }
+
+  .summary,
+  .details,
+  .reviews {
+    padding-inline: 0;
+  }
+
+  .aboutFacts {
+    padding-inline: 0;
+  }
+}

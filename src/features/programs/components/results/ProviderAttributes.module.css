@@ -5,6 +5,10 @@
   overflow-wrap: anywhere;
 }
 
+.preview {
+  gap: 5px;
+}
+
 .care {
   white-space: pre-wrap;
 }

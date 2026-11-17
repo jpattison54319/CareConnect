@@ -1,0 +1,144 @@
+/* Letter marker 526:2059, score marker 527:2251, animated marker 691:6978. */
+.art {
+  position: relative;
+  display: block;
+  overflow: clip;
+  color: var(--cc-grayscale-950);
+}
+
+.letter,
+.score[data-pin-phase="active"] {
+  inline-size: 40px;
+  block-size: 48px;
+}
+
+.letter img {
+  position: absolute;
+}
+
+.letterPoint { inset: 36.25px auto auto 15.25px; }
+.letterTop { inset: 2.5px auto auto 0.79px; }
+.letterSide { inset: 1.79px auto auto 31.5px; }
+.letterFront { inset: 7.25px auto auto 1.25px; }
+.letterEdge { inset: 10.35px auto auto 4.35px; }
+
+.letter .letterLabel {
+  position: absolute;
+  inset: 14px auto auto 17px;
+  line-height: var(--cc-line-height-body-s);
+  transform: translateX(-50%);
+}
+
+.score {
+  inline-size: 45px;
+  block-size: 54px;
+  --score-label-x: 19.5px;
+  --score-label-y: 19px;
+}
+
+.score[data-pin-band="medium"] {
+  --score-label-x: 19px;
+  --score-label-y: 18px;
+}
+
+.score[data-pin-band="low"][data-pin-phase="rest"] {
+  inline-size: 46.875px;
+  block-size: 56.25px;
+  --score-label-x: 20px;
+  --score-label-y: 20px;
+}
+
+.score[data-pin-phase="active"] {
+  --score-label-x: 20px;
+  --score-label-y: 9px;
+}
+
+.scoreShape,
+.shape {
+  display: block;
+}
+
+.scoreLabel,
+.infoLabel {
+  position: absolute;
+  inline-size: 30px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.scoreLabel {
+  inset: var(--score-label-y) auto auto var(--score-label-x);
+}
+
+.info {
+  inline-size: 50px;
+  block-size: 60px;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+}
+
+.infoLabel {
+  inset: 21px auto auto 22px;
+}
+
+.frame[data-pin-phase="active"] .infoLabel {
+  inset-block-start: 17px;
+}
+
+.frame[data-pin-phase="spin-1"] .shape,
+.frame[data-pin-phase="spin-2"] .shape {
+  position: absolute;
+  max-inline-size: none;
+}
+
+.frame[data-pin-phase="spin-1"] .shape {
+  inset: -1.356px auto auto -7.345px;
+}
+
+.frame[data-pin-phase="spin-2"] .shape {
+  inset: -4.968px auto auto -3.95px;
+}
+
+.info[data-intro] .frame {
+  visibility: hidden;
+}
+
+.info[data-intro] .frame[data-pin-phase="rest"] { animation: rest 362ms step-end both; }
+.info[data-intro] .frame[data-pin-phase="spin-1"] { animation: spin-one 362ms step-end both; }
+.info[data-intro] .frame[data-pin-phase="spin-2"] { animation: spin-two 362ms step-end both; }
+.info[data-intro] .frame[data-pin-phase="active"] { animation: active 362ms step-end both; }
+
+@keyframes rest {
+  0% { visibility: visible; }
+  16.5746%, 100% { visibility: hidden; }
+}
+
+@keyframes spin-one {
+  0% { visibility: hidden; }
+  16.5746% { visibility: visible; }
+  50%, 100% { visibility: hidden; }
+}
+
+@keyframes spin-two {
+  0% { visibility: hidden; }
+  50% { visibility: visible; }
+  83.4254%, 100% { visibility: hidden; }
+}
+
+@keyframes active {
+  0% { visibility: hidden; }
+  83.4254%, 100% { visibility: visible; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info[data-intro] .frame[data-pin-phase] {
+    animation: none;
+  }
+
+  .info[data-intro] .frame[data-pin-phase="active"] {
+    visibility: visible;
+  }
+}

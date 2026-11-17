@@ -1,0 +1,83 @@
+/* Contact panels 566:8756 / 662:5534 and request action 566:8766. */
+.contact {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  gap: var(--cc-space-8);
+  min-inline-size: 0;
+  min-block-size: 263px;
+  padding: var(--cc-space-16) var(--cc-space-16) var(--cc-space-32);
+}
+
+.rows {
+  display: grid;
+  gap: var(--cc-space-8);
+}
+
+.contact h2 {
+  margin: 0;
+}
+
+.rows .row {
+  column-gap: 10px;
+}
+
+.row dt {
+  color: var(--cc-grayscale-900);
+  font-weight: var(--cc-weight-regular);
+}
+
+.row dd {
+  color: var(--cc-grayscale-950);
+  font-weight: var(--cc-weight-semibold);
+}
+
+.request {
+  inline-size: 100%;
+  max-inline-size: 239px;
+  margin-block-start: auto;
+}
+
+.row a {
+  color: inherit;
+}
+
+.row a:hover,
+.row a:active {
+  color: var(--cc-brand-700);
+}
+
+.row a:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+@media (min-width: 1101px) {
+  .contact {
+    /* The phone value in 566:8764 extends past the 239px request button. */
+    padding-inline-end: var(--cc-space-8);
+  }
+
+  .rows .row {
+    flex-wrap: nowrap;
+  }
+
+  .rows .row dt {
+    flex: none;
+  }
+
+  .rows .row dd {
+    overflow-wrap: normal;
+  }
+}
+
+@media (max-width: 720px) {
+  .contact {
+    min-block-size: 0;
+    padding-block-end: var(--cc-space-16);
+  }
+
+  .request {
+    margin-block-start: var(--cc-space-8);
+  }
+}

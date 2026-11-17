@@ -64,6 +64,29 @@
   min-inline-size: 0;
 }
 
+.validator,
+.error:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.validator {
+  inset: 0 auto auto 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+
+.error {
+  color: var(--cc-error-800);
+  font-family: var(--cc-field-font);
+  font-size: var(--cc-font-size-body-s);
+  line-height: var(--cc-line-height-body-s);
+}
+
 .trigger {
   display: flex;
   align-items: center;

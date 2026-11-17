@@ -1,0 +1,43 @@
+/* Current direct map 484:1700 and 484:1702. */
+.attribution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--cc-space-4);
+  pointer-events: none;
+}
+
+.notice,
+.source {
+  background: var(--cc-grayscale-0);
+}
+
+.notice {
+  border-radius: var(--cc-radius-6);
+  padding: 6px 9px;
+}
+
+.source {
+  margin-inline-start: auto;
+  padding: 4px 6px;
+  color: var(--cc-grayscale-900);
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-caption);
+  line-height: var(--cc-line-height-caption);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.source:hover {
+  text-decoration: underline;
+}
+
+.source:active {
+  color: var(--cc-color-action-active);
+}
+
+.source:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}

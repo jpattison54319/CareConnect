@@ -1,0 +1,43 @@
+/* Two-column form grids in 638:4111 and 613:10767. */
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--cc-space-20) var(--cc-space-16);
+  min-inline-size: 0;
+}
+
+.wide,
+.actions {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--cc-space-32);
+  min-block-size: 116px;
+}
+
+.error {
+  margin: 0;
+  color: var(--cc-error-800);
+}
+
+@media (max-width: 550px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cc-space-12);
+    min-block-size: 0;
+    padding-block: var(--cc-space-8);
+  }
+
+  .actions button:last-child {
+    flex: 1;
+  }
+}

@@ -15,6 +15,7 @@ export type ProviderAttributesProps = {
   tuitionContext?: string
   reportDate?: string
   availability?: string
+  presentation?: 'card' | 'preview'
   className?: string
 }
 
@@ -25,6 +26,7 @@ export function ProviderAttributes({
   tuitionContext,
   reportDate,
   availability,
+  presentation = 'card',
   className = '',
 }: ProviderAttributesProps) {
   const care = [careType, ageRange].filter(Boolean).join('  ·  ')
@@ -32,11 +34,11 @@ export function ProviderAttributes({
   const tuitionLine = [tuition, tuitionContext].filter(Boolean).join(' · ')
 
   return (
-    <div className={`${styles.attributes} ${className}`}>
+    <div className={`${styles.attributes} ${presentation === 'preview' ? styles.preview : ''} ${className}`}>
       {care && <Text as="p" variant="body-s" className={styles.care}>{care}</Text>}
       {tuition && (
         <>
-          <Text as="p" variant="body-l" weight="bold" tone="action">{tuitionLine}</Text>
+          <Text as="p" variant={presentation === 'preview' ? 'body-s' : 'body-l'} weight={presentation === 'preview' ? 'semibold' : 'bold'} tone="action">{tuitionLine}</Text>
           {reportDate && <Text as="p" variant="caption" tone="muted">Parent-reported · {reportDate}</Text>}
         </>
       )}

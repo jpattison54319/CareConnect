@@ -13,15 +13,16 @@ Follow the exact specifications in the shared [CareConnect Figma file](https://w
 - Design System page `351:6383` owns the current foundations. Color scales are in `353:100`, system status colors in `353:282`, and typography in `353:392`.
 - Inspect the relevant Figma frame, component, variables, and states before implementing or changing its UI. Keep source node references with token definitions and component specifications so another agent can verify the implementation.
 - Match colors, typography, spacing, dimensions, borders, radii, shadows, icons, assets, copy, layout, variants, and interaction states exactly. Implement the responsive behavior specified in Figma.
+- JP requires the entire prototype to respond to viewport and container size, including screens drawn as fixed frames in Figma. Match the authored desktop composition at its reference width. Use flexible sizing, wrapping, stacking, and appropriately scoped scrolling at smaller widths so content stays legible and every action remains reachable. Verify phone, tablet, and desktop layouts, including keyboard navigation and zoom.
 - Only an explicit instruction from the user authorizes a deviation. Record the instruction and its scope alongside the affected specification. Generic styling guidance, framework defaults, an existing implementation, and personal preference never establish approval for a visual choice.
 - When a required specification is missing, contradictory, or inaccessible, identify the exact gap and request the user's direction. Continue independent work that has a defined specification. Keep unverified visual choices out of the approved design system.
 - Check implemented screens and states against Figma at the corresponding viewport sizes before describing them as high fidelity. Report any remaining mismatch accurately.
 
-## Current foundation status
+## Using the component library
 
-The current prototype page exercises demo account persistence and fictional program fixtures. Its appearance predates Figma implementation. `src/app/prototype-theme.ts` holds the existing provisional scaffold values, and prototype component geometry remains provisional as well. These values carry no Figma approval and must not be copied as design authority.
+Start at `/components` in the running app. Each JP library card in the [epic](docs/jira/CC-100.md#component-library) links its specification and identifies the source modules. Open `/components/CC-107?canvas`, for example, to exercise the result components at the full viewport width. The examples in `src/pages/library/examples/` show how to connect controlled values and callbacks.
 
-The theme-provider infrastructure and CSS-module boundaries are ready for the Figma-derived semantic tokens and component library pass. During that pass, replace provisional values with verified specifications and update this status. Every new visual decision requires Figma evidence or the user's explicit direction.
+Use `careConnectTheme` from `src/design-system/theme/care-connect-theme.ts` for V2 surfaces. Its CSS variables and `useTheme()` values share the same Figma sources. The original `/` screen exercises demo account persistence and fictional program listings. Its local scaffold overrides live in `src/app/prototype-theme.ts`. CC-201 owns switching the product entry to the V2 shell.
 
 ## Component-driven architecture
 
@@ -37,10 +38,13 @@ src/
     account/
       components/            Account UI and its scoped styles
       data/                  Demo account storage and data contracts
+    navigation/components/   Site header, navigation and profile menu
+    preferences/components/  Guided steps, child dates and priority ratings
     programs/
-      components/            Program lists and program item UI
+      components/            Provider results, maps, profiles, inquiries, comparison and tracking
       data/                  Fictional program fixtures
       model/                 Shared program types within this feature
+    search/components/       Search entry, criteria and domain-specific controls
   styles/                    Global reset only
 ```
 
@@ -49,9 +53,21 @@ src/
 - Compose shared primitives for repeated controls. Keep their APIs small and typed, with native HTML semantics and complete interaction states. Introduce abstractions for actual shared behavior.
 - Colocate component-specific CSS as `ComponentName.module.css`. Global styles are limited to the reset. Avoid global component selectors and shared stylesheets that every feature must edit.
 - Mount the shared `ThemeProvider` through `app/AppProviders.tsx`. Visual primitives consume the provider's semantic CSS variables, and React consumers can read the same theme through `useTheme`.
-- Define visual values centrally in the theme. Keep feature styling semantic and component-local. The temporary theme is explicitly supplied by the app until the Figma token pass is complete.
+- Use the shared theme for visual values and colocate the geometry of each authored variant with its component. Keep feature styling semantic and component-local.
 - Separate fixture data and storage logic from presentation. Keep components usable through explicit typed props so agents can implement them independently.
 - Use direct module imports. Add directories and shared utilities when real code needs them.
+
+## Story assignments and pull requests
+
+Use the [CareConnect V2 epic](docs/jira/CC-100.md) to find the Markdown stories in `docs/jira/stories/`. Each story file records its assignee, dependencies, acceptance criteria, and status.
+
+1. Use the user's stated identity, JP or CZ, to pick up stories with the matching `Assignee`. Ask which assignee to use if the identity is unknown and needed for selection. JP owns the reusable component library. Follow the recorded assignment for each feature story unless the user explicitly changes it.
+2. Read the story and its `Requires` and design decision references. Give each story one dedicated feature branch named `codex/<story-id>`, such as `codex/CC-101`. Start a new story branch from the current `origin/main`. Resume the existing branch and PR when continuing a story. Keep each branch and PR scoped to its own story.
+
+   JP requested one combined branch and PR for the reusable component library, CC-101 through CC-112. Use `codex/jp-component-library` for this batch and retain individual card ownership, implementation evidence and review status.
+3. Set the story to `In progress` when starting and record progress in its Markdown file. When implementation and verification are ready for review, record the acceptance evidence and set the story to `To be reviewed`.
+4. Commit the story's changes and its Markdown update, push the feature branch to `origin`, and open or update a pull request targeting `main`. Include the story ID in the PR title and link the story file and verification evidence in the description.
+5. Return the story to `In progress` if review requests changes. Mark it `Complete` once review is accepted, required cleanup is finished, and applicable scope decisions are recorded.
 
 ## Working in parallel
 

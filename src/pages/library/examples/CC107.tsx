@@ -1,16 +1,17 @@
 import { useState } from 'react'
-import { Button } from '../../../design-system/components/button/Button'
 import { ContextBackLink } from '../../../design-system/components/context-back-link/ContextBackLink'
-import { Dialog } from '../../../design-system/components/dialog/Dialog'
-import { Icon } from '../../../design-system/components/icon/Icon'
-import { Text } from '../../../design-system/components/text/Text'
 import { SiteHeader } from '../../../features/navigation/components/SiteHeader'
-import type { DaycareCardData, DaycareCardVariant } from '../../../features/programs/components/results/DaycareCard'
+import { MapResultsLayout } from '../../../features/programs/components/map/MapResultsLayout'
+import type { DaycareCardVariant } from '../../../features/programs/components/results/DaycareCard'
 import { DaycareCardList } from '../../../features/programs/components/results/DaycareCardList'
 import { EmptyMatches, LoadingResults, type LoadingResultsVariant } from '../../../features/programs/components/results/LoadingResults'
-import { ProviderAttributes } from '../../../features/programs/components/results/ProviderAttributes'
-import { ResultsToolbar, type ResultsView } from '../../../features/programs/components/results/ResultsToolbar'
-import { libraryProviders } from '../providers'
+import { ResultsToolbar, type AppliedFilter, type ResultsView } from '../../../features/programs/components/results/ResultsToolbar'
+import { SavedProviderAction } from '../../../features/programs/components/tracking/SavedProviderAction'
+import { SearchCriteriaDialog } from '../../../features/search/components/criteria/SearchCriteriaDialog'
+import type { SearchCriteriaField, SearchCriteriaValues } from '../../../features/search/components/criteria/SearchCriteriaForm'
+import { createCriteriaExampleValues, criteriaExampleOptions } from '../criteria-demo'
+import { ExampleInquiryDialog } from '../ExampleInquiryDialog'
+import { directListProviders, guestMapProviders, guestMarkers, matchedProviders, memberMarkers } from '../result-examples'
 import styles from './CC107.module.css'
 
 const cases = [
@@ -25,46 +26,19 @@ const cases = [
 ] as const
 
 type ExampleMode = (typeof cases)[number][0]
-type DemoPanel = { kind: 'compare' | 'filters' } | { kind: 'provider' | 'inquiry'; providerId: string }
-
-const matchedProviders: readonly DaycareCardData[] = libraryProviders.map(provider => ({
-  ...provider,
-  careType: 'Childcare center',
-  ageRange: 'Ages 6 weeks–5 years',
-  tuitionContext: 'Full-time toddler',
-  reportDate: 'November 2026',
-  availability: 'Availability unknown',
-}))
-
-const directProviders = [0, 2, 1, 3].map(index => ({
-  ...matchedProviders[index],
-  name: index === 0 ? 'Primrose of Canal Winchester' : matchedProviders[index].name,
-  location: 'Mentor, OH',
-  miles: 2.4,
-  weeklyTuition: 275,
-}))
-
-const filterOptions = [
-  { id: 'care', label: 'Care type', description: 'Childcare centers' },
-  { id: 'age', label: 'Ages served', description: 'Infant through preschool' },
-  { id: 'schedule', label: 'Schedule', description: 'Full-time care' },
-]
-
-const home = '/components/CC-103'
-const guestNavigation = [{ id: 'find', label: 'Find childcare', href: home }]
-const memberNavigation = [
-  { id: 'matches', label: 'My matches', href: '/components/CC-107?canvas&state=match' },
-  { id: 'board', label: 'My board', href: '/components/CC-111' },
-  ...guestNavigation,
-]
+const filterNames: Record<SearchCriteriaField, string> = {
+  zipCode: 'ZIP code', distance: 'Distance', childAge: 'Ages served', careStart: 'Care start',
+  careType: 'Care type', schedule: 'Schedule', weeklyTuition: 'Weekly tuition',
+}
+const initialFilters = ['careType', 'childAge', 'schedule'] as const
 
 function getInitialMode(): ExampleMode {
   const requested = new URLSearchParams(window.location.search).get('state')
   return cases.find(([id]) => id === requested)?.[0] ?? 'guest'
 }
 
-function setSelected(ids: readonly string[], id: string, checked: boolean) {
-  if (!checked) return ids.filter(item => item !== id)
+function toggleId(ids: readonly string[], id: string, include: boolean) {
+  if (!include) return ids.filter(item => item !== id)
   return ids.includes(id) ? ids : [...ids, id]
 }
 
@@ -75,91 +49,110 @@ function isLoading(mode: ExampleMode): mode is LoadingResultsVariant {
 export default function CC107() {
   const [mode, setMode] = useState<ExampleMode>(getInitialMode)
   const [view, setView] = useState<ResultsView>('list')
+  const [pinId, setPinId] = useState<string | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([])
-  const [filterIds, setFilterIds] = useState<readonly string[]>(filterOptions.map(filter => filter.id))
   const [boardIds, setBoardIds] = useState<readonly string[]>([])
-  const [panel, setPanel] = useState<DemoPanel | null>(null)
-  const guest = mode === 'guest' || mode === 'guest-search' || mode === 'empty'
-  const isRanked = mode === 'match'
-  const isReference = mode === 'signed-in-reference'
-  const withMap = isRanked || view === 'map'
-  const providers = isRanked ? matchedProviders : directProviders
-  const selectedProvider = panel && 'providerId' in panel
-    ? providers.find(provider => provider.id === panel.providerId)
-    : undefined
-  const selectedProviders = providers.filter(provider => selectedIds.includes(provider.id))
+  const [inquiryId, setInquiryId] = useState<string | null>(null)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [criteria, setCriteria] = useState<SearchCriteriaValues>(() => ({
+    ...createCriteriaExampleValues(), careType: 'daycare-centers', childAge: 'infant', schedule: 'weekdays',
+  }))
+  const [filters, setFilters] = useState<readonly AppliedFilter[]>(
+    initialFilters.map(id => ({ id, label: filterNames[id] })),
+  )
+
+  const session = mode === 'guest' || mode === 'guest-search' || mode === 'empty' ? 'guest' : 'member'
+  const guest = session === 'guest'
+  const ranked = mode === 'match'
+  const reference = mode === 'signed-in-reference'
+  const withMap = ranked || view === 'map'
+  const home = `/components/CC-103?canvas&view=${guest ? 'guest' : 'member'}`
+  const board = `/components/CC-111?canvas&saved=${encodeURIComponent(boardIds.join(','))}`
+  const find = { id: 'find', label: 'Find childcare', href: home }
+  const links = guest ? [find] : [
+    { id: 'matches', label: 'My matches', href: '/components/CC-107?canvas&state=match' },
+    { id: 'board', label: 'My board', href: board }, find,
+  ]
+  const providers = ranked ? matchedProviders : withMap ? guestMapProviders : directListProviders
+  const recipient = providers.find(provider => provider.id === inquiryId)
 
   function changeMode(next: ExampleMode) {
     setMode(next)
     setView('list')
+    setPinId(null)
     setProfileOpen(false)
+  }
+
+  function viewProvider(id: string) {
+    const query = new URLSearchParams({ canvas: '', session, provider: id, saved: boardIds.join(',') })
+    if (withMap) query.set('from', 'map')
+    window.location.assign(`/components/CC-109?${query}`)
+  }
+
+  function applyCriteria(values: SearchCriteriaValues) {
+    const fields = Object.keys(filterNames) as SearchCriteriaField[]
+    setFilters(fields.filter(id => values[id]).map(id => ({ id, label: filterNames[id] })))
+    setSearchOpen(false)
   }
 
   const header = (
     <SiteHeader
       variant={guest ? 'guest-light' : 'member'}
       homeHref={home}
-      items={guest ? guestNavigation : memberNavigation}
-      activeId={isRanked || mode === 'member-matches' || mode === 'member-search' ? 'matches' : 'find'}
+      items={links}
+      activeId={ranked || mode === 'member-matches' || mode === 'member-search' ? 'matches' : 'find'}
       profile={guest ? undefined : {
-        displayName: 'James P',
-        open: profileOpen,
-        onOpenChange: setProfileOpen,
-        onLogout: () => changeMode('guest'),
+        displayName: 'James P', open: profileOpen, onOpenChange: setProfileOpen, onLogout: () => changeMode('guest'),
       }}
-      onLogin={() => window.location.assign('/components/CC-106')}
-      onJoin={() => window.location.assign('/components/CC-106')}
+      onLogin={() => window.location.assign('/components/CC-106?canvas&view=direct-login')}
+      onJoin={() => window.location.assign('/components/CC-106?canvas&view=direct-signup')}
     />
   )
 
-  function cardList(variant: DaycareCardVariant) {
+  function results(variant: DaycareCardVariant) {
     return (
       <DaycareCardList
-        providers={isReference ? [directProviders[2]] : providers}
+        providers={reference ? [directListProviders[2]] : providers}
         variant={variant}
-        columns={isReference || withMap ? 1 : 2}
+        columns={reference || withMap ? 1 : 2}
         openIdentity={withMap}
         selectedIds={selectedIds}
-        onCompareChange={(id, checked) => setSelectedIds(ids => setSelected(ids, id, checked))}
-        onView={providerId => setPanel({ kind: 'provider', providerId })}
-        onRequest={providerId => setPanel({ kind: 'inquiry', providerId })}
-        boardAction={id => {
-          const saved = boardIds.includes(id)
-          return (
-            <Button
-              className={styles.boardButton}
-              variant="tertiary"
-              leadingIcon={<Icon name="card-add" />}
-              aria-pressed={saved}
-              onClick={() => setBoardIds(ids => setSelected(ids, id, !saved))}
-            >
-              {saved ? 'Saved to board' : 'Add to board'}
-            </Button>
-          )
-        }}
+        onCompareChange={(id, checked) => setSelectedIds(ids => toggleId(ids, id, checked))}
+        onView={viewProvider}
+        onRequest={setInquiryId}
+        boardAction={id => (
+          <SavedProviderAction
+            providerId={id}
+            saved={boardIds.includes(id)}
+            onSave={key => setBoardIds(ids => toggleId(ids, key, true))}
+            onRemove={key => setBoardIds(ids => toggleId(ids, key, false))}
+            onViewBoard={() => window.location.assign(board)}
+          />
+        )}
       />
     )
   }
 
   const toolbar = (
     <ResultsToolbar
-      variant={isRanked ? 'matches' : 'direct'}
+      variant={ranked ? 'matches' : 'direct'}
       view={view}
-      filters={filterOptions.filter(filter => filterIds.includes(filter.id))}
-      onViewChange={setView}
-      onAddFilter={() => setPanel({ kind: 'filters' })}
-      onRemoveFilter={id => setFilterIds(ids => ids.filter(item => item !== id))}
-      onCompare={() => setPanel({ kind: 'compare' })}
-      back={isRanked ? undefined : <ContextBackLink href={home}>Back to homepage</ContextBackLink>}
-    />
-  )
-
-  const map = (
-    <img
-      className={styles.map}
-      src={`${import.meta.env.BASE_URL}assets/maps/mentor.png`}
-      alt="Map of Mentor, Ohio"
+      filters={filters}
+      onViewChange={next => {
+        if (!guest && next === 'map') changeMode('match')
+        else setView(next)
+      }}
+      onAddFilter={() => setSearchOpen(true)}
+      onRemoveFilter={id => {
+        setFilters(items => items.filter(item => item.id !== id))
+        setCriteria(previous => ({ ...previous, [id]: '' }))
+      }}
+      onCompare={() => {
+        const query = new URLSearchParams({ canvas: '', session, selected: selectedIds.join(',') })
+        window.location.assign(`/components/CC-110?${query}`)
+      }}
+      back={ranked ? undefined : <ContextBackLink href={home}>Back to homepage</ContextBackLink>}
     />
   )
 
@@ -168,17 +161,24 @@ export default function CC107() {
     example = <LoadingResults variant={mode} header={header} />
   } else if (mode === 'empty') {
     example = <EmptyMatches header={header} onFindMatches={() => window.location.assign('/components/CC-105')} />
-  } else {
+  } else if (reference) {
+    example = <>{header}<div className={styles.reference}>{results(mode)}</div></>
+  } else if (withMap) {
     example = (
-      <div className={styles.page}>
-        {header}
-        {isReference
-          ? <div className={styles.reference}>{cardList(mode)}</div>
-          : isRanked
-            ? <div className={`${styles.split} ${styles.ranked}`}><div>{toolbar}{cardList(mode)}</div>{map}</div>
-            : <>{toolbar}{withMap ? <div className={styles.split}>{cardList(mode)}{map}</div> : cardList(mode)}</>}
-      </div>
+      <>{header}
+        <MapResultsLayout
+          variant={ranked ? 'member' : 'guest'}
+          markers={ranked ? memberMarkers : guestMarkers}
+          selectedId={pinId}
+          onSelect={setPinId}
+          onViewProvider={viewProvider}
+          toolbar={toolbar}
+          results={results(mode)}
+        />
+      </>
     )
+  } else {
+    example = <>{header}{toolbar}{results(mode)}</>
   }
 
   return (
@@ -189,37 +189,18 @@ export default function CC107() {
           {cases.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
       </div>
-      {example}
-      <Dialog
-        open={panel !== null}
-        title={panel?.kind === 'filters' ? 'Filters' : panel?.kind === 'compare' ? 'Compare providers' : panel?.kind === 'inquiry' ? 'Request info' : selectedProvider?.name}
-        description={panel?.kind === 'inquiry' ? selectedProvider?.name : undefined}
-        variant={panel?.kind === 'inquiry' ? 'inquiry' : 'search'}
-        onClose={() => setPanel(null)}
-      >
-        {panel?.kind === 'filters' && filterOptions.map(filter => (
-          <label className={styles.filterOption} key={filter.id}>
-            <input
-              type="checkbox"
-              checked={filterIds.includes(filter.id)}
-              onChange={event => {
-                const checked = event.currentTarget.checked
-                setFilterIds(ids => setSelected(ids, filter.id, checked))
-              }}
-            />
-            <Text variant="body-m">{filter.description}</Text>
-          </label>
-        ))}
-        {panel?.kind === 'compare' && (
-          selectedProviders.length > 0
-            ? <ul className={styles.comparisonNames}>{selectedProviders.map(provider => <li key={provider.id}>{provider.name}</li>)}</ul>
-            : <Text as="p" variant="body-m">Choose providers using the Compare checkboxes.</Text>
-        )}
-        {selectedProvider && panel?.kind === 'provider' && <ProviderAttributes {...selectedProvider} />}
-        {selectedProvider && panel?.kind === 'inquiry' && (
-          <Button variant="primary" onClick={() => window.location.assign('/components/CC-106')}>Open inquiry</Button>
-        )}
-      </Dialog>
+      <div className={styles.page}>{example}</div>
+      {recipient && (
+        <ExampleInquiryDialog
+          key={recipient.id} recipient={recipient}
+          onDismiss={() => setInquiryId(null)} onReturn={() => setInquiryId(null)}
+        />
+      )}
+      <SearchCriteriaDialog
+        open={searchOpen} context={session} values={criteria} options={criteriaExampleOptions}
+        onFieldChange={(field, value) => setCriteria(previous => ({ ...previous, [field]: value }))}
+        onSubmit={applyCriteria} onBack={() => setSearchOpen(false)} onDismiss={() => setSearchOpen(false)}
+      />
     </>
   )
 }

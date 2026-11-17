@@ -1,0 +1,77 @@
+/* Provider previews 484:1634, 527:2141 and 691:7020. */
+.preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-block-size: 160px;
+  gap: 5px;
+  padding: var(--cc-space-12) 14px;
+  border: 1px solid var(--cc-grayscale-200);
+  border-radius: 10px;
+  background: var(--cc-grayscale-0);
+  color: var(--cc-grayscale-950);
+  box-shadow: 0 4px 6px rgb(0 0 0 / 19%);
+  overflow-wrap: anywhere;
+}
+
+.preview[data-preview-variant="info"] {
+  min-block-size: 166px;
+}
+
+.name {
+  padding-inline-end: 16px;
+}
+
+.preview .view {
+  --button-height: 40px;
+  padding: var(--cc-space-8) var(--cc-space-12);
+}
+
+.close {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cc-radius-6);
+  background: transparent;
+}
+
+.preview[data-preview-variant="letter"] .close {
+  inset-block-start: 5px;
+  inset-inline-end: 8px;
+}
+
+.close:hover:enabled {
+  cursor: pointer;
+}
+
+.close:active:enabled {
+  background-color: var(--cc-grayscale-100);
+}
+
+.close:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.close:disabled {
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .close::after {
+    position: absolute;
+    inset: -8px;
+    content: '';
+  }
+
+  .preview .view {
+    --button-height: 44px;
+  }
+}

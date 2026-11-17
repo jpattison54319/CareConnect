@@ -1,0 +1,75 @@
+/* 606:10113 and chosen override 613:10549. */
+.card {
+  display: grid;
+  gap: 10px;
+  padding: var(--cc-space-8) var(--cc-space-12) var(--cc-space-12);
+  border: 1px solid var(--cc-grayscale-300);
+  border-radius: var(--cc-radius-16);
+  background: var(--cc-grayscale-0);
+  overflow-wrap: anywhere;
+}
+
+.card[data-appearance="chosen"] {
+  border: 2px solid var(--cc-brand-800);
+  background: var(--cc-brand-50);
+}
+
+.heading {
+  margin: 0;
+}
+
+.profile {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  inline-size: 100%;
+  gap: var(--cc-space-8);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cc-radius-6);
+  background: transparent;
+  color: var(--cc-grayscale-950);
+  text-align: start;
+  overflow-wrap: inherit;
+}
+
+.profile:hover:enabled {
+  cursor: pointer;
+}
+
+.profile:active:enabled {
+  color: var(--cc-color-action-active);
+}
+
+.profile:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.profile:disabled {
+  cursor: not-allowed;
+}
+
+.divider {
+  inline-size: 100%;
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--cc-grayscale-200);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-space-8);
+  padding-block: 3px;
+}
+
+.note {
+  color: var(--cc-grayscale-700);
+}
+
+.reservedSlot {
+  flex: 0 1 101px;
+  block-size: 28px;
+}

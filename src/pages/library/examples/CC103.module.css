@@ -57,21 +57,6 @@
   display: none;
 }
 
-.overlayForm {
-  display: grid;
-  gap: var(--cc-space-20);
-}
-
-.overlayActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cc-space-16);
-}
-
-.overlayActions button:last-child {
-  flex: 1;
-}
-
 @media (max-width: 1050px) {
   .preview {
     min-block-size: 0;

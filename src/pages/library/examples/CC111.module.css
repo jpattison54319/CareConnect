@@ -1,0 +1,43 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cc-space-8) var(--cc-space-16);
+  padding: var(--cc-space-8) clamp(12px, 3vw, var(--cc-space-32));
+  border-block-end: 1px solid var(--cc-color-border);
+  background: var(--cc-color-surface);
+}
+
+.controls select {
+  max-inline-size: 100%;
+  padding: var(--cc-space-4) var(--cc-space-8);
+  border: 1px solid var(--cc-color-control-border);
+  border-radius: var(--cc-control-radius);
+  background: var(--cc-color-surface);
+  color: var(--cc-color-text);
+  font: inherit;
+}
+
+.controls select:hover:enabled { cursor: pointer; }
+.controls select:active:enabled { border-color: var(--cc-color-action-active); }
+.controls select:disabled { cursor: not-allowed; }
+
+.controls select:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.savedControls {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--cc-space-24);
+  padding: var(--cc-space-32);
+  min-block-size: 360px;
+}
+
+.sample {
+  display: grid;
+  justify-items: start;
+  gap: var(--cc-space-8);
+}

@@ -13,6 +13,10 @@ npm run dev
 
 Open the local URL printed by Vite. Run `npm run lint` to check the source and `npm run build` to type-check and bundle the app. Run `npm run preview` after building to serve `dist/` locally.
 
+## V2 implementation
+
+Use the [Markdown epic and stories](docs/jira/CC-100.md) for assignments and progress. The [reusable component inventory](docs/high-fidelity-v2-components.md) and [user jobs and frame matrix](docs/high-fidelity-v2-jtbd.md) link the work to Figma.
+
 ## Prototype data
 
 - `src/features/account/` implements a single demo account per browser origin. It saves the name and email in `localStorage` under `careconnect.demo-account`. Use sample details. The **Clear account** action removes the saved profile.

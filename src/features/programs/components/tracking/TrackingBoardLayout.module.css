@@ -1,0 +1,89 @@
+/* Board 492:5154 and matching stage frames 606:10155, 613:10432 and 613:10525. */
+.board {
+  container: tracking-board / inline-size;
+  background: var(--cc-color-page);
+  color: var(--cc-grayscale-950);
+}
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-space-16);
+  padding: var(--cc-space-32) var(--cc-space-16);
+}
+
+.introCopy,
+.columnHead {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  color: var(--cc-grayscale-800);
+}
+
+.instruction {
+  padding-block-start: var(--cc-space-12);
+  color: var(--cc-grayscale-700);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--cc-space-16);
+  min-block-size: calc(100svh - 288px);
+  padding: 0 var(--cc-space-32) var(--cc-space-32);
+}
+
+.column {
+  min-inline-size: 0;
+  padding: var(--cc-space-16) var(--cc-space-8);
+  border: 1px solid var(--cc-grayscale-300);
+  border-radius: var(--cc-radius-16);
+  background: var(--cc-grayscale-50);
+  box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
+}
+
+.columnHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-space-8);
+}
+
+.count {
+  color: var(--cc-grayscale-700);
+}
+
+.cards {
+  display: grid;
+  gap: var(--cc-space-16);
+  margin: 0;
+  padding: var(--cc-space-16) 0;
+  list-style: none;
+}
+
+.cards > li {
+  min-inline-size: 0;
+}
+
+@container tracking-board (width < 74rem) {
+  .columns {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.75rem), 1fr));
+    min-block-size: auto;
+    padding-inline: var(--cc-space-16);
+  }
+}
+
+@container tracking-board (width < 36rem) {
+  .intro {
+    padding-block: var(--cc-space-24);
+  }
+
+  .intro .title {
+    font-size: var(--cc-font-size-display-s);
+    line-height: var(--cc-line-height-display-s);
+  }
+}

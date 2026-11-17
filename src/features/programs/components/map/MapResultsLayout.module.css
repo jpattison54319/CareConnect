@@ -1,0 +1,121 @@
+.layout {
+  container-type: inline-size;
+  min-inline-size: 0;
+  background: var(--cc-color-page);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 709fr) minmax(0, 721fr);
+  grid-template-areas: "results map";
+  align-items: start;
+  min-inline-size: 0;
+  gap: 10px;
+}
+
+.layout[data-map-variant="member"] .content {
+  grid-template-columns: minmax(0, 687fr) minmax(0, 711fr);
+  padding: var(--cc-space-16);
+}
+
+.toolbar {
+  grid-area: toolbar;
+  min-inline-size: 0;
+}
+
+.resultList {
+  grid-area: results;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.mapShell {
+  grid-area: map;
+  min-inline-size: 0;
+}
+
+.layout[data-map-variant="guest"] .mapShell {
+  padding: var(--cc-space-16);
+}
+
+.scene {
+  position: relative;
+  container: map-stage / inline-size;
+  isolation: isolate;
+  aspect-ratio: 689 / 742;
+}
+
+.layout[data-map-variant="member"] .scene {
+  aspect-ratio: 711 / 886;
+}
+
+.mapBackground {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Guest map background I484:1721;484:1649. The member map uses square corners. */
+.layout[data-map-variant="guest"] .mapBackground {
+  border-radius: var(--cc-radius-16);
+}
+
+.credit {
+  position: absolute;
+  z-index: 1;
+  inset: 12px 98px auto 12px;
+}
+
+@media (min-width: 62rem) {
+  .layout[data-map-variant="guest"] .resultList {
+    max-block-size: 774px;
+    overflow: auto;
+  }
+
+  .layout[data-map-variant="member"] .content {
+    block-size: calc((100cqi - var(--cc-space-32) - 10px) * 886 / 1398 + var(--cc-space-32));
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .layout[data-map-variant="member"] .content[data-member-toolbar] {
+    grid-template-areas:
+      "toolbar map"
+      "results map";
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .layout[data-map-variant="member"] .resultList {
+    align-self: stretch;
+    overflow: auto;
+  }
+}
+
+@container map-stage (width < 35rem) {
+  .credit {
+    inset-inline-end: var(--cc-space-12);
+  }
+}
+
+@media (width < 62rem) {
+  .layout[data-map-variant] .content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "map"
+      "results";
+  }
+
+  .layout[data-map-variant] .content[data-member-toolbar] {
+    grid-template-areas:
+      "toolbar"
+      "map"
+      "results";
+  }
+
+  .scene {
+    inline-size: min(100%, 31rem);
+    margin-inline: auto;
+  }
+}

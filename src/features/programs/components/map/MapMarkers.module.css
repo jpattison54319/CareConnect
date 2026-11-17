@@ -1,0 +1,116 @@
+.marker {
+  --pin-x: 50%;
+  --pin-y: 188px;
+  --preview-gap: 28px;
+  position: relative;
+  inline-size: min(240px, 100%);
+  block-size: 248px;
+}
+
+.marker[data-kind="letter"] {
+  --pin-y: 161px;
+  --preview-gap: 1px;
+  block-size: 209px;
+}
+
+.marker[data-kind="info"] {
+  --pin-x: calc(50% + 5px);
+  --preview-gap: 22px;
+}
+
+.marker[data-positioned] {
+  position: absolute;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  pointer-events: none;
+}
+
+.marker[data-open="true"] {
+  z-index: 2;
+}
+
+.pin {
+  position: absolute;
+  inset-block-start: var(--pin-y);
+  inset-inline-start: clamp(25px, var(--pin-x), calc(100% - 25px));
+  padding: 0;
+  border: 0;
+  border-radius: var(--cc-radius-6);
+  background: transparent;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.pin:hover:enabled {
+  cursor: pointer;
+}
+
+.pin:active:enabled {
+  outline: 1px solid var(--cc-color-action-active);
+}
+
+.pin:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.pin:disabled {
+  cursor: not-allowed;
+}
+
+.previewAnchor {
+  position: absolute;
+  inset: calc(var(--pin-y) - var(--preview-gap)) 0 auto;
+  transform: translateY(-100%);
+  pointer-events: auto;
+}
+
+.marker[data-positioned] .previewAnchor {
+  inset-inline: clamp(8px, calc(var(--pin-x) - 120px), calc(100% - 248px)) auto;
+  inline-size: min(240px, calc(100% - 16px));
+}
+
+.marker[data-positioned][data-pin-near-top] .previewAnchor {
+  inset-block-start: calc(var(--pin-y) + 64px);
+  transform: none;
+}
+
+.marker[data-static-phase="spin-1"] .pin,
+.marker[data-static-phase="spin-2"] .pin {
+  transform: translate(-50%, -30px);
+}
+
+.marker[data-intro] .pin {
+  animation: marker-hop 362ms linear both;
+}
+
+.marker[data-intro] .previewAnchor {
+  animation: reveal-preview 120ms linear 242ms both;
+}
+
+@keyframes marker-hop {
+  0%, 100% { transform: translate(-50%, 0); }
+  33.1492%, 66.8508% { transform: translate(-50%, -30px); }
+}
+
+@keyframes reveal-preview {
+  0% { visibility: hidden; opacity: 0; }
+  1% { visibility: visible; opacity: 0; }
+  100% { visibility: visible; opacity: 1; }
+}
+
+@container map-stage (width < 35rem) {
+  .marker[data-positioned] .previewAnchor,
+  .marker[data-positioned][data-pin-near-top] .previewAnchor {
+    inset-block: auto 8px;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker[data-intro] .pin,
+  .marker[data-intro] .previewAnchor {
+    animation: none;
+  }
+}

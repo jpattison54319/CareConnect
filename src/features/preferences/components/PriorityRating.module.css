@@ -1,0 +1,79 @@
+/* S13 332:5178 and S14 332:5183. A08 places eight 700 × 42 rows 20px apart. */
+.group {
+  display: grid;
+  gap: var(--cc-space-20);
+  inline-size: 100%;
+  max-inline-size: 700px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 44px;
+  row-gap: var(--cc-space-8);
+  inline-size: 100%;
+  max-inline-size: 700px;
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-m);
+  font-weight: var(--cc-weight-semibold);
+  line-height: var(--cc-line-height-body-m);
+}
+
+.label {
+  flex: 1 1 240px;
+  min-inline-size: 0;
+  color: var(--cc-brand-900);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(4px, calc((100% - 220px) / 4), 20px);
+  inline-size: min(100%, 320px);
+}
+
+.option {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 48px;
+  min-block-size: 42px;
+  padding: 0;
+  border: 1px solid var(--cc-grayscale-500);
+  border-radius: var(--cc-radius-8);
+  background: var(--cc-grayscale-0);
+  color: var(--cc-grayscale-900);
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-m);
+  font-weight: var(--cc-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cc-line-height-body-m);
+  cursor: pointer;
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--cc-brand-700);
+  background: var(--cc-brand-700);
+  color: var(--cc-grayscale-0);
+}
+
+.option:hover:enabled {
+  border-color: var(--cc-brand-700);
+}
+
+.option:active:enabled {
+  background: var(--cc-brand-200);
+  color: var(--cc-brand-900);
+}
+
+.option:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.option:disabled {
+  border-color: var(--cc-color-border);
+  background: var(--cc-grayscale-100);
+  color: var(--cc-grayscale-500);
+  cursor: not-allowed;
+}

@@ -1,0 +1,31 @@
+/* Key details, 359:803, and profile's label/value rows, 332:3887. */
+.attributes {
+  display: grid;
+  gap: var(--cc-space-4);
+  overflow-wrap: anywhere;
+}
+
+.preview {
+  gap: 5px;
+}
+
+.care {
+  white-space: pre-wrap;
+}
+
+.infoRow {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--cc-space-4) var(--cc-space-8);
+}
+
+.stacked {
+  display: grid;
+  gap: var(--cc-space-4);
+}

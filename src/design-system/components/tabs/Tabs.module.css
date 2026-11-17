@@ -1,0 +1,36 @@
+/* Tab 566:8861 and TabGroup 566:8875 share an unfilled authored appearance. */
+.tablist {
+  display: flex;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  gap: 10px;
+  padding: 10px;
+  overflow-x: auto;
+}
+
+.tab {
+  flex: none;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--cc-grayscale-950);
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-m);
+  font-weight: var(--cc-weight-regular);
+  line-height: var(--cc-line-height-body-m);
+}
+
+.tab:is(:hover, :active):enabled {
+  cursor: pointer;
+}
+
+.tab:disabled {
+  color: var(--cc-grayscale-600);
+  cursor: not-allowed;
+}
+
+.tab:focus-visible,
+.panel:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}

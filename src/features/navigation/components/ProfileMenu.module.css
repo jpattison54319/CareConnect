@@ -1,0 +1,140 @@
+/* Profile menu closed 332:5146 and open 332:5152. Unbound stroke and divider paints are local. */
+.profile {
+  position: relative;
+  inline-size: 240px;
+  max-inline-size: 100%;
+  color: #000;
+  font-family: var(--cc-font-legacy, Inter, sans-serif);
+}
+
+.trigger {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 24px;
+  align-items: center;
+  width: 100%;
+  min-block-size: 56px;
+  gap: 10px;
+  padding: 9px 20px 9px 10px;
+  border: 1px solid #b3b3b3;
+  border-radius: 28px;
+  background: var(--cc-grayscale-0);
+  color: inherit;
+  font: inherit;
+  font-size: var(--cc-font-size-body-m);
+  font-weight: var(--cc-weight-bold);
+  line-height: 19px;
+  text-align: start;
+}
+
+.trigger[aria-expanded='true'] {
+  gap: 12px;
+  padding-inline: 9px 6px;
+}
+
+.trigger[aria-expanded='true'] .chevron {
+  transform: translateY(-1px);
+}
+
+.avatar {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  inline-size: min(240px, calc(100vw - 32px));
+  padding: 19px 15px 24px;
+  border: 1px solid #b8b8b8;
+  border-radius: 10px;
+  background: var(--cc-grayscale-0);
+}
+
+.panel:not([hidden]) {
+  display: grid;
+}
+
+.panel button,
+.panel span {
+  display: block;
+  justify-self: start;
+  max-inline-size: 100%;
+  padding: 0 0 0 1px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: start;
+}
+
+.settings {
+  font-size: 16px;
+  font-weight: var(--cc-weight-bold);
+  line-height: 19px;
+}
+
+.panel .priorities {
+  margin-block-start: 8px;
+  color: #595959;
+  font-size: 14px;
+  line-height: 17px;
+}
+
+.divider {
+  inline-size: 100%;
+  block-size: 1px;
+  margin: 15px 0 17px;
+  border: 0;
+  background: #d9d9d9;
+}
+
+.logout {
+  font-size: 15px;
+  line-height: 18px;
+}
+
+.trigger:is(:hover, :active):enabled,
+.panel button:is(:hover, :active):enabled {
+  cursor: pointer;
+}
+
+.panel button:is(:hover, :active):enabled {
+  text-decoration: underline;
+}
+
+.trigger:focus-visible,
+.panel button:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.trigger:disabled,
+.panel button:disabled {
+  color: var(--cc-grayscale-600);
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .profile {
+    inline-size: min(240px, 45vw);
+  }
+
+  .trigger,
+  .trigger[aria-expanded='true'] {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .panel button {
+    inline-size: 100%;
+    min-block-size: 36px;
+  }
+}

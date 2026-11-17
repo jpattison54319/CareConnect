@@ -1,0 +1,128 @@
+.specimens {
+  display: grid;
+  gap: var(--cc-space-48);
+  padding: var(--cc-space-32) clamp(12px, 3.34vw, var(--cc-space-48)) var(--cc-space-48);
+}
+
+.sectionTitle {
+  margin-block-end: var(--cc-space-24);
+  padding-block-end: var(--cc-space-16);
+  border-block-end: 1px solid var(--cc-color-border);
+}
+
+.scale + .scale {
+  margin-block-start: var(--cc-space-32);
+}
+
+.scaleHeader,
+.headingSample {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cc-space-4) var(--cc-space-16);
+}
+
+.swatches,
+.headingSamples,
+.icons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatches {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-block-start: var(--cc-space-8);
+}
+
+.color {
+  min-block-size: 48px;
+  padding: var(--cc-space-12) var(--cc-space-8);
+}
+
+.hex {
+  display: block;
+  padding: var(--cc-space-4) var(--cc-space-8) 0;
+  white-space: nowrap;
+}
+
+.typography {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--cc-space-24) var(--cc-space-64);
+}
+
+.headingSample,
+.bodySample {
+  padding-block: var(--cc-space-20);
+  border-block-end: 1px solid var(--cc-color-border);
+}
+
+.weights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: var(--cc-space-8);
+  margin-block-start: var(--cc-space-8);
+}
+
+.weights > div {
+  display: grid;
+  gap: var(--cc-space-4);
+}
+
+.wordmarks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  margin-block-end: var(--cc-space-24);
+}
+
+.lightHeader,
+.darkHeader {
+  padding: var(--cc-space-24);
+  border-block-end: 2px solid var(--cc-brand-600);
+  background: var(--cc-color-surface);
+  overflow-wrap: anywhere;
+}
+
+.darkHeader {
+  background: var(--cc-brand-500);
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--cc-space-16) var(--cc-space-24);
+  margin-block-end: var(--cc-space-20);
+}
+
+.iconExample,
+.hours {
+  display: flex;
+  align-items: center;
+  gap: var(--cc-space-8);
+}
+
+.boardChevron {
+  transform: rotate(180deg) scaleY(-1);
+}
+
+.backChevron {
+  transform: rotate(90deg);
+}
+
+.inverseIcon {
+  display: inline-flex;
+  align-items: center;
+  background: var(--cc-color-action);
+}
+
+@media (max-width: 55rem) {
+  .swatches {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+    row-gap: var(--cc-space-8);
+  }
+}

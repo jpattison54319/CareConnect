@@ -1,0 +1,85 @@
+/* Shared by Kind 584:8585, Timing 406:4108 and Schedule 556:3359. */
+.group {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-block-end: var(--cc-option-gap, var(--cc-space-16));
+  margin-inline: auto;
+  color: var(--cc-brand-900);
+  font-family: var(--cc-font-display);
+  font-size: var(--cc-font-size-heading-1);
+  font-weight: var(--cc-weight-semibold);
+  line-height: var(--cc-line-height-heading-1);
+  text-align: center;
+}
+
+.options {
+  display: grid;
+  gap: var(--cc-option-gap, var(--cc-space-16));
+  justify-items: center;
+}
+
+/* Option 332:4874 uses a thicker border and four extra pixels when selected. */
+.option {
+  display: block;
+  inline-size: var(--cc-option-width, 300px);
+  max-inline-size: 100%;
+}
+
+.surface {
+  display: flex;
+  align-items: center;
+  min-block-size: 50px;
+  padding: var(--cc-space-4) var(--cc-space-24);
+  border: 1px solid var(--cc-brand-200);
+  border-radius: var(--cc-radius-16);
+  background: var(--cc-grayscale-0);
+  color: var(--cc-brand-900);
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-m);
+  line-height: var(--cc-line-height-body-m);
+  font-weight: var(--cc-weight-medium);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.hidden,
+.input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.input:checked + .surface {
+  min-block-size: 54px;
+  border-width: 3px;
+  border-color: var(--cc-brand-400);
+  font-weight: var(--cc-weight-semibold);
+}
+
+.option:hover .input:enabled + .surface {
+  border-color: var(--cc-brand-400);
+}
+
+.option:active .input:enabled + .surface {
+  background: var(--cc-color-surface-muted);
+}
+
+.input:focus-visible + .surface {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.input:disabled + .surface {
+  border-color: var(--cc-color-border);
+  color: var(--cc-color-disabled-text, var(--cc-grayscale-500));
+  cursor: not-allowed;
+}

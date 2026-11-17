@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="45" height="54" viewBox="0 0 45 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Block marker">
+<path id="Vector" d="M18 41.625L25.875 51.75L32.625 41.625H18Z" fill="#A96713" stroke-width="1.6875" stroke-linejoin="round" stroke="white"/>
+<path id="Vector_2" d="M2.25 9L7.875 3.375H41.625L36 9H2.25Z" fill="#FCE19B" stroke-width="1.125" stroke="white"/>
+<path id="Vector_3" d="M36 9L41.625 3.375V38.25L36 43.875V9Z" fill="#A96713" stroke-width="1.125" stroke="white"/>
+<path id="Vector_4" d="M36 9H2.25V43.875H36V9Z" fill="#EBAA36" stroke-width="1.6875" stroke="white"/>
+<path id="Vector_5" d="M5.625 12.375H32.625V40.5H5.625V12.375Z" stroke-width="1.4625" stroke="#FCE19B"/>
+</g>
+</svg>

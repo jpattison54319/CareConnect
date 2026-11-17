@@ -1,0 +1,69 @@
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cc-space-8) var(--cc-space-16);
+  padding: var(--cc-space-12) clamp(12px, 3vw, 32px);
+  border-block-end: 1px solid var(--cc-color-border);
+  background: var(--cc-color-surface);
+}
+
+.controls label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cc-space-8);
+  max-inline-size: 100%;
+}
+
+.controls select {
+  max-inline-size: 100%;
+  padding: var(--cc-space-8);
+  border: 1px solid var(--cc-brand-300);
+  border-radius: var(--cc-radius-8);
+  background: var(--cc-grayscale-0);
+  color: inherit;
+  font: inherit;
+}
+
+.controls select:hover:enabled,
+.controls select:active:enabled {
+  border-color: var(--cc-brand-700);
+}
+
+.controls select:disabled {
+  color: var(--cc-grayscale-500);
+}
+
+.controls select:focus-visible,
+.referenceViewport:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.status:not(:empty) {
+  flex-basis: 100%;
+}
+
+.status:empty {
+  position: absolute;
+}
+
+.referenceViewport {
+  overflow-x: auto;
+  padding: var(--cc-space-24) clamp(12px, 3vw, 32px);
+}
+
+.referenceTable {
+  inline-size: 1296px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.referenceLabel {
+  inline-size: 250px;
+}
+
+.referenceValue {
+  inline-size: 364px;
+}

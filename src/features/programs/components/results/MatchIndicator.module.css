@@ -1,0 +1,120 @@
+.indicator,
+.label {
+  display: flex;
+  align-items: center;
+  color: var(--cc-grayscale-950);
+}
+
+.indicator {
+  flex-direction: column;
+}
+
+.label {
+  gap: var(--cc-space-4);
+}
+
+.block {
+  position: relative;
+  display: block;
+  inline-size: 50px;
+  block-size: 50px;
+  overflow: clip;
+}
+
+.face,
+.side,
+.front,
+.edge {
+  position: absolute;
+}
+
+.top {
+  inset: 2.94% 5.71% 85.29% 2.86%;
+  inline-size: 91.43%;
+  block-size: 11.77%;
+}
+
+.side {
+  inset: 2.94% 5.71% 2.94% 82.86%;
+}
+
+.front {
+  inset: 14.71% 17.14% 2.94% 2.86%;
+}
+
+.edge {
+  inset: 22.06% 24.29% 10.29% 10%;
+}
+
+.side img,
+.front img,
+.edge img {
+  position: absolute;
+  max-inline-size: none;
+}
+
+.side img {
+  inset: 0 -70% -17%;
+  inline-size: 240%;
+  block-size: 117%;
+}
+
+.front img {
+  inset: 0 -10% -19.43%;
+  inline-size: 120%;
+  block-size: 119.43%;
+}
+
+.edge img {
+  inset: -2.96% -3.04%;
+  inline-size: 106.08%;
+  block-size: 105.92%;
+}
+
+.score {
+  position: absolute;
+  inset: 38% 20.78% 26.44% 17%;
+  white-space: nowrap;
+}
+
+.infoAction {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 16px;
+  block-size: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cc-radius-6);
+  background: transparent;
+}
+
+.infoAction:hover:enabled {
+  cursor: pointer;
+}
+
+.infoAction:active:enabled {
+  background-color: var(--cc-brand-100);
+}
+
+.infoAction:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.infoAction:disabled {
+  cursor: not-allowed;
+}
+
+.infoIcon {
+  display: block;
+  transform: rotate(180deg) scaleY(-1);
+}
+
+@media (pointer: coarse) {
+  .infoAction::after {
+    position: absolute;
+    inset: -7px;
+    content: '';
+  }
+}

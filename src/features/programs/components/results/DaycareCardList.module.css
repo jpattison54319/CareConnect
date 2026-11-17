@@ -1,0 +1,26 @@
+/* Direct list gutters, 380:6692 and 662:5843. Matches use the stack in 332:3588. */
+.container {
+  container: provider-list / inline-size;
+  min-inline-size: 0;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px;
+  list-style: none;
+}
+
+.list[data-list-variant="match"] {
+  gap: var(--cc-space-16);
+  padding: 0 0 var(--cc-space-4);
+}
+
+@container provider-list (width >= 69rem) {
+  .list[data-columns="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

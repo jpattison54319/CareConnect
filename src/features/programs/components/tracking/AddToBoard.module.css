@@ -1,0 +1,7 @@
+/* 566:9854 contains the 16 × 2 minus in a 24px slot. */
+.minus {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+}

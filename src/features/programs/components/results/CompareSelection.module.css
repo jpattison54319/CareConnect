@@ -1,0 +1,56 @@
+/* 391:923 and 391:926, with the authored check asset 391:928. */
+.selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.selection input {
+  appearance: none;
+  flex: 0 0 18px;
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+  border: 1px solid var(--cc-grayscale-500);
+  border-radius: 4px;
+  background-color: var(--cc-grayscale-0);
+}
+
+.selection input:checked {
+  border-color: var(--cc-brand-700);
+  background: var(--cc-brand-700) url('./assets/compare-check.svg') center / 12px 12px no-repeat;
+}
+
+.selection:has(input:enabled),
+.selection input:hover:enabled {
+  cursor: pointer;
+}
+
+.selection input:active:enabled {
+  border-color: var(--cc-brand-500);
+}
+
+.selection input:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.selection:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.selection input:disabled {
+  opacity: 0.65;
+}
+
+@media (pointer: coarse) {
+  .selection {
+    min-block-size: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .selection input {
+    appearance: auto;
+  }
+}

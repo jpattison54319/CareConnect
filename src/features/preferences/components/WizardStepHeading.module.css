@@ -1,0 +1,21 @@
+.heading {
+  color: var(--cc-brand-900);
+}
+
+.heading[data-align="center"] {
+  text-align: center;
+}
+
+.title,
+.description {
+  margin: 0;
+}
+
+/* Mixed two-line heading group, 556:3652 and 584:8613. */
+.description {
+  margin-block-start: -3px;
+}
+
+.title:focus {
+  outline: none;
+}

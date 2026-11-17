@@ -1,0 +1,31 @@
+/* A03 uses the label-to-control spacing from Input Field 556:7846. */
+.field {
+  display: grid;
+  gap: var(--cc-field-gap, 6px);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.label {
+  color: var(--cc-field-label-color, #000);
+  font-family: var(--cc-field-font, var(--cc-font-body));
+  font-size: var(--cc-field-label-size, var(--cc-font-size-body-s));
+  font-weight: var(--cc-field-label-weight, var(--cc-weight-regular));
+  line-height: var(--cc-field-label-line, var(--cc-line-height-body-s));
+}
+
+.hiddenLabel {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.description {
+  color: var(--cc-color-text-muted);
+  font-family: var(--cc-field-font, var(--cc-font-body));
+  font-size: var(--cc-font-size-body-s);
+  line-height: var(--cc-line-height-body-s);
+}

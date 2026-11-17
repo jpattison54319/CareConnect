@@ -1,0 +1,48 @@
+.link {
+  display: inline-block;
+  max-inline-size: 100%;
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-m);
+  font-weight: var(--cc-weight-regular);
+  line-height: var(--cc-line-height-body-m);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* Results return 380:6609, 662:5829 and 477:4591. */
+.results {
+  padding: var(--cc-space-8) var(--cc-space-32) 0;
+  color: var(--cc-secondary-600);
+  font-family: var(--cc-font-display);
+  font-size: var(--cc-font-size-heading-3);
+  font-weight: var(--cc-weight-semibold);
+  line-height: var(--cc-line-height-heading-3);
+}
+
+/* Profile return 566:8722 and 662:5512. */
+.profile {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-8);
+  color: var(--cc-secondary-700);
+}
+
+.chevron {
+  flex: none;
+  transform: rotate(90deg);
+}
+
+/* Comparison return 613:10919 and 636:3942. */
+.comparison {
+  padding-block: var(--cc-space-12) var(--cc-space-16);
+  color: var(--cc-grayscale-700);
+}
+
+.link:is(:hover, :active) {
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}

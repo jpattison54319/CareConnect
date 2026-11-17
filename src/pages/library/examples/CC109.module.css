@@ -1,0 +1,65 @@
+.switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cc-space-8) var(--cc-space-16);
+  padding: var(--cc-space-12) clamp(12px, 3vw, 32px);
+  border-block-end: 1px solid var(--cc-color-border);
+  background: var(--cc-color-surface);
+}
+
+.switcher label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cc-space-8);
+  max-inline-size: 100%;
+}
+
+.switcher select {
+  max-inline-size: 100%;
+  padding: var(--cc-space-8);
+  border: 1px solid var(--cc-brand-300);
+  border-radius: var(--cc-radius-8);
+  background: var(--cc-grayscale-0);
+  color: inherit;
+  font: inherit;
+}
+
+.switcher select:hover:enabled,
+.switcher select:active:enabled {
+  border-color: var(--cc-brand-700);
+}
+
+.switcher select:disabled {
+  color: var(--cc-grayscale-500);
+}
+
+.switcher select:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.specimen {
+  padding: var(--cc-space-24) clamp(12px, 3vw, 32px);
+}
+
+.contact {
+  max-inline-size: 271px;
+}
+
+.review {
+  max-inline-size: 466px;
+}
+
+.collection {
+  max-inline-size: 789px;
+}
+
+.report {
+  display: block;
+}
+
+.report:not(:empty) {
+  padding: var(--cc-space-8) var(--cc-space-16);
+}

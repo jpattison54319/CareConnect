@@ -1,0 +1,8 @@
+/* Figma 334:5666, 332:5535, and I406:4049;334:5666. */
+.wordmark {
+  color: var(--cc-color-wordmark);
+}
+
+.inverse {
+  color: var(--cc-color-wordmark-inverse);
+}

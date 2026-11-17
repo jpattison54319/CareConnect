@@ -17,6 +17,8 @@ Open the local URL printed by Vite. Run `npm run lint` to check the source and `
 
 Use the [Markdown epic and stories](docs/jira/CC-100.md) for assignments and progress. The [reusable component inventory](docs/high-fidelity-v2-components.md) and [user jobs and frame matrix](docs/high-fidelity-v2-jtbd.md) link the work to Figma.
 
+Open `/components/` on the local Vite server to browse JP's component catalog. Select a story and a specimen to try its variants and inspect its callbacks. For example, `/components/?story=CC-109` opens the provider components. The [catalog entry](components/index.html) and [interactive specimens](src/pages/library/examples) are separate from the application entry at `/`.
+
 ## Prototype data
 
 - `src/features/account/` implements a single demo account per browser origin. It saves the name and email in `localStorage` under `careconnect.demo-account`. Use sample details. The **Clear account** action removes the saved profile.
@@ -28,4 +30,4 @@ Read [AGENTS.md](AGENTS.md) before changing the project. It defines Figma fideli
 
 The app mounts `AppProviders`, which supplies a typed `ThemeProvider`. Shared controls consume its scoped CSS variables, and `useTheme` exposes the same theme to React consumers. App and page modules compose feature components. Each component owns its CSS module, and the global stylesheet contains only the reset.
 
-The current screen and `src/app/prototype-theme.ts` contain provisional scaffold styling. The [CareConnect Figma design system](https://www.figma.com/design/q1EW7VHzuIUzCPyVTVsyWs/CaitlinZimmerman-JamesPattison_Project2_ARTGR5300-2?node-id=351-6383&p=f&t=aVwIYKvmU5pVXc62-0) is authoritative for the upcoming semantic tokens and component library pass. Only explicit user direction authorizes a deviation from Figma.
+The V2 component library uses the [Figma-derived theme](src/design-system/theme/care-connect-theme.ts). It follows the authored desktop frames and adapts to narrower viewports, including screens drawn without auto layout. The original `/` demo uses its scaffold styling while [CC-201](docs/jira/stories/CC-201.md) owns the application route and theme handoff. Use the [CareConnect design system](https://www.figma.com/design/q1EW7VHzuIUzCPyVTVsyWs/CaitlinZimmerman-JamesPattison_Project2_ARTGR5300-2?node-id=351-6383) as the visual authority.

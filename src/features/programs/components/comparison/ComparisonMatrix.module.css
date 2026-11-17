@@ -1,0 +1,285 @@
+/* Member 613:10911 and guest 636:3937. The table keeps every criterion aligned across providers. */
+.page {
+  --cc-color-text: var(--cc-grayscale-950);
+  min-block-size: 100dvh;
+  background: var(--cc-color-page);
+  color: var(--cc-brand-900);
+}
+
+.intro {
+  padding: var(--cc-space-32) var(--cc-space-16);
+}
+
+.back {
+  display: block;
+  inline-size: fit-content;
+}
+
+.back span:not([aria-hidden]) {
+  text-decoration: underline;
+}
+
+.title,
+.description,
+.providerLocation p {
+  margin: 0;
+}
+
+.description {
+  color: var(--cc-grayscale-900);
+}
+
+.board {
+  max-inline-size: 100%;
+  padding: var(--cc-space-24) var(--cc-space-20) 50px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.board:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: calc(-1 * var(--cc-focus-width));
+}
+
+.matrix {
+  --cc-comparison-criteria-width: 180px;
+  --cc-comparison-gap: 10px;
+  --cc-comparison-side-padding: 9px;
+  position: relative;
+  min-inline-size: calc(var(--cc-comparison-criteria-width) + 270px * var(--cc-comparison-provider-count));
+  padding-block-end: 17px;
+}
+
+.plates {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--cc-comparison-criteria-width) repeat(var(--cc-comparison-provider-count), minmax(0, 1fr));
+  gap: var(--cc-comparison-gap);
+  pointer-events: none;
+}
+
+.plates::before {
+  content: '';
+}
+
+.plate {
+  border: 1px solid var(--cc-grayscale-300);
+  border-radius: var(--cc-radius-16);
+  background: var(--cc-grayscale-0);
+  box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
+}
+
+.plate[data-strongest-fit="true"] {
+  background: var(--cc-brand-50);
+}
+
+.table {
+  position: relative;
+  inline-size: calc(100% + 2 * var(--cc-comparison-gap));
+  margin-inline: calc(-1 * var(--cc-comparison-gap));
+  border-collapse: separate;
+  border-spacing: var(--cc-comparison-gap) 0;
+  table-layout: fixed;
+  color: var(--cc-brand-900);
+  font-family: var(--cc-font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.criteriaColumn {
+  inline-size: var(--cc-comparison-criteria-width);
+}
+
+.omitted {
+  padding: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Card header 613:11149 and the adjacent column headers. */
+.provider {
+  padding: 17px var(--cc-comparison-side-padding) 0;
+  vertical-align: top;
+  font-weight: var(--cc-weight-regular);
+  text-align: start;
+}
+
+.providerTop {
+  display: grid;
+  gap: 6px;
+}
+
+.fit {
+  display: flex;
+  align-items: center;
+  min-block-size: 24px;
+}
+
+.fitLabel {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--cc-brand-500);
+  color: var(--cc-grayscale-0);
+  font-size: var(--cc-font-size-caption);
+  font-weight: var(--cc-weight-bold);
+  line-height: var(--cc-line-height-caption);
+}
+
+.name h2 {
+  color: var(--cc-brand-900);
+  font-family: var(--cc-font-display);
+  font-size: var(--cc-font-size-heading-3);
+  font-weight: var(--cc-weight-semibold);
+  line-height: var(--cc-line-height-heading-3);
+}
+
+.providerDetails {
+  display: grid;
+  grid-template-columns: minmax(0, 131px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--cc-space-16);
+  padding-block: 5px;
+}
+
+.photo {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 131 / 98;
+  border-radius: var(--cc-radius-8);
+  object-fit: cover;
+}
+
+.providerLocation {
+  display: grid;
+  gap: var(--cc-space-16);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.remove {
+  justify-self: start;
+  min-block-size: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cc-radius-6);
+  background: transparent;
+  color: var(--cc-brand-900);
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-s);
+  line-height: var(--cc-line-height-body-s);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.remove:hover:enabled {
+  color: var(--cc-brand-700);
+}
+
+.remove:active:enabled {
+  color: var(--cc-brand-500);
+}
+
+.remove:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.remove:disabled {
+  color: var(--cc-grayscale-500);
+  cursor: not-allowed;
+}
+
+.providerActions {
+  display: grid;
+  grid-template-columns: minmax(0, calc(50% - 6.5px)) minmax(0, 1fr);
+  gap: var(--cc-space-16);
+  padding-block: var(--cc-space-16);
+}
+
+.providerActions .action {
+  min-inline-size: 0;
+  font-size: var(--cc-font-size-body-s);
+  font-weight: var(--cc-weight-regular);
+  line-height: var(--cc-line-height-body-s);
+}
+
+.criterion,
+.value {
+  position: relative;
+  block-size: 60px;
+  padding: var(--cc-space-8) var(--cc-comparison-side-padding);
+  overflow-wrap: anywhere;
+  text-align: start;
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-m);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cc-line-height-body-m);
+}
+
+.criterion {
+  padding-inline: 0;
+  font-family: var(--cc-font-display);
+  font-size: var(--cc-font-size-heading-3);
+  font-weight: var(--cc-weight-semibold);
+  line-height: var(--cc-line-height-heading-3);
+}
+
+.detailRow[data-appearance="comparison"] :is(.criterion, .value)::after {
+  position: absolute;
+  inset: auto var(--cc-comparison-side-padding) 0;
+  border-block-end: 1px solid var(--cc-brand-900);
+  content: '';
+}
+
+.detailRow[data-appearance="comparison"] .criterion::after {
+  inset-inline: 0;
+  border-color: var(--cc-grayscale-700);
+}
+
+/* The standalone S09 example keeps the older Inter treatment and top divider. */
+.detailRow[data-appearance="reference"] :is(.criterion, .value) {
+  block-size: auto;
+  padding: 23px 0 0;
+  border-block-start: 1px solid #d1d1d1;
+  color: #333;
+  font-family: var(--cc-font-legacy);
+  font-size: 16px;
+  line-height: 19px;
+}
+
+.detailRow[data-appearance="reference"] .criterion {
+  color: #000;
+  font-weight: var(--cc-weight-bold);
+}
+
+@media (max-width: 720px) {
+  .intro {
+    padding-block: var(--cc-space-16);
+  }
+
+  .title {
+    font-size: var(--cc-font-size-display-s);
+    line-height: var(--cc-line-height-display-s);
+  }
+
+  .board {
+    padding-inline: var(--cc-space-16);
+    padding-block: var(--cc-space-16);
+  }
+
+  .matrix {
+    --cc-comparison-criteria-width: 146px;
+  }
+
+  .providerDetails {
+    grid-template-columns: 98px minmax(0, 1fr);
+  }
+}

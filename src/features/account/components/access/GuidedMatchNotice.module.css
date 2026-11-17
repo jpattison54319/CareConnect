@@ -1,0 +1,27 @@
+/* Guided notice appears in 556:7752, 556:8145 and 556:7976. */
+.notice {
+  display: inline-flex;
+  align-items: center;
+  inline-size: min(356.7px, 100%);
+  gap: 27px;
+  padding: 9px 34px 9px 40px;
+  border-radius: var(--cc-radius-24);
+  background: var(--cc-brand-200);
+  color: #000;
+}
+
+.notice img {
+  flex: none;
+}
+
+.notice p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 540px) {
+  .notice {
+    gap: var(--cc-space-12);
+    padding-inline: var(--cc-space-16);
+  }
+}

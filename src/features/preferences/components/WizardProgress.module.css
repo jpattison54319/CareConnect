@@ -1,0 +1,78 @@
+/* 408:4373, 408:4411 and 408:4469. The 900px source alternates 75px circles and 90px gaps. */
+.progress {
+  display: grid;
+  grid-template-columns: repeat(5, 11fr) 5fr;
+  inline-size: 100%;
+  max-inline-size: 900px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.item:last-child {
+  grid-template-columns: 1fr;
+}
+
+.label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marker {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cc-brand-200);
+  transition: background-color 200ms ease-out;
+}
+
+.marker[data-active="true"] {
+  background: var(--cc-brand-600);
+}
+
+.glyph {
+  position: absolute;
+  inset-block-start: var(--cc-wizard-icon-top);
+  inset-inline-start: var(--cc-wizard-icon-left);
+  inline-size: var(--cc-wizard-icon-width);
+  block-size: auto;
+}
+
+.connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11.111%;
+  transform: translateY(15%);
+}
+
+.connector span {
+  inline-size: 11.111%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cc-brand-400);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.connector span[data-visible="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker,
+  .connector span {
+    transition: none;
+  }
+}

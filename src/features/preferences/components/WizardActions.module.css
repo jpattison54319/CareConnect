@@ -1,0 +1,92 @@
+/* Wizard actions 404:4013, 406:4186 and 584:8623 use wide, 48px pill silhouettes. */
+.actions {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--cc-space-12);
+  padding: 21px 15px 21px 19px;
+}
+
+.actions .action {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 520px;
+  border-radius: 999px;
+  font-family: var(--cc-font-display);
+  font-size: var(--cc-font-size-heading-1);
+  font-weight: var(--cc-weight-semibold);
+  line-height: var(--cc-line-height-heading-1);
+}
+
+.actions .next:enabled {
+  --button-fill: var(--cc-brand-800);
+}
+
+.actions .next:hover:enabled {
+  --button-fill: var(--cc-brand-700);
+}
+
+.actions .next:active:enabled {
+  --button-fill: var(--cc-brand-600);
+}
+
+.actions .back:enabled {
+  --button-ink: var(--cc-brand-900);
+  --button-fill: transparent;
+  --button-stroke: 1px;
+}
+
+.actions .back:hover:enabled {
+  --button-fill: var(--cc-brand-50);
+}
+
+.actions .back:active:enabled {
+  --button-fill: var(--cc-brand-200);
+}
+
+.actions[data-step="2"] .back:enabled::before {
+  box-shadow: inset 0 0 0 1px var(--cc-brand-800);
+}
+
+.next {
+  margin-inline-start: auto;
+}
+
+@media (min-width: 1000px) {
+  .actions[data-step="1"] {
+    padding-inline-end: 18px;
+  }
+
+  .actions[data-step="1"][data-flow="member"] {
+    padding-inline-end: 38px;
+  }
+
+  .actions[data-step="1"][data-flow="member"] .next {
+    max-inline-size: 500px;
+  }
+
+  .actions[data-step="6"][data-flow="member"] {
+    padding-inline: 20px 14px;
+  }
+}
+
+@media (max-width: 540px) {
+  .actions {
+    padding-inline: var(--cc-space-16);
+    padding-block: var(--cc-space-16);
+  }
+
+  .actions .action {
+    padding-inline: var(--cc-space-12);
+    font-size: var(--cc-font-size-heading-3);
+    line-height: var(--cc-line-height-heading-3);
+  }
+
+  .actions .back {
+    flex: 1;
+  }
+
+  .actions[data-back="true"] .next {
+    flex: 2;
+  }
+}

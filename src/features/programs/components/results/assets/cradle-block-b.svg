@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="70" height="68" viewBox="0 0 70 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Square block faces">
+<path id="Vector" d="M2 10L10 2H66L58 10H2Z" fill="#FFE588"/>
+<path id="Vector_2" d="M58 10L66 2V58L58 66V10Z" fill="#C68A18"/>
+<path id="Vector_3" d="M58 10H2V66H58V10Z" fill="#F5C63D"/>
+<path id="Vector_4" d="M7 15H53V61H7V15Z" stroke-width="2" stroke="#FFE588"/>
+</g>
+</svg>

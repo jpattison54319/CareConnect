@@ -1,0 +1,44 @@
+/* Applied filter example 386:837. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-space-8);
+  min-inline-size: 108px;
+  max-inline-size: 100%;
+  min-block-size: 38px;
+  padding: var(--cc-space-8) var(--cc-space-8) var(--cc-space-8) var(--cc-space-12);
+  border: 1px solid var(--cc-grayscale-500);
+  border-radius: 100px;
+  background: var(--cc-grayscale-0);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.pill img {
+  display: block;
+  flex: none;
+}
+
+button.pill:hover:enabled {
+  cursor: pointer;
+}
+
+button.pill:active:enabled {
+  border-color: var(--cc-brand-500);
+}
+
+button.pill:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+button.pill:disabled {
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  button.pill {
+    min-block-size: 44px;
+  }
+}

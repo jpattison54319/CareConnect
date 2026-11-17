@@ -1,0 +1,80 @@
+/* Home benefits 340:5832; the archived full-page background also used the section at 344:6110. */
+.section {
+  display: grid;
+  gap: var(--cc-space-16);
+  padding: var(--cc-space-32);
+  background: var(--cc-color-page);
+  color: var(--cc-brand-900);
+}
+
+.sectionTitle {
+  margin: 0;
+  text-align: center;
+}
+
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--cc-space-24);
+  padding: var(--cc-space-16);
+}
+
+.benefit {
+  display: grid;
+  align-content: start;
+  gap: var(--cc-space-12);
+  min-block-size: 138px;
+  padding: var(--cc-space-24);
+  border: 1px solid var(--cc-grayscale-300);
+  border-radius: var(--cc-radius-12);
+  background: var(--cc-grayscale-0);
+  box-shadow: 0 4px 4px rgb(0 0 0 / 6%);
+}
+
+.benefitTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cc-space-12);
+  color: var(--cc-brand-800);
+}
+
+.benefit :is(h3, p) {
+  margin: 0;
+}
+
+.benefit[data-description-tone='brand-800'] p {
+  color: var(--cc-brand-800);
+}
+
+@media (max-width: 920px) {
+  .section {
+    padding: var(--cc-space-24) var(--cc-space-16);
+  }
+
+  .sectionTitle {
+    text-align: start;
+  }
+
+  .benefits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cc-space-16);
+    padding: 0;
+  }
+
+  .benefit {
+    min-block-size: 0;
+  }
+
+  .benefitTitle {
+    justify-content: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .section .sectionTitle {
+    font-size: var(--cc-font-size-heading-1);
+    line-height: var(--cc-line-height-heading-1);
+  }
+}

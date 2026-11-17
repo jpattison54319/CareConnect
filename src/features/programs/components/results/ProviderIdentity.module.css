@@ -1,0 +1,39 @@
+/* Name and location, 359:800 (direct), 502:6905 (matches), 606:10113 (board). */
+.identity {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.location {
+  white-space: pre-wrap;
+}
+
+.nameAction {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: inherit;
+}
+
+.nameAction:hover:enabled {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.nameAction:active:enabled {
+  color: var(--cc-color-action-active);
+}
+
+.nameAction:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.nameAction:disabled {
+  cursor: not-allowed;
+}

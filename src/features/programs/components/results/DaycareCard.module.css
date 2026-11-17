@@ -1,0 +1,153 @@
+/* 380:6704, 662:5844, 391:970 and 502:7136. The desktop rows grow with wrapped provider names. */
+.card {
+  container: provider-card / inline-size;
+  min-inline-size: 0;
+  min-block-size: 195px;
+  padding: var(--cc-space-16);
+  border: 1px solid var(--cc-grayscale-200);
+  border-radius: var(--cc-radius-12);
+  background: var(--cc-grayscale-0);
+  box-shadow: 0 4px 2px rgb(0 0 0 / 25%);
+}
+
+.card[data-result-variant="signed-in-reference"] {
+  min-block-size: 212px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--cc-space-12);
+}
+
+.photoSlot {
+  inline-size: 176px;
+  max-inline-size: 100%;
+}
+
+.photo {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--cc-radius-8);
+  object-fit: cover;
+}
+
+.photoAction {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cc-radius-8);
+  background: transparent;
+}
+
+.content {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--cc-space-12);
+}
+
+.actions,
+.actionList {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cc-space-8);
+}
+
+.actions {
+  padding-block: var(--cc-space-16);
+}
+
+.card[data-result-variant="match"] .actions {
+  align-self: stretch;
+  justify-content: space-between;
+  padding-block: 0 var(--cc-space-4);
+}
+
+.card[data-result-variant="match"] .actionList {
+  margin-block-start: auto;
+}
+
+.boardAction {
+  inline-size: 150px;
+  min-block-size: 32px;
+}
+
+.request {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cc-secondary-700);
+}
+
+.request:hover:enabled,
+.photoAction:hover:enabled {
+  cursor: pointer;
+}
+
+.request:hover:enabled {
+  text-decoration: underline;
+}
+
+.request:active:enabled {
+  color: var(--cc-secondary-800);
+}
+
+.photoAction:active:enabled {
+  box-shadow: 0 0 0 1px var(--cc-color-action-active);
+}
+
+.request:focus-visible,
+.photoAction:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.request:disabled,
+.photoAction:disabled {
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .request {
+    min-block-size: 44px;
+  }
+}
+
+@container provider-card (width < 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .actions,
+  .card[data-result-variant="match"] .actions {
+    grid-column: 1 / -1;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    padding-block: 0;
+  }
+
+  .actionList {
+    flex-flow: row wrap;
+    gap: var(--cc-space-4) var(--cc-space-12);
+  }
+
+  .card[data-result-variant="match"] .actionList {
+    margin: 0;
+  }
+}
+
+@container provider-card (width < 330px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photoSlot {
+    inline-size: 100%;
+  }
+}

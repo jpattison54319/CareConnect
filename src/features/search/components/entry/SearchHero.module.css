@@ -1,0 +1,110 @@
+/* Guest hero 469:4226 and member hero 613:10692. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 720fr) minmax(0, 656fr);
+  align-items: center;
+  min-block-size: 562px;
+  padding: var(--cc-space-16) var(--cc-space-32);
+  background: var(--cc-color-page);
+  color: var(--cc-brand-900);
+}
+
+.hero[data-variant='member'] {
+  grid-template-columns: minmax(0, 720fr) minmax(0, 688fr);
+  min-block-size: 902px;
+  padding-inline: var(--cc-space-16);
+  color: var(--cc-grayscale-950);
+}
+
+.body {
+  display: grid;
+  gap: 53px;
+  min-inline-size: 0;
+}
+
+.title,
+.summary,
+.discover :is(h2, p) {
+  margin: 0;
+}
+
+.summary {
+  min-block-size: 44px;
+  margin-block: 6px var(--cc-space-24);
+}
+
+.hero[data-variant='member'] .summary {
+  color: var(--cc-grayscale-600);
+}
+
+.discover {
+  display: grid;
+  justify-items: start;
+  gap: var(--cc-space-16);
+  max-inline-size: 704px;
+  padding-block: var(--cc-space-32);
+}
+
+.discover .browse {
+  --button-stroke-color: var(--cc-grayscale-300);
+  min-inline-size: 147px;
+  border-radius: var(--cc-radius-8);
+  box-shadow: 0 4px 4px rgb(0 0 0 / 6%);
+}
+
+.media {
+  min-inline-size: 0;
+  padding: var(--cc-space-8);
+  border-radius: var(--cc-radius-16);
+  background: var(--cc-brand-400);
+}
+
+/* The crop bounds come from I469:4226;340:5757;458:4170 and I613:10692;340:5757;458:4170. */
+.photo {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 640 / 504;
+  border-radius: var(--cc-radius-16);
+  object-fit: cover;
+  object-position: 29.8% center;
+}
+
+.hero[data-variant='member'] .photo {
+  aspect-ratio: 672 / 504;
+  object-position: 31.2% center;
+}
+
+@media (max-width: 1050px) {
+  .hero,
+  .hero[data-variant='member'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cc-space-24);
+    min-block-size: 0;
+    padding: var(--cc-space-24) var(--cc-space-16);
+  }
+
+  .body {
+    gap: var(--cc-space-32);
+  }
+
+  .discover {
+    padding-block: 0;
+  }
+
+  .summary {
+    min-block-size: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .body .title {
+    font-size: var(--cc-font-size-display-s);
+    line-height: var(--cc-line-height-display-s);
+  }
+
+  .discover h2 {
+    font-size: var(--cc-font-size-heading-1);
+    line-height: var(--cc-line-height-heading-1);
+  }
+}

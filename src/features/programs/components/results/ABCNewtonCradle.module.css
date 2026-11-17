@@ -1,0 +1,99 @@
+/* Figma 376:1059. The eight transitions and holds total 2,020 ms. */
+.cradle {
+  position: relative;
+  container-type: inline-size;
+  inline-size: min(600px, 100%);
+  aspect-ratio: 600 / 460;
+  overflow: clip;
+}
+
+.base,
+.pendulum {
+  position: absolute;
+  display: block;
+  block-size: auto;
+  user-select: none;
+  pointer-events: none;
+}
+
+.base {
+  inset: 0;
+  inline-size: 100%;
+}
+
+.pendulum {
+  inset-block-start: calc(-75 / 460 * 100%);
+  inline-size: 60%;
+  aspect-ratio: 1;
+  transform-origin: center;
+}
+
+/* 376:885, 376:893, 376:901. The cubes extend below their pivot frames. */
+.string,
+.cube,
+.letter {
+  position: absolute;
+}
+
+.string {
+  inset-block-start: 50%;
+  inset-inline-start: calc(179 / 360 * 100%);
+  inline-size: calc(2 / 360 * 100%);
+  block-size: calc(151 / 360 * 100%);
+  background: #617370;
+}
+
+.cube {
+  inset-block-start: calc(328 / 360 * 100%);
+  inset-inline-start: calc(150 / 360 * 100%);
+  inline-size: calc(70 / 360 * 100%);
+  block-size: calc(68 / 360 * 100%);
+}
+
+.letter {
+  inset-block-start: calc(330 / 360 * 100%);
+  inset-inline-start: calc(166 / 360 * 100%);
+  color: var(--cc-grayscale-0);
+  font: var(--cc-weight-bold) calc(38 / 600 * 100cqi) / normal var(--cc-font-display);
+}
+
+.b .letter {
+  color: #4c360c;
+}
+
+.a {
+  inset-inline-start: calc(47 / 600 * 100%);
+  animation: swing-a 2020ms linear infinite;
+}
+
+.b {
+  inset-inline-start: calc(110 / 600 * 100%);
+}
+
+.c {
+  inset-inline-start: calc(173 / 600 * 100%);
+  animation: swing-c 2020ms linear infinite;
+}
+
+@keyframes swing-a {
+  0%, 3.960396% { transform: rotate(26deg); animation-timing-function: ease-in; }
+  16.336634%, 16.831683% { transform: rotate(14deg); animation-timing-function: ease-in; }
+  26.732673%, 77.227723% { transform: rotate(0deg); animation-timing-function: ease-out; }
+  87.128713%, 87.623762% { transform: rotate(14deg); animation-timing-function: ease-out; }
+  100% { transform: rotate(26deg); }
+}
+
+@keyframes swing-c {
+  0%, 27.227723% { transform: rotate(0deg); animation-timing-function: ease-out; }
+  37.128713%, 37.623762% { transform: rotate(-14deg); animation-timing-function: ease-out; }
+  50%, 53.960396% { transform: rotate(-26deg); animation-timing-function: ease-in; }
+  66.336634%, 66.831683% { transform: rotate(-14deg); animation-timing-function: ease-in; }
+  76.732673%, 100% { transform: rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a,
+  .c {
+    animation: none;
+  }
+}

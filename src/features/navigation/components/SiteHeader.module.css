@@ -1,0 +1,105 @@
+/* Guest light 334:5679 and 340:5859, guest dark 406:4049, member instance 613:10743. */
+.header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'home navigation account';
+  align-items: center;
+  column-gap: var(--cc-space-32);
+  min-block-size: 98px;
+  padding: 23px var(--cc-space-48);
+  border-block-end: 2px solid var(--cc-brand-600);
+  background: var(--cc-grayscale-0);
+}
+
+.header[data-variant='member'] {
+  min-block-size: 106px;
+  padding-block: 24px;
+}
+
+.header[data-variant='guest-dark'] {
+  --cc-color-focus: var(--cc-brand-50);
+  background: var(--cc-brand-500);
+}
+
+.home {
+  grid-area: home;
+  display: block;
+  min-inline-size: 210px;
+  justify-self: start;
+  text-decoration: none;
+}
+
+.home:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset, 2px);
+}
+
+.navigation {
+  grid-area: navigation;
+  min-inline-size: 0;
+}
+
+.account {
+  grid-area: account;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: var(--cc-space-12);
+}
+
+.header[data-variant='guest-dark'] .login {
+  --cc-brand-700: var(--cc-brand-50);
+  --cc-brand-500: var(--cc-brand-50);
+}
+
+.header[data-variant='guest-dark'] .join {
+  --cc-brand-700: var(--cc-brand-50);
+  --cc-grayscale-0: var(--cc-brand-800);
+}
+
+.header[data-variant='guest-dark'] .join:active {
+  --cc-grayscale-0: #fff;
+}
+
+@media (max-width: 1020px) {
+  .header {
+    column-gap: var(--cc-space-16);
+    padding-inline: var(--cc-space-24);
+  }
+}
+
+@media (max-width: 920px) {
+  .header,
+  .header[data-variant='member'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'home account';
+    gap: var(--cc-space-8);
+    min-block-size: 0;
+    padding: var(--cc-space-12) var(--cc-space-16);
+  }
+
+  .header:has(> .navigation) {
+    grid-template-areas: 'home account' 'navigation navigation';
+  }
+
+  .home {
+    min-inline-size: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .home .wordmark {
+    font-size: clamp(1.25rem, 5vw, 1.75rem);
+    line-height: 1.25;
+  }
+
+  .account {
+    gap: 4px;
+  }
+
+  .account button:is(.login, .join) {
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: var(--cc-space-8);
+  }
+}

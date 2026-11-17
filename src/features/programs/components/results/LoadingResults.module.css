@@ -1,0 +1,33 @@
+/* Loading 643:4389, 643:4666 and 643:4770. Recovery 643:4123. */
+.page {
+  --result-header-size: 98px;
+  background: var(--cc-color-page);
+  color: var(--cc-grayscale-950);
+}
+
+.page[data-results-status^="member"] {
+  --result-header-size: 106px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-block-size: calc(100svh - var(--result-header-size));
+  padding: var(--cc-space-16);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  color: var(--cc-grayscale-800);
+}
+
+@media (max-width: 36rem) {
+  .content .title {
+    font-size: var(--cc-font-size-display-s);
+    line-height: var(--cc-line-height-display-s);
+  }
+}

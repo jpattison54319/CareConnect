@@ -1,12 +1,9 @@
 import { useState } from 'react'
 import { Button, IconButton, type ButtonVariant } from '../../../design-system/components/button/Button'
 import { ContextBackLink } from '../../../design-system/components/context-back-link/ContextBackLink'
-import type { DialogCloseReason } from '../../../design-system/components/dialog/Dialog'
+import { Dialog, type DialogCloseReason } from '../../../design-system/components/dialog/Dialog'
+import type { DialogVariant } from '../../../design-system/components/dialog/DialogHeader'
 import { TabGroup, type TabItem } from '../../../design-system/components/tabs/Tabs'
-import { SearchCriteriaDialog } from '../../../features/search/components/criteria/SearchCriteriaDialog'
-import { createCriteriaExampleValues, criteriaExampleOptions } from '../criteria-demo'
-import { ExampleInquiryDialog } from '../ExampleInquiryDialog'
-import { libraryProviders } from '../providers'
 import styles from './CC102.module.css'
 
 const treatments: Array<{ variant: ButtonVariant; label: string }> = [
@@ -29,6 +26,12 @@ const closeMessages: Record<DialogCloseReason, string> = {
   escape: 'Closed with Escape.',
   outside: 'Closed by clicking outside.',
 }
+
+const dialogs = {
+  search: { title: 'Search', description: 'Refine your childcare criteria to find the best fit.', action: 'Search' },
+  inquiry: { title: 'Request info', description: 'Ask Little Oaks Childcare about openings, tours, or tuition.', action: 'Send request' },
+  confirmation: { title: 'Request sent!', description: 'Little Oaks Childcare has received your message and will reach out to you soon.', action: 'Back to provider' },
+} satisfies Record<DialogVariant, { title: string; description: string; action: string }>
 
 interface ButtonSpecimenProps {
   variant: ButtonVariant
@@ -71,8 +74,7 @@ function ButtonSpecimen({ variant, content, pressed = false, onActivate }: Butto
 export default function CC102() {
   const [activeTab, setActiveTab] = useState('1')
   const [activation, setActivation] = useState('')
-  const [dialog, setDialog] = useState<'search' | 'inquiry' | null>(null)
-  const [criteria, setCriteria] = useState(createCriteriaExampleValues)
+  const [dialog, setDialog] = useState<DialogVariant | null>(null)
   const [dialogStatus, setDialogStatus] = useState('')
 
   function dismiss(message: string) {
@@ -121,26 +123,23 @@ export default function CC102() {
         <div className={styles.triggers}>
           <Button variant="primary" onClick={() => setDialog('search')}>Advanced search</Button>
           <Button onClick={() => setDialog('inquiry')}>Request info</Button>
+          <Button onClick={() => setDialog('confirmation')}>Confirmation</Button>
         </div>
         <output className={styles.message}>{dialogStatus}</output>
       </section>
 
-      <SearchCriteriaDialog
-        open={dialog === 'search'}
-        context="guest"
-        values={criteria}
-        options={criteriaExampleOptions}
-        onFieldChange={(field, value) => setCriteria(previous => ({ ...previous, [field]: value }))}
-        onSubmit={() => dismiss('Search submitted.')}
-        onBack={() => dismiss('Returned to the search entry.')}
-        onDismiss={reason => dismiss(closeMessages[reason])}
-      />
-      {dialog === 'inquiry' && (
-        <ExampleInquiryDialog
-          recipient={libraryProviders[0]}
-          onDismiss={reason => dismiss(closeMessages[reason])}
-          onReturn={() => dismiss('Returned to the inquiry entry.')}
-        />
+      {dialog && (
+        <Dialog
+          open
+          variant={dialog}
+          title={dialogs[dialog].title}
+          description={dialogs[dialog].description}
+          onClose={reason => dismiss(closeMessages[reason])}
+        >
+          <Button variant="primary" onClick={() => dismiss(`${dialogs[dialog].action} selected.`)}>
+            {dialogs[dialog].action}
+          </Button>
+        </Dialog>
       )}
     </div>
   )

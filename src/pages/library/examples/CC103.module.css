@@ -1,69 +1,77 @@
-.story {
-  display: flex;
-  flex-direction: column;
-  min-inline-size: 0;
-}
-
-.canvas .views {
-  order: 1;
-}
-
-.preview {
-  min-block-size: 1024px;
-  background: var(--cc-color-page);
-}
-
-.entry {
-  display: grid;
-  gap: var(--cc-space-16);
-  padding-block-start: var(--cc-space-16);
-}
-
-.views {
+.controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--cc-space-8) var(--cc-space-16);
+  gap: var(--cc-space-8) var(--cc-space-12);
   padding: var(--cc-space-12) var(--cc-space-16);
-  border-block: 1px solid var(--cc-color-border);
+}
+
+.controls select {
+  max-inline-size: 100%;
+  min-block-size: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--cc-color-control-border);
+  border-radius: var(--cc-control-radius);
   background: var(--cc-color-surface);
+  color: var(--cc-color-text);
+  font: inherit;
 }
 
-.views a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  color: var(--cc-brand-700);
-  text-decoration: none;
+.controls select:is(:hover, :active):enabled {
+  border-color: var(--cc-color-action);
 }
 
-.views a:is([aria-current='page'], :hover, :active) {
-  text-decoration: underline;
-}
-
-.views a:focus-visible {
+.controls select:focus-visible {
   outline: var(--cc-focus-width) solid var(--cc-color-focus);
   outline-offset: var(--cc-focus-offset, 2px);
 }
 
+.controls select:disabled {
+  opacity: 0.6;
+}
+
+.specimen {
+  min-inline-size: 0;
+}
+
+.specimen .hero[data-variant='member'] {
+  min-block-size: 0;
+}
+
+.specimen .skip {
+  max-inline-size: 610px;
+  min-block-size: 0;
+  padding-block: var(--cc-space-32);
+}
+
+.specimen .skip > button {
+  margin-block-start: var(--cc-space-32);
+}
+
+.quickSearch,
+.navigation,
+.profile,
+.benefit {
+  margin: var(--cc-space-16);
+}
+
+.profile {
+  display: flex;
+  justify-content: end;
+  max-inline-size: 360px;
+}
+
+.benefit {
+  max-inline-size: 432px;
+}
+
 .status {
   display: block;
-  padding: var(--cc-space-16) var(--cc-space-32);
+  padding-inline: var(--cc-space-16);
   color: var(--cc-brand-900);
   font-variant-numeric: tabular-nums;
 }
 
-.status:empty {
-  display: none;
-}
-
-@media (max-width: 1050px) {
-  .preview {
-    min-block-size: 0;
-  }
-
-  .entry {
-    gap: 0;
-    padding-block-start: 0;
-  }
+.status:not(:empty) {
+  padding-block: var(--cc-space-12);
 }

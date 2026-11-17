@@ -20,7 +20,9 @@ Follow the exact specifications in the shared [CareConnect Figma file](https://w
 
 ## Using the component library
 
-Start at `/components` in the running app. Each JP library card in the [epic](docs/jira/CC-100.md#component-library) links its specification and identifies the source modules. Open `/components/CC-107?canvas`, for example, to exercise the result components at the full viewport width. The examples in `src/pages/library/examples/` show how to connect controlled values and callbacks.
+JP’s library stories deliver individual components, including reusable compositions named in their cards. Keep previews isolated in the component catalog. Demonstrate each component’s variants, controlled inputs and callback payloads there. Build product screens, routes, persistence and multi-step journeys only under the assigned application stories.
+
+Open `/components/` to browse the catalog. It has its own Vite entry in `components/index.html`. Each JP library card in the [epic](docs/jira/CC-100.md#component-library) identifies its source modules. For example, `/components/?story=CC-107` opens the result components. The specimens in `src/pages/library/examples/` show how to use the component APIs.
 
 Use `careConnectTheme` from `src/design-system/theme/care-connect-theme.ts` for V2 surfaces. Its CSS variables and `useTheme()` values share the same Figma sources. The original `/` screen exercises demo account persistence and fictional program listings. Its local scaffold overrides live in `src/app/prototype-theme.ts`. CC-201 owns switching the product entry to the V2 shell.
 

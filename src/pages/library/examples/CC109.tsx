@@ -1,19 +1,26 @@
 import { useState } from 'react'
-import { SiteHeader } from '../../../features/navigation/components/SiteHeader'
-import type { WeeklyHours } from '../../../features/programs/components/profile/DaycareHours'
+import { DaycareHours, type WeeklyHours } from '../../../features/programs/components/profile/DaycareHours'
+import { ParentReview } from '../../../features/programs/components/profile/ParentReview'
+import { ProviderContact } from '../../../features/programs/components/profile/ProviderContact'
 import {
   ProviderProfileLayout,
   type ProfileSession,
-  type ProviderProfileContext,
   type ProviderProfileData,
 } from '../../../features/programs/components/profile/ProviderProfileLayout'
-import { AddToBoard } from '../../../features/programs/components/tracking/AddToBoard'
-import { ExampleInquiryDialog } from '../ExampleInquiryDialog'
+import { ProviderReviews } from '../../../features/programs/components/profile/ProviderReviews'
+import { StarRating, type ReviewRating } from '../../../features/programs/components/profile/StarRating'
 import { libraryProviders } from '../providers'
 import styles from './CC109.module.css'
 
-const findHref = '/components/CC-103?canvas'
-const findLink = { id: 'find', label: 'Find childcare', href: findHref }
+const specimens = [
+  ['hours', 'Weekly hours'],
+  ['contact', 'Provider contact'],
+  ['review', 'Parent review'],
+  ['reviews', 'Review collection'],
+  ['rating', 'Star rating'],
+  ['profile', 'Provider profile layout'],
+] as const
+type Specimen = (typeof specimens)[number][0]
 
 const week: WeeklyHours = [
   { day: 'Monday', hours: '6:30 AM–6 PM' },
@@ -61,117 +68,127 @@ const profiles = libraryProviders.map((provider): ProviderProfileData => {
   }
 })
 
-export default function CC109() {
-  const params = new URLSearchParams(window.location.search)
-  const [providerId, setProviderId] = useState(() => params.get('provider') ?? profiles[0].id)
-  const [session, setSession] = useState<ProfileSession>(() => params.get('session') === 'guest' ? 'guest' : 'member')
-  const [profileOpen, setProfileOpen] = useState(false)
-  const [reviews, setReviews] = useState<ProviderProfileContext | null>(null)
-  const [request, setRequest] = useState<ProviderProfileContext | null>(null)
-  const [saved, setSaved] = useState<ReadonlySet<string>>(() => new Set(
-    params.get('saved')?.split(',').filter((id) => profiles.some((profile) => profile.id === id)),
-  ))
-  const provider = profiles.find(({ id }) => id === providerId) ?? profiles[0]
-  const requestProvider = profiles.find(({ id }) => id === request?.providerId)
-  const member = session === 'member'
-  const from = params.get('from')
-  const comparisonSearch = new URLSearchParams({ canvas: '', session })
-  for (const key of ['selected', 'strongest']) {
-    const value = params.get(key)
-    if (value !== null) comparisonSearch.set(key, value)
-  }
-  const matchHref = `/components/CC-107?canvas&state=${member ? 'match' : 'guest'}`
-  const boardSearch = new URLSearchParams({ saved: [...saved].join(',') })
-  if (params.has('canvas')) boardSearch.set('canvas', '')
-  const boardHref = `/components/CC-111?${boardSearch}`
-  const mapHref = `/components/CC-108?${params.has('canvas') ? 'canvas&' : ''}state=${session}`
-  const returnLinks = {
-    compare: { href: `/components/CC-110?${comparisonSearch}`, label: 'Back to comparison' },
-    board: { href: boardHref, label: 'Back to board' },
-    map: { href: mapHref, label: 'Back to map' },
-  }
-  const returnLink = from === 'compare' || from === 'board' || from === 'map'
-    ? returnLinks[from]
-    : { href: matchHref, label: 'Back to matches' }
-  const memberLinks = [
-    { id: 'matches', label: 'My matches', href: matchHref },
-    { id: 'board', label: 'My board', href: boardHref },
-    findLink,
-  ]
+function ProviderSpecimen({ specimen, provider, session, rating, today }: {
+  specimen: Specimen
+  provider: ProviderProfileData
+  session: ProfileSession
+  rating: ReviewRating
+  today: string
+}) {
+  const [expanded, setExpanded] = useState(false)
+  const [action, setAction] = useState('')
 
-  function changeSession(value: ProfileSession) {
-    setSession(value)
-    setProfileOpen(false)
-  }
-
-  function showAccountExample() {
-    window.location.assign('/components/CC-106?canvas')
+  if (specimen === 'profile') {
+    return (
+      <>
+        <output className={styles.report}>{action}</output>
+        <ProviderProfileLayout
+          provider={provider}
+          session={session}
+          backHref="#cc109-specimen"
+          backLabel="Back to specimens"
+          reviewsExpanded={expanded}
+          onReviewsExpanded={(context, open) => {
+            setExpanded(open)
+            setAction(`${open ? 'Expanded' : 'Collapsed'} reviews for ${context.providerId} (${context.session}).`)
+          }}
+          onRequestInfo={(context) => setAction(`Request Info for ${context.providerId} (${context.session}).`)}
+        />
+      </>
+    )
   }
 
   return (
+    <div className={styles.specimen}>
+      <output className={styles.report}>{action}</output>
+      {specimen === 'hours' && (
+        <DaycareHours today={today} week={provider.week} open={expanded} onOpenChange={setExpanded} />
+      )}
+      {specimen === 'contact' && (
+        <div className={styles.contact}>
+          <ProviderContact contact={provider.contact} onRequestInfo={() => setAction(`Request Info for ${provider.id}.`)} />
+        </div>
+      )}
+      {specimen === 'review' && (
+        <div className={styles.review}>
+          <ParentReview review={provider.reviews[0]} expanded={expanded} onExpandedChange={setExpanded} />
+        </div>
+      )}
+      {specimen === 'reviews' && (
+        <div className={styles.collection}>
+          <ProviderReviews
+            reviews={provider.reviews}
+            session={session}
+            controlAlignment={provider.reviewsControlAlignment}
+            expanded={expanded}
+            onExpandedChange={setExpanded}
+          />
+        </div>
+      )}
+      {specimen === 'rating' && <StarRating rating={rating} />}
+    </div>
+  )
+}
+
+export default function CC109() {
+  const [specimen, setSpecimen] = useState<Specimen>('hours')
+  const [providerId, setProviderId] = useState(profiles[0].id)
+  const [session, setSession] = useState<ProfileSession>('member')
+  const [today, setToday] = useState(week[0].hours)
+  const [rating, setRating] = useState<ReviewRating>(5)
+  const provider = profiles.find(({ id }) => id === providerId) ?? profiles[0]
+  return (
     <>
-      <div className={styles.switcher} role="group" aria-label="Profile example">
+      <div id="cc109-specimen" className={styles.switcher} role="group" aria-label="Provider specimen">
         <label>
-          Provider
-          <select value={provider.id} onChange={(event) => setProviderId(event.target.value)}>
-            {profiles.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          Component
+          <select value={specimen} onChange={(event) => setSpecimen(event.target.value as Specimen)}>
+            {specimens.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label>
-          Session
-          <select value={session} onChange={(event) => changeSession(event.target.value === 'guest' ? 'guest' : 'member')}>
-            <option value="guest">Guest</option>
-            <option value="member">Member</option>
-          </select>
-        </label>
+        {(specimen === 'contact' || specimen === 'profile' || specimen === 'reviews') && (
+          <label>
+            Provider
+            <select value={provider.id} onChange={(event) => setProviderId(event.target.value)}>
+              {profiles.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+            </select>
+          </label>
+        )}
+        {(specimen === 'profile' || specimen === 'reviews') && (
+          <label>
+            Session
+            <select value={session} onChange={(event) => setSession(event.target.value === 'guest' ? 'guest' : 'member')}>
+              <option value="guest">Guest</option>
+              <option value="member">Member</option>
+            </select>
+          </label>
+        )}
+        {specimen === 'hours' && (
+          <label>
+            Today
+            <select value={today} onChange={(event) => setToday(event.target.value)}>
+              <option value={week[0].hours}>Weekday</option>
+              <option value="Closed">Weekend</option>
+            </select>
+          </label>
+        )}
+        {specimen === 'rating' && (
+          <label>
+            Rating
+            <select value={rating} onChange={(event) => setRating(Number(event.target.value) as ReviewRating)}>
+              {[1, 2, 3, 4, 5].map((value) => <option value={value} key={value}>{value}</option>)}
+            </select>
+          </label>
+        )}
       </div>
-      <ProviderProfileLayout
-        key={`${provider.id}-${session}`}
+      <ProviderSpecimen
+        key={`${specimen}-${provider.id}-${session}`}
+        specimen={specimen}
         provider={provider}
         session={session}
-        backHref={returnLink.href}
-        backLabel={returnLink.label}
-        header={
-          <SiteHeader
-            homeHref="/"
-            variant={member ? 'member' : 'guest-light'}
-            items={member ? memberLinks : [findLink]}
-            activeId="find"
-            onLogin={member ? undefined : showAccountExample}
-            onJoin={member ? undefined : showAccountExample}
-            profile={member ? {
-              displayName: 'James P',
-              open: profileOpen,
-              onOpenChange: setProfileOpen,
-              onLogout: () => changeSession('guest'),
-            } : undefined}
-          />
-        }
-        boardActions={
-          <div className={styles.board} data-session={session}>
-            <AddToBoard
-              saved={saved.has(provider.id)}
-              onAdd={() => setSaved((current) => new Set(current).add(provider.id))}
-              onRemove={() => setSaved((current) => {
-                const next = new Set(current)
-                next.delete(provider.id)
-                return next
-              })}
-            />
-            <a href={boardHref}>View board</a>
-          </div>
-        }
-        reviewsExpanded={reviews?.providerId === provider.id && reviews.session === session}
-        onReviewsExpanded={(context, expanded) => setReviews(expanded ? context : null)}
-        onRequestInfo={setRequest}
+        today={today}
+        rating={rating}
       />
-      {requestProvider && (
-        <ExampleInquiryDialog
-          recipient={requestProvider}
-          onReturn={() => setRequest(null)}
-          onDismiss={() => setRequest(null)}
-        />
-      )}
     </>
   )
 }

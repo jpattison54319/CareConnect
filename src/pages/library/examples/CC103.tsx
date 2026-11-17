@@ -1,20 +1,28 @@
 import { useState } from 'react'
-import { Button } from '../../../design-system/components/button/Button'
-import { SiteHeader } from '../../../features/navigation/components/SiteHeader'
-import type { HeaderNavigationItem } from '../../../features/navigation/components/HeaderNavigation'
+import { HeaderNavigation, type HeaderNavigationItem } from '../../../features/navigation/components/HeaderNavigation'
+import { ProfileMenu } from '../../../features/navigation/components/ProfileMenu'
+import { SiteHeader, type SiteHeaderProps } from '../../../features/navigation/components/SiteHeader'
 import { QuickSearchForm, type QuickSearchSelection } from '../../../features/search/components/entry/QuickSearchForm'
 import { SearchHero } from '../../../features/search/components/entry/SearchHero'
-import { SearchBenefits } from '../../../features/search/components/entry/SearchBenefits'
-import { SearchCriteriaDialog } from '../../../features/search/components/criteria/SearchCriteriaDialog'
-import { createCriteriaExampleValues, criteriaExampleOptions } from '../criteria-demo'
+import { SearchBenefit, SearchBenefits } from '../../../features/search/components/entry/SearchBenefits'
 import styles from './CC103.module.css'
 
 const views = [
-  ['guest', 'Guest home'],
-  ['member', 'Member search'],
-  ['skip-signup', 'Skip sign-up'],
-  ['guest-dark', 'Dark guest header'],
-  ['advanced-background', 'Archived search background'],
+  ['guest', 'SiteHeader · Guest light'],
+  ['guest-nav', 'SiteHeader · Guest light with navigation'],
+  ['guest-dark', 'SiteHeader · Guest dark'],
+  ['member', 'SiteHeader · Member'],
+  ['navigation', 'HeaderNavigation'],
+  ['profile', 'ProfileMenu'],
+  ['hero-guest', 'SearchHero · Guest'],
+  ['hero-member', 'SearchHero · Member'],
+  ['advanced-background', 'SearchHero · Archived'],
+  ['zip-guest', 'QuickSearchForm · Guest'],
+  ['zip-member', 'QuickSearchForm · Member'],
+  ['zip-archived', 'QuickSearchForm · Archived'],
+  ['skip-signup', 'QuickSearchForm · Skip sign-up'],
+  ['benefit', 'SearchBenefit'],
+  ['benefits', 'SearchBenefits'],
 ] as const
 type View = (typeof views)[number][0]
 
@@ -23,124 +31,171 @@ const memberItems = [
   { id: 'board', label: 'My board' },
   { id: 'find', label: 'Find childcare' },
 ]
+const guestItems = [memberItems[2]]
 
-function hrefFor(view: View, canvas: boolean) {
-  return `?view=${view}${canvas ? '&canvas' : ''}`
+function HeaderExample({ view, initialActive }: {
+  view: 'guest' | 'guest-nav' | 'guest-dark' | 'member' | 'navigation' | 'profile'
+  initialActive: string
+}) {
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [activeId, setActiveId] = useState(initialActive)
+  const [status, setStatus] = useState('')
+  const member = view === 'member'
+  const fullNavigation = member || view === 'navigation'
+  const items = fullNavigation ? memberItems : view === 'guest' ? [] : guestItems
+  const navigation: HeaderNavigationItem[] = items.map(item => ({
+    ...item,
+    href: '#cc103-header',
+    onClick: event => {
+      event.preventDefault()
+      setActiveId(item.id)
+      setStatus(`${item.label} selected.`)
+    },
+  }))
+  const variant: SiteHeaderProps['variant'] = member ? 'member' : view === 'guest-dark' ? 'guest-dark' : 'guest-light'
+  const profile = {
+    displayName: 'James P',
+    open: profileOpen,
+    onOpenChange: setProfileOpen,
+    onAccountSettings: () => setStatus('Account settings selected.'),
+    onCareNeeds: () => setStatus('Care needs & priorities selected.'),
+    onLogout: () => setStatus('Log out selected.'),
+  }
+
+  return (
+    <div id="cc103-header" className={styles.specimen}>
+      {view === 'navigation' ? (
+        <div className={styles.navigation}><HeaderNavigation items={navigation} activeId={activeId} /></div>
+      ) : view === 'profile' ? (
+        <div className={styles.profile}><ProfileMenu {...profile} /></div>
+      ) : (
+        <SiteHeader
+          variant={variant}
+          homeHref="#cc103-header"
+          items={navigation}
+          activeId={activeId}
+          onLogin={() => setStatus('Log in selected.')}
+          onJoin={() => setStatus('Join now selected.')}
+          profile={member ? profile : undefined}
+        />
+      )}
+      {fullNavigation && (
+        <div className={styles.controls}>
+          <label htmlFor="cc103-active">Active item</label>
+          <select
+            id="cc103-active"
+            value={activeId}
+            onChange={event => {
+              setActiveId(event.currentTarget.value)
+              setStatus('')
+            }}
+          >
+            <option value="">None</option>
+            {memberItems.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </div>
+      )}
+      <output className={styles.status}>{status}</output>
+    </div>
+  )
+}
+
+function EntryExample({ view }: {
+  view: 'hero-guest' | 'hero-member' | 'advanced-background' | 'zip-guest' | 'zip-member' | 'zip-archived' | 'skip-signup'
+}) {
+  const [zipCode, setZipCode] = useState('')
+  const [radius, setRadius] = useState(1)
+  const [status, setStatus] = useState('')
+
+  function submit({ zipCode: postalCode, radius: miles }: QuickSearchSelection) {
+    if (miles != null) {
+      setStatus(`Caregiver search requested within ${miles} ${miles === 1 ? 'mile' : 'miles'} of ${postalCode}.`)
+    } else {
+      setStatus(postalCode ? `Search requested for ${postalCode}.` : 'View my matches selected.')
+    }
+  }
+
+  const form = { zipCode, onZipCodeChange: setZipCode, onSubmit: submit }
+  const advanced = () => setStatus('Advanced search requested.')
+  let example
+  if (view === 'skip-signup') {
+    example = <QuickSearchForm {...form} variant="skip-signup" radius={radius} onRadiusChange={setRadius} className={styles.skip} />
+  } else if (view === 'zip-guest') {
+    example = <QuickSearchForm {...form} variant="guest" className={styles.quickSearch} />
+  } else if (view === 'zip-member' || view === 'zip-archived') {
+    example = (
+      <QuickSearchForm
+        {...form}
+        variant={view === 'zip-member' ? 'member' : 'advanced-background'}
+        onAdvancedSearch={advanced}
+        className={styles.quickSearch}
+      />
+    )
+  } else {
+    const variant = view === 'hero-member' ? 'member' : view === 'advanced-background' ? 'advanced-background' : 'guest'
+    example = <SearchHero {...form} variant={variant} onAdvancedSearch={advanced} className={styles.hero} />
+  }
+
+  return (
+    <div className={styles.specimen}>
+      {example}
+      <output className={styles.status}>{status}</output>
+    </div>
+  )
 }
 
 export default function CC103() {
   const params = new URLSearchParams(window.location.search)
-  const canvas = params.has('canvas')
-  const requestedView = views.find(([id]) => id === params.get('view'))?.[0] ?? 'guest'
-  const [view, setView] = useState<View>(requestedView)
-  const [profileOpen, setProfileOpen] = useState(false)
-  const [activeId, setActiveId] = useState<string | undefined>(params.get('active') ?? 'find')
-  const [zipCode, setZipCode] = useState('')
-  const [radius, setRadius] = useState(1)
-  const [advancedOpen, setAdvancedOpen] = useState(false)
-  const [criteria, setCriteria] = useState(createCriteriaExampleValues)
-  const [message, setMessage] = useState('')
-  const member = view === 'member'
-  const dark = view === 'guest-dark'
-  const guestHome = view === 'guest'
-  const skip = view === 'skip-signup'
-  const archive = view === 'advanced-background'
+  const [view, setView] = useState<View>(() => views.find(([id]) => id === params.get('view'))?.[0] ?? 'guest')
+  const requestedActive = params.get('active')
+  const initialActive = requestedActive === '' || memberItems.some(item => item.id === requestedActive)
+    ? requestedActive ?? 'find'
+    : 'find'
 
-  const navigation: HeaderNavigationItem[] = (member ? memberItems : guestHome ? [] : memberItems.slice(-1))
-    .map(item => ({
-      ...item,
-      href: '#cc103-status',
-      onClick: (event) => {
-        event.preventDefault()
-        setActiveId(item.id)
-        if (member && item.id === 'find') openAdvanced()
-        else setMessage(`${item.label} selected.`)
-      },
-    }))
-
-  function submitSearch({ zipCode: postalCode, radius: submittedRadius }: QuickSearchSelection) {
-    if (submittedRadius != null) {
-      setMessage(`Caregiver search within ${submittedRadius} ${submittedRadius === 1 ? 'mile' : 'miles'} of ${postalCode}.`)
-    } else {
-      setMessage(postalCode ? `Search submitted for ${postalCode}.` : 'My matches selected.')
-    }
+  function changeView(next: View) {
+    const url = new URL(window.location.href)
+    url.searchParams.set('view', next)
+    window.history.replaceState(null, '', url)
+    setView(next)
   }
 
-  function openAdvanced() {
-    setCriteria(previous => ({ ...previous, zipCode }))
-    setAdvancedOpen(true)
+  let example
+  switch (view) {
+    case 'guest':
+    case 'guest-nav':
+    case 'guest-dark':
+    case 'member':
+    case 'navigation':
+    case 'profile':
+      example = <HeaderExample key={view} view={view} initialActive={initialActive} />
+      break
+    case 'benefit':
+      example = (
+        <div className={styles.benefit}>
+          <SearchBenefit
+            title="Understand the cost"
+            description="See tuition and additional fees when providers share them."
+            icon="money"
+          />
+        </div>
+      )
+      break
+    case 'benefits':
+      example = <SearchBenefits />
+      break
+    default:
+      example = <EntryExample key={view} view={view} />
   }
 
   return (
-    <div className={`${styles.story} ${canvas ? styles.canvas : ''}`}>
-      <nav className={styles.views} aria-label="Search entry examples">
-        {views.map(([id, label]) => (
-          <a href={hrefFor(id, canvas)} key={id} aria-current={view === id ? 'page' : undefined}>
-            {label}
-          </a>
-        ))}
-        {member && <Button variant="tertiary" onClick={() => setActiveId(undefined)}>Clear active link</Button>}
-      </nav>
-
-      <div className={styles.preview}>
-        <SiteHeader
-          variant={member ? 'member' : dark ? 'guest-dark' : 'guest-light'}
-          homeHref={hrefFor(member ? 'member' : 'guest', canvas)}
-          items={navigation}
-          activeId={activeId}
-          onLogin={() => setMessage('Log in selected.')}
-          onJoin={() => setMessage('Join now selected.')}
-          profile={member ? {
-            displayName: 'James P',
-            open: profileOpen,
-            onOpenChange: setProfileOpen,
-            onAccountSettings: () => setMessage('Account settings selected.'),
-            onCareNeeds: () => setMessage('Care needs and priorities selected.'),
-            onLogout: () => {
-              setView('guest')
-              setMessage('Logged out of the member example.')
-            },
-          } : undefined}
-        />
-        {skip ? (
-          <QuickSearchForm
-            variant="skip-signup"
-            zipCode={zipCode}
-            onZipCodeChange={setZipCode}
-            radius={radius}
-            onRadiusChange={setRadius}
-            onSubmit={submitSearch}
-          />
-        ) : (
-          <div className={styles.entry}>
-            <SearchHero
-              variant={member ? 'member' : archive ? 'advanced-background' : 'guest'}
-              zipCode={zipCode}
-              onZipCodeChange={setZipCode}
-              onSubmit={submitSearch}
-              onAdvancedSearch={openAdvanced}
-            />
-            {!member && <SearchBenefits />}
-          </div>
-        )}
-        <output className={styles.status} id="cc103-status">{message}</output>
+    <div>
+      <div className={styles.controls}>
+        <label htmlFor="cc103-view">Specimen</label>
+        <select id="cc103-view" value={view} onChange={event => changeView(event.currentTarget.value as View)}>
+          {views.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
       </div>
-
-      <SearchCriteriaDialog
-        open={advancedOpen}
-        context={member ? 'member' : 'guest'}
-        values={criteria}
-        options={criteriaExampleOptions}
-        requiredFields={['zipCode']}
-        onFieldChange={(field, value) => setCriteria(previous => ({ ...previous, [field]: value }))}
-        onSubmit={values => {
-          setZipCode(values.zipCode)
-          submitSearch({ zipCode: values.zipCode })
-          setAdvancedOpen(false)
-        }}
-        onBack={() => setAdvancedOpen(false)}
-        onDismiss={() => setAdvancedOpen(false)}
-      />
+      {example}
     </div>
   )
 }

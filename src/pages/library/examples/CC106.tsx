@@ -1,31 +1,34 @@
 import { useState } from 'react'
 import { Button } from '../../../design-system/components/button/Button'
-import { Text } from '../../../design-system/components/text/Text'
+import type { DialogCloseReason } from '../../../design-system/components/dialog/Dialog'
 import { AccountCompletion } from '../../../features/account/components/access/AccountCompletion'
 import {
   AccountForm,
   type AccountField,
+  type AccountMode,
+  type AccountPath,
   type AccountValues,
 } from '../../../features/account/components/access/AccountForm'
-import { SiteHeader } from '../../../features/navigation/components/SiteHeader'
+import { GuidedMatchNotice } from '../../../features/account/components/access/GuidedMatchNotice'
 import { InquiryDialog, type InquiryDismissal } from '../../../features/programs/components/inquiry/InquiryDialog'
 import type {
   InquiryField,
   InquiryRecipient,
-  InquirySubmission,
   InquiryValues,
 } from '../../../features/programs/components/inquiry/InquiryForm'
 import { libraryProviders } from '../providers'
 import styles from './CC106.module.css'
 
 const views = [
-  ['direct-signup', 'Direct sign-up'],
-  ['direct-login', 'Direct sign-in'],
-  ['direct-complete', 'Direct completion'],
-  ['guided-signup', 'Guided sign-up'],
-  ['guided-login', 'Guided sign-in'],
-  ['guided-complete', 'Guided completion'],
-  ['inquiry', 'Provider inquiries'],
+  ['direct-signup', 'AccountForm · Direct sign-up'],
+  ['direct-login', 'AccountForm · Direct sign-in'],
+  ['direct-complete', 'AccountCompletion · Direct'],
+  ['guided-signup', 'AccountForm · Guided sign-up'],
+  ['guided-login', 'AccountForm · Guided sign-in'],
+  ['guided-complete', 'AccountCompletion · Guided'],
+  ['notice', 'GuidedMatchNotice'],
+  ['inquiry', 'InquiryDialog · Form'],
+  ['inquiry-confirmation', 'InquiryDialog · Confirmation'],
 ] as const
 type View = (typeof views)[number][0]
 
@@ -35,184 +38,192 @@ const signupRequired: readonly AccountField[] = ['email', 'password', 'confirmPa
 const loginRequired: readonly AccountField[] = ['email', 'password']
 const inquiryRequired: readonly InquiryField[] = ['name', 'email', 'phone', 'message']
 
-type ActiveInquiry = { recipient: InquiryRecipient; stage: 'form' | 'confirmation' }
+const dismissalLabels: Record<DialogCloseReason, string> = {
+  closeButton: 'with X',
+  escape: 'with Escape',
+  outside: 'by clicking outside',
+}
 
-export default function CC106() {
-  const params = new URLSearchParams(window.location.search)
-  const canvas = params.has('canvas')
-  const startView = views.find(([id]) => id === params.get('view'))?.[0] ?? 'direct-signup'
-  const count = Number(params.get('count') ?? 78)
-  const matchCount = Number.isInteger(count) && count >= 0 ? count : 78
-  const [view, setView] = useState<View>(startView)
+function AccountExample({ path, mode, count }: {
+  path: AccountPath
+  mode: AccountMode | 'completion'
+  count: number
+}) {
   const [values, setValues] = useState(blankAccount)
   const [confirmError, setConfirmError] = useState<string>()
-  const [profileOpen, setProfileOpen] = useState(false)
-  const [destination, setDestination] = useState<string>()
   const [status, setStatus] = useState('')
-  const [inquiry, setInquiry] = useState<ActiveInquiry | null>(null)
-  const [drafts, setDrafts] = useState<Partial<Record<string, InquiryValues>>>({})
-  const guided = view.startsWith('guided-')
-  const login = view.endsWith('-login')
-  const completion = view.endsWith('-complete')
-  const member = view === 'direct-complete'
-  const requests = view === 'inquiry'
-  const path = guided ? 'guided' : 'direct'
-
-  const link = (target: View) => `?view=${target}${canvas ? '&canvas' : ''}`
-
-  function changeView(next: View) {
-    setValues((previous) => ({ ...blankAccount, email: previous.email }))
-    setConfirmError(undefined)
-    setStatus('')
-    setDestination(undefined)
-    setView(next)
-    window.scrollTo(0, 0)
-  }
-
-  function showDestination(name: string) {
-    setDestination(name)
-    setStatus('')
-    window.scrollTo(0, 0)
-  }
+  const login = mode === 'login'
 
   function submitAccount(account: AccountValues) {
     if (!login && account.password !== account.confirmPassword) {
       setConfirmError('Passwords must match.')
+      setStatus('')
       return
     }
+    setValues({ ...blankAccount, email: account.email })
+    setStatus(login ? 'Sign-in form submitted.' : 'Sign-up form submitted.')
+  }
 
-    if (login) {
-      setValues(blankAccount)
-      showDestination('My matches')
-    } else {
-      changeView(guided ? 'guided-complete' : 'direct-complete')
-      setValues(blankAccount)
-    }
+  return (
+    <div className={styles.specimen}>
+      {mode === 'completion' ? (
+        <AccountCompletion
+          className={styles.account}
+          path={path}
+          matchCount={count}
+          onContinue={() => setStatus(path === 'guided' ? 'View your matches selected.' : 'Find caregivers near you selected.')}
+        />
+      ) : (
+        <AccountForm
+          className={styles.account}
+          path={path}
+          mode={mode}
+          matchCount={count}
+          values={values}
+          onFieldChange={(field, value) => {
+            setValues(current => ({ ...current, [field]: value }))
+            if (field !== 'email') setConfirmError(undefined)
+          }}
+          onSubmit={submitAccount}
+          onBack={() => setStatus('Back selected.')}
+          onLogin={() => setStatus('Log in selected.')}
+          onSkip={() => setStatus('Skip sign up selected.')}
+          onGoogle={() => setStatus('Google sign-in selected.')}
+          requiredFields={login ? loginRequired : signupRequired}
+          fieldErrors={confirmError ? { confirmPassword: confirmError } : undefined}
+        />
+      )}
+      <output className={styles.status}>{status}</output>
+    </div>
+  )
+}
+
+function InquiryExample({ confirmation, recipient }: { confirmation: boolean; recipient: InquiryRecipient }) {
+  const [open, setOpen] = useState(false)
+  const [drafts, setDrafts] = useState<Partial<Record<string, InquiryValues>>>({})
+  const [status, setStatus] = useState('')
+
+  function finish(message: string) {
+    setOpen(false)
+    setStatus(message)
+  }
+
+  function dismiss({ recipient, stage, reason }: InquiryDismissal) {
+    const name = stage === 'form' ? 'inquiry' : 'confirmation'
+    finish(`Closed the ${name} for ${recipient.name} ${dismissalLabels[reason]}.`)
   }
 
   function updateDraft(recipientId: string, field: InquiryField, value: string) {
-    setDrafts((current) => ({
+    setDrafts(current => ({
       ...current,
       [recipientId]: { ...(current[recipientId] ?? blankInquiry), [field]: value },
     }))
   }
 
-  function confirmInquiry({ recipient }: InquirySubmission) {
-    setDrafts((current) => ({ ...current, [recipient.id]: undefined }))
-    setInquiry({ recipient, stage: 'confirmation' })
-  }
-
-  function dismissInquiry({ recipient, stage, reason }: InquiryDismissal) {
-    setInquiry(null)
-    setStatus(`Closed the ${stage === 'form' ? 'inquiry' : 'confirmation'} for ${recipient.name}${reason === 'outside' ? ' by clicking outside' : ''}.`)
-  }
-
-  function returnToProvider(recipient: InquiryRecipient) {
-    setInquiry(null)
-    setStatus(`Returned to ${recipient.name}.`)
-  }
-
   return (
-    <div className={`${styles.story} ${canvas ? styles.canvas : ''}`}>
-      <nav className={styles.views} aria-label="Account and inquiry examples">
-        {views.map(([id, label]) => (
-          <a href={link(id)} key={id} aria-current={view === id ? 'page' : undefined}>{label}</a>
-        ))}
-      </nav>
-      <div className={styles.preview}>
-        <SiteHeader
-          variant={member ? 'member' : 'guest-light'}
-          className={guided ? styles.guidedHeader : undefined}
-          homeHref="/components/CC-103?canvas"
-          items={member ? [
-            { id: 'matches', label: 'My matches', href: '/components/CC-107?canvas' },
-            { id: 'board', label: 'My board', href: '/components/CC-111?canvas' },
-            { id: 'find', label: 'Find childcare', href: '/components/CC-103?canvas&view=member' },
-          ] : []}
-          activeId={member ? 'find' : undefined}
-          profile={member ? {
-            displayName: 'James P',
-            open: profileOpen,
-            onOpenChange: setProfileOpen,
-            onLogout: () => changeView('direct-login'),
-          } : undefined}
-          onLogin={guided || requests ? undefined : () => changeView('direct-login')}
-          onJoin={guided || requests ? undefined : () => changeView('direct-signup')}
-        />
-        {requests ? (
-          <section className={styles.requests}>
-            <Text as="h1" variant="heading-1">Provider inquiries</Text>
-            <ul>
-              {libraryProviders.map((recipient) => (
-                <li key={recipient.id}>
-                  <Text as="h2" variant="heading-3">{recipient.name}</Text>
-                  <Button
-                    variant="primary"
-                    aria-label={`Request info from ${recipient.name}`}
-                    onClick={() => {
-                      setStatus('')
-                      setInquiry({ recipient, stage: 'form' })
-                    }}
-                  >
-                    Request info
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : destination ? (
-          <section className={styles.destination}>
-            <Text as="h1" variant="heading-1">{destination}</Text>
-            <Button onClick={() => changeView(guided ? 'guided-signup' : 'direct-signup')}>Return to account examples</Button>
-          </section>
-        ) : completion ? (
-          <AccountCompletion
-            path={path}
-            matchCount={matchCount}
-            onContinue={() => showDestination(guided ? 'My matches' : 'Care preferences')}
-          />
-        ) : (
-          <AccountForm
-            path={path}
-            mode={login ? 'login' : 'signup'}
-            values={values}
-            onFieldChange={(field, value) => {
-              setValues((current) => ({ ...current, [field]: value }))
-              if (field !== 'email') setConfirmError(undefined)
-            }}
-            onSubmit={submitAccount}
-            onBack={() => showDestination(guided ? 'Care priorities' : 'Guest home')}
-            onLogin={() => changeView(guided ? 'guided-login' : 'direct-login')}
-            onSkip={() => showDestination(guided ? 'Search Results' : 'No account needed.')}
-            onGoogle={() => setStatus('Google sign-in is unavailable in this prototype.')}
-            matchCount={matchCount}
-            requiredFields={login ? loginRequired : signupRequired}
-            fieldErrors={confirmError ? { confirmPassword: confirmError } : undefined}
-          />
-        )}
-        <output className={styles.status}>{status}</output>
-      </div>
-
-      {inquiry && (inquiry.stage === 'form' ? (
+    <div className={styles.launcher}>
+      <Button variant="primary" onClick={() => {
+        setStatus('')
+        setOpen(true)
+      }}>
+        {confirmation ? 'Open confirmation' : 'Request info'}
+      </Button>
+      <output className={styles.status}>{status}</output>
+      {confirmation ? (
         <InquiryDialog
-          open
-          stage="form"
-          recipient={inquiry.recipient}
-          values={drafts[inquiry.recipient.id] ?? blankInquiry}
-          onFieldChange={updateDraft}
-          onSubmit={confirmInquiry}
-          onDismiss={dismissInquiry}
-          requiredFields={inquiryRequired}
+          open={open}
+          stage="confirmation"
+          recipient={recipient}
+          onReturn={selected => finish(`Back to provider selected for ${selected.name}.`)}
+          onDismiss={dismiss}
         />
       ) : (
         <InquiryDialog
-          open
-          stage="confirmation"
-          recipient={inquiry.recipient}
-          onReturn={returnToProvider}
-          onDismiss={dismissInquiry}
+          open={open}
+          stage="form"
+          recipient={recipient}
+          values={drafts[recipient.id] ?? blankInquiry}
+          onFieldChange={updateDraft}
+          onSubmit={({ recipient: selected }) => {
+            setDrafts(current => ({ ...current, [selected.id]: undefined }))
+            finish(`Inquiry form submitted for ${selected.name}.`)
+          }}
+          onDismiss={dismiss}
+          requiredFields={inquiryRequired}
         />
-      ))}
+      )}
+    </div>
+  )
+}
+
+export default function CC106() {
+  const params = new URLSearchParams(window.location.search)
+  const [view, setView] = useState<View>(() => views.find(([id]) => id === params.get('view'))?.[0] ?? 'direct-signup')
+  const [countInput, setCountInput] = useState(() => params.get('count') ?? '78')
+  const [recipientId, setRecipientId] = useState(() => params.get('recipient') ?? libraryProviders[0].id)
+  const count = countInput === '' ? 78 : Number(countInput)
+  const matchCount = Number.isSafeInteger(count) && count >= 0 ? count : 78
+  const recipient = libraryProviders.find(provider => provider.id === recipientId) ?? libraryProviders[0]
+  const guided = view.startsWith('guided-')
+  const inquiry = view === 'inquiry' || view === 'inquiry-confirmation'
+  const mode = view.endsWith('-complete') ? 'completion' : view.endsWith('-login') ? 'login' : 'signup'
+
+  function updateParam(key: 'view' | 'count' | 'recipient', value: string) {
+    const url = new URL(window.location.href)
+    if (value) url.searchParams.set(key, value)
+    else url.searchParams.delete(key)
+    window.history.replaceState(null, '', url)
+  }
+
+  return (
+    <div>
+      <div className={styles.controls}>
+        <label htmlFor="cc106-view">Specimen</label>
+        <select id="cc106-view" value={view} onChange={event => {
+          const next = event.currentTarget.value as View
+          updateParam('view', next)
+          setView(next)
+        }}>
+          {views.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+        {(guided || view === 'notice') && (
+          <div className={styles.setting}>
+            <label htmlFor="cc106-count">Caregiver count</label>
+            <input
+              id="cc106-count"
+              type="number"
+              min={0}
+              step={1}
+              value={countInput}
+              onChange={event => {
+                const input = event.currentTarget
+                setCountInput(input.value)
+                if (input.validity.valid) updateParam('count', input.value)
+              }}
+            />
+          </div>
+        )}
+        {inquiry && (
+          <div className={styles.setting}>
+            <label htmlFor="cc106-recipient">Provider</label>
+            <select id="cc106-recipient" value={recipient.id} onChange={event => {
+              const next = event.currentTarget.value
+              updateParam('recipient', next)
+              setRecipientId(next)
+            }}>
+              {libraryProviders.map(provider => <option key={provider.id} value={provider.id}>{provider.name}</option>)}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {inquiry ? (
+        <InquiryExample key={view} confirmation={view === 'inquiry-confirmation'} recipient={recipient} />
+      ) : view === 'notice' ? (
+        <div className={styles.notice}><GuidedMatchNotice count={matchCount} /></div>
+      ) : (
+        <AccountExample key={view} path={guided ? 'guided' : 'direct'} mode={mode} count={matchCount} />
+      )}
     </div>
   )
 }

@@ -17,16 +17,17 @@ const stories = [
 ]
 
 export default function LibraryPage() {
-  const id = window.location.pathname.split('/')[2] || 'CC-101'
+  const params = new URLSearchParams(window.location.search)
+  const id = params.get('story') || 'CC-101'
   const story = stories.find(item => item.id === id)
-  const canvasOnly = new URLSearchParams(window.location.search).has('canvas')
+  const canvasOnly = params.has('canvas')
 
   useEffect(() => {
     document.title = story ? `${story.id} · ${story.title} | CareConnect` : 'Component story | CareConnect'
   }, [story])
 
   if (!story) {
-    return <main><h1>Component story not found</h1><a href="/components">Browse the component library</a></main>
+    return <main><h1>Component story not found</h1><a href="./">Browse the component library</a></main>
   }
 
   const { Example } = story
@@ -35,10 +36,10 @@ export default function LibraryPage() {
       {!canvasOnly && (
         <nav className={styles.toolbar} aria-label="Component library">
           <label htmlFor="component-story">Component library</label>
-          <select id="component-story" value={story.id} onChange={event => window.location.assign(`/components/${event.currentTarget.value}`)}>
+          <select id="component-story" value={story.id} onChange={event => window.location.assign(`?story=${event.currentTarget.value}`)}>
             {stories.map(item => <option key={item.id} value={item.id}>{item.id} · {item.title}</option>)}
           </select>
-          <a href={`/components/${story.id}?canvas`}>Open example</a>
+          <a href={`?story=${story.id}&canvas`}>Open example</a>
         </nav>
       )}
       <main className={styles.canvas} aria-label={`${story.id} ${story.title}`}>

@@ -17,7 +17,7 @@ Open the local URL printed by Vite. Run `npm run lint` to check the source and `
 
 Use the [Markdown epic and stories](docs/jira/CC-100.md) for assignments and progress. The [reusable component inventory](docs/high-fidelity-v2-components.md) and [user jobs and frame matrix](docs/high-fidelity-v2-jtbd.md) link the work to Figma.
 
-Open `/components` in the running app to browse JP's library. Select a story to try its controls, or choose **Open example** to view it at the full viewport width. Each component story has a direct URL, such as `/components/CC-109` for profiles and reviews. The [interactive examples](src/pages/library/examples) demonstrate the imports, typed props and event handlers that feature owners can use.
+Open `/components/` on the local Vite server to browse JP's component catalog. Select a story and a specimen to try its variants and inspect its callbacks. For example, `/components/?story=CC-109` opens the provider components. The [catalog entry](components/index.html) and [interactive specimens](src/pages/library/examples) are separate from the application entry at `/`.
 
 ## Prototype data
 

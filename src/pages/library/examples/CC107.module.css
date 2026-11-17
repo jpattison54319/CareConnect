@@ -8,6 +8,14 @@
   background: var(--cc-color-surface);
 }
 
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cc-space-8);
+  min-inline-size: 0;
+}
+
 .controls select {
   max-inline-size: 100%;
   padding: var(--cc-space-4) var(--cc-space-8);
@@ -19,28 +27,45 @@
 }
 
 .controls select:hover:enabled {
+  border-color: var(--cc-color-action-hover);
   cursor: pointer;
 }
 
-.controls select:active:enabled {
-  border-color: var(--cc-color-action-active);
-}
+.controls select:active:enabled { border-color: var(--cc-color-action-active); }
+.controls select:disabled { cursor: not-allowed; }
 
 .controls select:focus-visible {
   outline: var(--cc-focus-width) solid var(--cc-color-focus);
   outline-offset: var(--cc-focus-offset, 2px);
 }
 
-.controls select:disabled,
-.filterOption input:disabled {
-  cursor: not-allowed;
+.feedback {
+  color: var(--cc-color-text-muted);
+  overflow-wrap: anywhere;
 }
 
-.page {
-  background: var(--cc-color-page);
-  min-block-size: 100svh;
+.specimen {
+  padding: clamp(12px, 3vw, var(--cc-space-32));
 }
 
-.reference {
-  max-inline-size: 725px;
+.specimen[data-component="list"],
+.specimen[data-component="toolbar"],
+.specimen[data-component="loading"],
+.specimen[data-component="empty"] {
+  padding: 0;
+}
+
+.card {
+  max-inline-size: 705px;
+}
+
+.rankedCard {
+  max-inline-size: 687px;
+}
+
+.matchExamples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--cc-space-16);
 }

@@ -1,9 +1,11 @@
 import type { Theme } from '../design-system/theme/theme'
+import { careConnectTheme } from '../design-system/theme/care-connect-theme'
 
-// Existing scaffold values. Figma-derived semantic tokens replace these in the design-system pass.
+// Existing scaffold overrides, with the tokens needed by its shared Button and TextField.
 export const prototypeTheme: Theme = {
   id: 'prototype',
   tokens: {
+    ...careConnectTheme.tokens,
     '--cc-color-background': '#fafafa',
     '--cc-color-surface': '#fff',
     '--cc-color-surface-muted': '#f4f4f5',

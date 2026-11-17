@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import { SiteHeader } from '../../../features/navigation/components/SiteHeader'
 import { ComparisonDetailRow } from '../../../features/programs/components/comparison/ComparisonDetailRow'
 import { ComparisonMatrix } from '../../../features/programs/components/comparison/ComparisonMatrix'
 import type { ComparisonProvider } from '../../../features/programs/components/comparison/comparison-types'
-import { ExampleInquiryDialog } from '../ExampleInquiryDialog'
 import { libraryProviders } from '../providers'
 import styles from './CC110.module.css'
 
@@ -64,124 +62,115 @@ const comparisonProviders = new Map<string, ComparisonProvider>(
     details: sampleDetails[provider.id],
   }]),
 )
-const memberLinks = [
-  { id: 'matches', label: 'My matches', href: '/components/CC-107?canvas&state=match' },
-  { id: 'board', label: 'My board', href: '/components/CC-111?canvas' },
-  { id: 'find', label: 'Find childcare', href: '/components/CC-103?canvas' },
-]
+const groups = {
+  authored: referenceIds,
+  kiwi: ['kiwi', 'primrose'],
+  empty: [],
+} as const
+type Group = keyof typeof groups
+
+function providersFor(group: Group) {
+  return groups[group].flatMap((id) => {
+    const provider = comparisonProviders.get(id)
+    return provider ? [provider] : []
+  })
+}
 
 function ReferenceRow() {
   return (
-    <details className={styles.reference}>
-      <summary>Detail row reference</summary>
-      <div className={styles.referenceViewport} role="region" aria-label="Detail row specimen" tabIndex={0}>
-        <table className={styles.referenceTable} aria-label="Availability detail row reference">
-          <colgroup>
-            <col className={styles.referenceLabel} />
-            <col className={styles.referenceValue} />
-            <col className={styles.referenceValue} />
-            <col />
-          </colgroup>
-          <tbody>
-            <ComparisonDetailRow
-              label="Availability"
-              appearance="reference"
-              values={referenceIds.map((id) => ({ providerId: id, value: '[Openings / waitlist]' }))}
-            />
-          </tbody>
-        </table>
-      </div>
-    </details>
+    <div className={styles.referenceViewport} role="region" aria-label="Detail row specimen" tabIndex={0}>
+      <table className={styles.referenceTable} aria-label="Availability detail row reference">
+        <colgroup>
+          <col className={styles.referenceLabel} />
+          <col className={styles.referenceValue} />
+          <col className={styles.referenceValue} />
+          <col />
+        </colgroup>
+        <tbody>
+          <ComparisonDetailRow
+            label="Availability"
+            appearance="reference"
+            values={referenceIds.map((id) => ({ providerId: id, value: '[Openings / waitlist]' }))}
+          />
+        </tbody>
+      </table>
+    </div>
   )
 }
 
 export default function CC110() {
-  const params = new URLSearchParams(window.location.search)
-  const [session, setSession] = useState<'guest' | 'member'>(() => params.get('session') === 'guest' ? 'guest' : 'member')
-  const [selected, setSelected] = useState(() => {
-    const supplied = params.get('selected')
-    const ids = supplied === null ? referenceIds : supplied.split(',')
-    return [...new Set(ids)].flatMap((id) => {
-      const provider = comparisonProviders.get(id)
-      return provider ? [provider] : []
-    })
-  })
-  const [strongest, setStrongest] = useState(() => {
-    const id = params.get('strongest') ?? 'primrose'
-    return selected.some((provider) => provider.id === id) ? id : ''
-  })
-  const [requestId, setRequestId] = useState<string>()
-  const [profileOpen, setProfileOpen] = useState(false)
-  const member = session === 'member'
-  const recipient = selected.find(({ id }) => id === requestId)
+  const [specimen, setSpecimen] = useState<'matrix' | 'row'>('matrix')
+  const [group, setGroup] = useState<Group>('authored')
+  const [selected, setSelected] = useState(() => providersFor('authored'))
+  const [strongest, setStrongest] = useState('primrose')
+  const [backLabel, setBackLabel] = useState('Back to matches')
+  const [action, setAction] = useState('')
 
-  function viewProfile(id: string) {
-    const search = new URLSearchParams({
-      canvas: '', provider: id, session, from: 'compare', selected: selected.map((item) => item.id).join(','), strongest,
-    })
-    window.location.assign(`/components/CC-109?${search}`)
+  function selectProviders(next: Group) {
+    setGroup(next)
+    setSelected(providersFor(next))
+    setStrongest(next === 'authored' ? 'primrose' : '')
+    setAction('')
   }
 
   function remove(id: string) {
     setSelected((current) => current.filter((item) => item.id !== id))
     if (id === strongest) setStrongest('')
+    setAction(`Removed ${id}.`)
   }
 
   return (
     <>
-      <div className={styles.controls} role="group" aria-label="Comparison example">
+      <div id="cc110-specimen" className={styles.controls} role="group" aria-label="Comparison specimen">
         <label>
-          Session
-          <select value={session} onChange={(event) => {
-            setSession(event.target.value === 'guest' ? 'guest' : 'member')
-            setProfileOpen(false)
+          Component
+          <select value={specimen} onChange={(event) => {
+            setSpecimen(event.target.value === 'row' ? 'row' : 'matrix')
+            setAction('')
           }}>
-            <option value="guest">Guest</option>
-            <option value="member">Member</option>
+            <option value="matrix">Comparison matrix</option>
+            <option value="row">Detail row reference</option>
           </select>
         </label>
-        <label>
-          Strongest fit
-          <select value={strongest} onChange={(event) => setStrongest(event.target.value)}>
-            <option value="">None</option>
-            {selected.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </select>
-        </label>
-        <ReferenceRow />
-        {selected.length === 0 && <p className={styles.empty} role="status">No providers selected for comparison.</p>}
+        {specimen === 'matrix' && (
+          <>
+            <label>
+              Provider set
+              <select value={group} onChange={(event) => selectProviders(event.target.value as Group)}>
+                <option value="authored">Three authored providers</option>
+                <option value="kiwi">Kiwi and Primrose</option>
+                <option value="empty">Empty selection</option>
+              </select>
+            </label>
+            <label>
+              Strongest fit
+              <select value={strongest} disabled={selected.length === 0} onChange={(event) => setStrongest(event.target.value)}>
+                <option value="">None</option>
+                {selected.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label>
+            <label>
+              Return label
+              <select value={backLabel} onChange={(event) => setBackLabel(event.target.value)}>
+                <option value="Back to matches">Member · Back to matches</option>
+                <option value="Back to results">Guest · Back to results</option>
+              </select>
+            </label>
+            <output className={styles.status}>
+              {selected.length === 0 ? 'No providers selected for comparison.' : action}
+            </output>
+          </>
+        )}
       </div>
-      <ComparisonMatrix
-        providers={selected.map((provider) => ({ ...provider, canRemove: selected.length > 1 }))}
-        strongestFitId={strongest}
-        backHref={member ? memberLinks[0].href : '/components/CC-107?canvas&state=guest'}
-        onRemove={remove}
-        onViewProfile={viewProfile}
-        onRequestInfo={setRequestId}
-        header={
-          <SiteHeader
-            variant={member ? 'member' : 'guest-light'}
-            homeHref="/"
-            items={member ? memberLinks : memberLinks.slice(2)}
-            activeId="find"
-            onLogin={member ? undefined : () => window.location.assign('/components/CC-106?canvas&view=direct-login')}
-            onJoin={member ? undefined : () => window.location.assign('/components/CC-106?canvas&view=direct-signup')}
-            profile={member ? {
-              displayName: 'James P',
-              open: profileOpen,
-              onOpenChange: setProfileOpen,
-              onLogout: () => {
-                setProfileOpen(false)
-                setSession('guest')
-              },
-            } : undefined}
-          />
-        }
-      />
-      {recipient && (
-        <ExampleInquiryDialog
-          recipient={recipient}
-          onReturn={() => setRequestId(undefined)}
-          onDismiss={() => setRequestId(undefined)}
+      {specimen === 'row' ? <ReferenceRow /> : (
+        <ComparisonMatrix
+          providers={selected.map((provider) => ({ ...provider, canRemove: selected.length > 1 }))}
+          strongestFitId={strongest}
+          backHref="#cc110-specimen"
+          backLabel={backLabel}
+          onRemove={remove}
+          onViewProfile={(id) => setAction(`View Profile for ${id}.`)}
+          onRequestInfo={(id) => setAction(`Request Info for ${id}.`)}
         />
       )}
     </>

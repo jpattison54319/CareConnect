@@ -35,34 +35,31 @@
   color: var(--cc-grayscale-500);
 }
 
-.switcher select:focus-visible,
-.board a:focus-visible {
+.switcher select:focus-visible {
   outline: var(--cc-focus-width) solid var(--cc-color-focus);
   outline-offset: var(--cc-focus-offset, 2px);
 }
 
-.board {
-  display: grid;
-  gap: 5px;
-  justify-items: center;
+.specimen {
+  padding: var(--cc-space-24) clamp(12px, 3vw, 32px);
 }
 
-.board a {
-  color: var(--cc-brand-700);
+.contact {
+  max-inline-size: 271px;
 }
 
-.board a:hover,
-.board a:active {
-  color: var(--cc-brand-900);
+.review {
+  max-inline-size: 466px;
 }
 
-/* Guest View board instances 662:5527, 660:4841, 660:4929 and 660:5017 extend below the hero. */
-@media (min-width: 1101px) {
-  .board[data-session="guest"] {
-    position: relative;
-    z-index: 1;
-    grid-template-rows: 50px 24px;
-    block-size: 50px;
-    row-gap: var(--cc-space-16);
-  }
+.collection {
+  max-inline-size: 789px;
+}
+
+.report {
+  display: block;
+}
+
+.report:not(:empty) {
+  padding: var(--cc-space-8) var(--cc-space-16);
 }

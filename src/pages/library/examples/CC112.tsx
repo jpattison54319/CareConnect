@@ -1,23 +1,21 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { Button } from '../../../design-system/components/button/Button'
+import type { DialogCloseReason } from '../../../design-system/components/dialog/Dialog'
 import { Text } from '../../../design-system/components/text/Text'
-import { SiteHeader } from '../../../features/navigation/components/SiteHeader'
 import { SearchCriteriaDialog } from '../../../features/search/components/criteria/SearchCriteriaDialog'
-import type {
-  CriteriaOverlayContext,
-  SearchCriteriaContext,
-  SearchCriteriaField,
-  SearchCriteriaValues,
+import {
+  SearchCriteriaForm,
+  type SearchCriteriaContext,
+  type SearchCriteriaField,
+  type SearchCriteriaValues,
 } from '../../../features/search/components/criteria/SearchCriteriaForm'
-import { SearchCriteriaPage } from '../../../features/search/components/criteria/SearchCriteriaPage'
-import { SearchBenefits } from '../../../features/search/components/entry/SearchBenefits'
-import { SearchHero } from '../../../features/search/components/entry/SearchHero'
 import { createCriteriaExampleValues, criteriaExampleOptions } from '../criteria-demo'
 import styles from './CC112.module.css'
 
 const views = [
-  ['guest', 'Guest overlay'],
-  ['member', 'Member overlay'],
-  ['archived', 'Archived full page'],
+  ['guest', 'Guest dialog'],
+  ['member', 'Member dialog'],
+  ['archived', 'Archived criteria form'],
 ] as const
 
 const contextLabels: Record<SearchCriteriaContext, string> = {
@@ -26,112 +24,95 @@ const contextLabels: Record<SearchCriteriaContext, string> = {
   archived: 'Archived',
 }
 
-export default function CC112() {
-  const params = new URLSearchParams(window.location.search)
-  const canvas = params.has('canvas')
-  const context = views.find(([id]) => id === params.get('view'))?.[0] ?? 'guest'
-  const liveContext: CriteriaOverlayContext = context === 'member' ? 'member' : 'guest'
-  const [open, setOpen] = useState(params.has('open') && context !== 'archived')
-  const [quickZip, setQuickZip] = useState('')
-  const [profileOpen, setProfileOpen] = useState(false)
-  const [overlayValues, setOverlayValues] = useState(createCriteriaExampleValues)
-  const [archivedValues, setArchivedValues] = useState(() => createCriteriaExampleValues('archived'))
+const dismissalLabels: Record<DialogCloseReason, string> = {
+  closeButton: 'with X',
+  escape: 'with Escape',
+  outside: 'by clicking outside',
+}
+
+function CriteriaExample({ context, initiallyOpen }: { context: SearchCriteriaContext; initiallyOpen: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen)
+  const [values, setValues] = useState(() => createCriteriaExampleValues(context))
   const [status, setStatus] = useState('')
-  const member = context === 'member'
-  const archive = context === 'archived'
-  const link = (view: SearchCriteriaContext) => `?view=${view}${canvas ? '&canvas' : ''}`
+  const launcher = useRef<HTMLButtonElement>(null)
 
-  function openSearch() {
-    if (quickZip) setOverlayValues((current) => ({ ...current, zipCode: quickZip }))
-    setStatus('')
-    setOpen(true)
-  }
-
-  function submit(values: SearchCriteriaValues, source: SearchCriteriaContext) {
-    const applied = Object.values(values).filter((value) => value.trim().length > 0).length
-    setOpen(false)
-    setStatus(`${contextLabels[source]} search submitted with ${applied} ${applied === 1 ? 'criterion' : 'criteria'}.`)
-  }
-
-  function back(source: SearchCriteriaContext) {
-    if (source === 'archived') {
-      window.location.assign(link('guest'))
-      return
+  function finish(message: string) {
+    if (open) {
+      setOpen(false)
+      const url = new URL(window.location.href)
+      if (url.searchParams.has('open')) {
+        url.searchParams.delete('open')
+        window.history.replaceState(null, '', url)
+        requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true }))
+      }
     }
-    setOpen(false)
-    setStatus(`Returned to ${source} home.`)
+    setStatus(message)
   }
 
-  const home = (
-    <>
-      <SiteHeader
-        variant={member ? 'member' : 'guest-light'}
-        homeHref={link(liveContext)}
-        items={member ? [
-          { id: 'matches', label: 'My matches', href: '/components/CC-107?canvas' },
-          { id: 'board', label: 'My board', href: '/components/CC-111?canvas' },
-          { id: 'find', label: 'Find childcare', href: link('member') },
-        ] : archive ? [{ id: 'find', label: 'Find childcare', href: link('member') }] : []}
-        activeId={member || archive ? 'find' : undefined}
-        profile={member ? {
-          displayName: 'James P', open: profileOpen, onOpenChange: setProfileOpen,
-          onLogout: () => window.location.assign(link('guest')),
-        } : undefined}
-        onLogin={() => window.location.assign('/components/CC-106?canvas&view=direct-login')}
-        onJoin={() => window.location.assign('/components/CC-106?canvas&view=direct-signup')}
-      />
-      <div className={styles.entry}>
-        <SearchHero
-          variant={archive ? 'advanced-background' : liveContext}
-          zipCode={quickZip}
-          onZipCodeChange={setQuickZip}
-          onSubmit={({ zipCode }) => setStatus(zipCode ? `Matches requested for ${zipCode}.` : 'My matches selected.')}
-          onAdvancedSearch={openSearch}
-        />
-        {!member && <SearchBenefits />}
-      </div>
-      {archive && (
-        <div className={styles.archivedMessage}>
-          <Text as="h2" variant="heading-1" tone="inherit">Want help narrowing it down?</Text>
-          <Text as="p" tone="inherit">See your personalized matches and keep track of your saved daycares.</Text>
-        </div>
-      )}
-    </>
-  )
+  function submit(submitted: SearchCriteriaValues, source: SearchCriteriaContext) {
+    const count = Object.values(submitted).filter(value => value.trim().length > 0).length
+    finish(`${contextLabels[source]} search submitted with ${count} ${count === 1 ? 'criterion' : 'criteria'}.`)
+  }
+
+  const form = {
+    values,
+    options: criteriaExampleOptions,
+    onFieldChange: (field: SearchCriteriaField, value: string) => setValues(current => ({ ...current, [field]: value })),
+    onSubmit: submit,
+    onBack: (source: SearchCriteriaContext) => finish(`Back selected in the ${source} criteria form.`),
+  }
 
   return (
-    <div className={`${styles.story} ${canvas ? styles.canvas : ''}`}>
-      <nav className={styles.views} aria-label="Advanced-search examples">
-        {views.map(([id, label]) => (
-          <a key={id} href={link(id)} aria-current={context === id ? 'page' : undefined}>{label}</a>
-        ))}
-      </nav>
-      <div className={styles.preview}>
-        {archive ? (
-          <SearchCriteriaPage
-            background={home}
-            values={archivedValues}
-            options={criteriaExampleOptions}
-            onFieldChange={(field, value) => setArchivedValues((current) => ({ ...current, [field]: value }))}
-            onSubmit={submit}
-            onBack={back}
+    <>
+      {context === 'archived' ? (
+        <section className={styles.archived} aria-labelledby="cc112-archived-title">
+          <Text as="h1" variant="heading-1" id="cc112-archived-title">Advanced search</Text>
+          <SearchCriteriaForm {...form} context="archived" />
+        </section>
+      ) : (
+        <>
+          <div className={styles.launcher}>
+            <Button ref={launcher} variant="primary" onClick={() => {
+              setStatus('')
+              setOpen(true)
+            }}>
+              Advanced search
+            </Button>
+          </div>
+          <SearchCriteriaDialog
+            {...form}
+            context={context}
+            open={open}
+            onDismiss={(reason, source) => finish(`Closed the ${source} search ${dismissalLabels[reason]}.`)}
           />
-        ) : home}
-        <output className={styles.status}>{status}</output>
+        </>
+      )}
+      <output className={styles.status}>{status}</output>
+    </>
+  )
+}
+
+export default function CC112() {
+  const params = new URLSearchParams(window.location.search)
+  const [context, setContext] = useState<SearchCriteriaContext>(() => views.find(([id]) => id === params.get('view'))?.[0] ?? 'guest')
+
+  function changeContext(next: SearchCriteriaContext) {
+    const url = new URL(window.location.href)
+    url.searchParams.set('view', next)
+    url.searchParams.delete('open')
+    window.history.replaceState(null, '', url)
+    setContext(next)
+  }
+
+  return (
+    <div>
+      <div className={styles.controls}>
+        <label htmlFor="cc112-view">Specimen</label>
+        <select id="cc112-view" value={context} onChange={event => changeContext(event.currentTarget.value as SearchCriteriaContext)}>
+          {views.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
       </div>
-      <SearchCriteriaDialog
-        context={liveContext}
-        open={open}
-        values={overlayValues}
-        options={criteriaExampleOptions}
-        onFieldChange={(field: SearchCriteriaField, value) => setOverlayValues((current) => ({ ...current, [field]: value }))}
-        onSubmit={submit}
-        onBack={back}
-        onDismiss={(reason, source) => {
-          setOpen(false)
-          setStatus(`Closed ${source} search${reason === 'outside' ? ' by clicking outside' : reason === 'escape' ? ' with Escape' : ' with X'}.`)
-        }}
-      />
+      <CriteriaExample key={context} context={context} initiallyOpen={context !== 'archived' && params.has('open')} />
     </div>
   )
 }

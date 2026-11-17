@@ -36,36 +36,22 @@
 }
 
 .controls select:focus-visible,
-.reference summary:focus-visible,
 .referenceViewport:focus-visible {
   outline: var(--cc-focus-width) solid var(--cc-color-focus);
   outline-offset: var(--cc-focus-offset, 2px);
 }
 
-.reference {
+.status:not(:empty) {
   flex-basis: 100%;
-  min-inline-size: 0;
 }
 
-.empty {
-  flex-basis: 100%;
-  margin: 0;
-}
-
-.reference summary {
-  inline-size: fit-content;
-  color: var(--cc-brand-900);
-  cursor: pointer;
-}
-
-.reference summary:hover,
-.reference summary:active {
-  color: var(--cc-brand-700);
+.status:empty {
+  position: absolute;
 }
 
 .referenceViewport {
   overflow-x: auto;
-  padding-block: var(--cc-space-12);
+  padding: var(--cc-space-24) clamp(12px, 3vw, 32px);
 }
 
 .referenceTable {

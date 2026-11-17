@@ -1,0 +1,28 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding-block: 0.75rem;
+  border-bottom: var(--cc-border-width) solid var(--cc-color-border);
+}
+
+.summary {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.name {
+  font-weight: var(--cc-font-weight-emphasis);
+}
+
+.secondaryText {
+  color: var(--cc-color-text-muted);
+  font-size: var(--cc-font-size-small);
+}
+
+@media (max-width: 31rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,5 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { clearDemoAccount, readDemoAccount, saveDemoAccount } from './demo-account-storage'
+import { Button } from '../../../design-system/components/button/Button'
+import { TextField } from '../../../design-system/components/text-field/TextField'
+import { clearDemoAccount, readDemoAccount, saveDemoAccount } from '../data/demo-account-storage'
+import styles from './DemoAccountPanel.module.css'
 
 export function DemoAccountPanel() {
   const [account, setAccount] = useState(readDemoAccount)
@@ -45,29 +48,23 @@ export function DemoAccountPanel() {
   }
 
   return (
-    <section aria-labelledby="account-heading">
-      <h2 id="account-heading" ref={heading} tabIndex={-1}>Demo account</h2>
+    <section className={styles.panel} aria-labelledby="account-heading">
+      <h2 className={styles.heading} id="account-heading" ref={heading} tabIndex={-1}>Demo account</h2>
       {account ? (
-        <div className="account-details">
+        <div className={styles.details}>
           <p role="status">Saved as <strong>{account.name}</strong></p>
-          <p className="secondary-text">{account.email}</p>
-          <button type="button" onClick={removeAccount}>Clear account</button>
+          <p className={styles.secondaryText}>{account.email}</p>
+          <Button onClick={removeAccount}>Clear account</Button>
         </div>
       ) : (
-        <form className="account-form" autoComplete="off" onSubmit={createAccount}>
-          <p className="secondary-text">Use sample details. Your account is saved in this browser.</p>
-          <div className="form-field">
-            <label htmlFor="account-name">Name</label>
-            <input id="account-name" name="name" type="text" required />
-          </div>
-          <div className="form-field">
-            <label htmlFor="account-email">Email</label>
-            <input id="account-email" name="email" type="email" required />
-          </div>
-          <button className="primary-action" type="submit">Create demo account</button>
+        <form className={styles.form} autoComplete="off" onSubmit={createAccount}>
+          <p className={styles.secondaryText}>Use sample details. Your account is saved in this browser.</p>
+          <TextField label="Name" id="account-name" name="name" type="text" required />
+          <TextField label="Email" id="account-email" name="email" type="email" required />
+          <Button variant="primary" type="submit">Create demo account</Button>
         </form>
       )}
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && <p className={styles.error} role="alert">{error}</p>}
     </section>
   )
 }

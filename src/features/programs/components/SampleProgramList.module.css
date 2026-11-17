@@ -1,0 +1,30 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.875rem;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--cc-font-size-heading);
+  font-weight: var(--cc-font-weight-emphasis);
+  letter-spacing: var(--cc-letter-spacing-heading);
+  line-height: var(--cc-line-height-heading);
+}
+
+.count {
+  color: var(--cc-color-text-muted);
+  font-family: var(--cc-font-numeric);
+  font-size: var(--cc-font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: var(--cc-border-width) solid var(--cc-color-border);
+  list-style: none;
+}

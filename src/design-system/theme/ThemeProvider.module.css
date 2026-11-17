@@ -1,0 +1,10 @@
+.root {
+  min-height: 100dvh;
+  color: var(--cc-color-text);
+  background: var(--cc-color-background);
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body);
+  font-weight: var(--cc-font-weight-body);
+  line-height: var(--cc-line-height-body);
+  font-synthesis: none;
+}

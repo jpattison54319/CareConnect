@@ -1,0 +1,51 @@
+.button {
+  min-height: var(--cc-control-height);
+  padding: var(--cc-control-padding);
+  border: var(--cc-border-width) solid var(--cc-color-control-border);
+  border-radius: var(--cc-control-radius);
+  background: var(--cc-color-surface);
+  color: var(--cc-color-text);
+  font: inherit;
+  font-size: var(--cc-font-size-small);
+  font-weight: var(--cc-font-weight-emphasis);
+  cursor: pointer;
+  transition: border-color var(--cc-interaction-duration), background-color var(--cc-interaction-duration);
+}
+
+.secondary:hover:enabled {
+  border-color: var(--cc-color-control-border-hover);
+  background: var(--cc-color-surface-muted);
+}
+
+.secondary:active:enabled {
+  border-color: var(--cc-color-action);
+  background: var(--cc-color-surface-muted);
+}
+
+.button:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset);
+}
+
+.primary {
+  border-color: var(--cc-color-action);
+  background: var(--cc-color-action);
+  color: var(--cc-color-on-action);
+}
+
+.primary:hover:enabled {
+  border-color: var(--cc-color-action-hover);
+  background: var(--cc-color-action-hover);
+}
+
+.primary:active:enabled {
+  border-color: var(--cc-color-action-active);
+  background: var(--cc-color-action-active);
+}
+
+.button:disabled {
+  border-color: var(--cc-color-border);
+  background: var(--cc-color-surface-muted);
+  color: var(--cc-color-disabled-text);
+  cursor: not-allowed;
+}

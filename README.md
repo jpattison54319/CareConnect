@@ -16,6 +16,12 @@ Open the local URL printed by Vite. Run `npm run lint` to check the source and `
 ## Prototype data
 
 - `src/features/account/` implements a single demo account per browser origin. It saves the name and email in `localStorage` under `careconnect.demo-account`. Use sample details. The **Clear account** action removes the saved profile.
-- `src/features/programs/sample-programs.ts` contains fictional program fixtures modeled on the locations, program types, rating tiers, and funding fields in the supplied Ohio CSV. The source CSV stays outside the app and Git ignores it by filename.
+- `src/features/programs/data/sample-programs.ts` contains fictional program fixtures modeled on the locations, program types, rating tiers, and funding fields in the supplied Ohio CSV. The source CSV stays outside the app and Git ignores it by filename.
 
-The next design pass will use the shared [CareConnect Figma design system](https://www.figma.com/design/q1EW7VHzuIUzCPyVTVsyWs/CaitlinZimmerman-JamesPattison_Project2_ARTGR5300-2?node-id=351-6383&p=f&t=aVwIYKvmU5pVXc62-0) for semantic tokens and reusable components.
+## Architecture and design authority
+
+Read [AGENTS.md](AGENTS.md) before changing the project. It defines Figma fidelity requirements, module boundaries, and file ownership for parallel work.
+
+The app mounts `AppProviders`, which supplies a typed `ThemeProvider`. Shared controls consume its scoped CSS variables, and `useTheme` exposes the same theme to React consumers. App and page modules compose feature components. Each component owns its CSS module, and the global stylesheet contains only the reset.
+
+The current screen and `src/app/prototype-theme.ts` contain provisional scaffold styling. The [CareConnect Figma design system](https://www.figma.com/design/q1EW7VHzuIUzCPyVTVsyWs/CaitlinZimmerman-JamesPattison_Project2_ARTGR5300-2?node-id=351-6383&p=f&t=aVwIYKvmU5pVXc62-0) is authoritative for the upcoming semantic tokens and component library pass. Only explicit user direction authorizes a deviation from Figma.

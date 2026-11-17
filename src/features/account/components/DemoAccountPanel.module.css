@@ -1,0 +1,36 @@
+.panel p {
+  margin: 0;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--cc-font-size-heading);
+  font-weight: var(--cc-font-weight-emphasis);
+  letter-spacing: var(--cc-letter-spacing-heading);
+  line-height: var(--cc-line-height-heading);
+}
+
+.secondaryText {
+  color: var(--cc-color-text-muted);
+  font-size: var(--cc-font-size-small);
+}
+
+.form, .details {
+  display: grid;
+  justify-items: start;
+  gap: 0.875rem;
+  margin-top: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.panel .error {
+  margin-top: 0.75rem;
+  font-size: var(--cc-font-size-small);
+  font-weight: var(--cc-font-weight-emphasis);
+}
+
+@media (max-width: 46rem) {
+  .form {
+    max-width: 24rem;
+  }
+}

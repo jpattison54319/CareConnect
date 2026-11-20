@@ -4,6 +4,7 @@ import { HomePage } from '../pages/home/HomePage'
 import { ProfilePage } from '../pages/profile/ProfilePage'
 import { ComparisonPage } from '../pages/comparison/ComparisonPage'
 import { PrototypePage } from '../pages/prototype/PrototypePage'
+import { InquiryContainer } from '../features/programs/components/inquiry/InquiryContainer'
 import { Text } from '../design-system/components/text/Text'
 import { Button } from '../design-system/components/button/Button'
 import styles from './App.module.css'
@@ -56,6 +57,7 @@ export function App() {
   return (
     <AppShell>
       {renderRouteContent()}
+      {currentLocation.overlay === 'inquiry' && <InquiryContainer />}
     </AppShell>
   )
 }

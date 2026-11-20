@@ -60,6 +60,14 @@ export function saveBoardStates(states: Record<string, BoardCardState>): void {
   }
 }
 
+export function resetBoardStates(): void {
+  try {
+    window.localStorage.removeItem(storageKey)
+  } catch {
+    // ignore
+  }
+}
+
 export function moveBoardCard(providerId: string, targetStage: string): void {
   const current = readBoardStates()
   const validStages = boardColumnsDefinition.map((c) => c.id)
@@ -132,13 +140,25 @@ export function buildTrackingBoardColumns(): TrackingColumnData[] {
     }
   }
 
+  // Ensure primrose and little-oaks have baseline states
+  if (!boardStates['primrose']) {
+    boardStates['primrose'] = { providerId: 'primrose', stage: 'consideration' }
+  }
+  if (!boardStates['little-oaks']) {
+    boardStates['little-oaks'] = {
+      providerId: 'little-oaks',
+      stage: 'consideration',
+      customNote: 'Next: Request information',
+    }
+  }
+
   return boardColumnsDefinition.map((col) => {
     const cards: TrackingCardData[] = Object.values(boardStates)
       .filter((state) => state.stage === col.id)
       .map((state) => {
         const provider = getProviderById(state.providerId)
         const name = provider?.shortName || provider?.name || state.providerId
-        const location = provider?.location || 'Ohio'
+        const location = provider?.location || 'Canal Winchester, OH'
         const matchText = provider ? `${provider.score}% Match` : undefined
         const transitions = getCardTransitions(state.stage, state.providerId)
 
@@ -151,7 +171,9 @@ export function buildTrackingBoardColumns(): TrackingColumnData[] {
           appearance: transitions.appearance,
           back: transitions.back,
           forward: transitions.forward,
-          reserveMoveSpace: state.stage === 'consideration' && Object.values(boardStates).some((s) => s.stage !== 'consideration'),
+          reserveMoveSpace:
+            state.stage === 'consideration' &&
+            Object.values(boardStates).some((s) => s.stage !== 'consideration'),
         }
       })
 

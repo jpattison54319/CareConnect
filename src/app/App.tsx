@@ -1,6 +1,7 @@
 import { useApp } from './routing/useApp'
 import { AppShell } from './layout/AppShell'
 import { HomePage } from '../pages/home/HomePage'
+import { ProfilePage } from '../pages/profile/ProfilePage'
 import { PrototypePage } from '../pages/prototype/PrototypePage'
 import { Text } from '../design-system/components/text/Text'
 import { Button } from '../design-system/components/button/Button'
@@ -14,6 +15,9 @@ export function App() {
       case 'guest-home':
       case 'find-childcare':
         return <HomePage />
+
+      case 'provider-profile':
+        return <ProfilePage />
 
       case 'prototype':
         return <PrototypePage />

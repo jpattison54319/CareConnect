@@ -17,6 +17,7 @@ export function App() {
         return <HomePage />
 
       case 'provider-profile':
+      case 'expanded-reviews':
         return <ProfilePage />
 
       case 'prototype':

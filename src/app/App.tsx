@@ -3,6 +3,7 @@ import { AppShell } from './layout/AppShell'
 import { HomePage } from '../pages/home/HomePage'
 import { ProfilePage } from '../pages/profile/ProfilePage'
 import { ComparisonPage } from '../pages/comparison/ComparisonPage'
+import { BoardPage } from '../pages/board/BoardPage'
 import { PrototypePage } from '../pages/prototype/PrototypePage'
 import { InquiryContainer } from '../features/programs/components/inquiry/InquiryContainer'
 import { Text } from '../design-system/components/text/Text'
@@ -24,6 +25,9 @@ export function App() {
 
       case 'comparison':
         return <ComparisonPage />
+
+      case 'board':
+        return <BoardPage />
 
       case 'prototype':
         return <PrototypePage />

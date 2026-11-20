@@ -2,6 +2,7 @@ import { useApp } from './routing/useApp'
 import { AppShell } from './layout/AppShell'
 import { HomePage } from '../pages/home/HomePage'
 import { ProfilePage } from '../pages/profile/ProfilePage'
+import { ComparisonPage } from '../pages/comparison/ComparisonPage'
 import { PrototypePage } from '../pages/prototype/PrototypePage'
 import { Text } from '../design-system/components/text/Text'
 import { Button } from '../design-system/components/button/Button'
@@ -19,6 +20,9 @@ export function App() {
       case 'provider-profile':
       case 'expanded-reviews':
         return <ProfilePage />
+
+      case 'comparison':
+        return <ComparisonPage />
 
       case 'prototype':
         return <PrototypePage />

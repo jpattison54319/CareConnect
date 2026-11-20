@@ -16,3 +16,9 @@ export interface CareProgram {
   qualityRating: 'Bronze' | 'Silver' | 'Gold' | null
   acceptsPubliclyFundedChildCare: boolean
 }
+
+export type {
+  Provider,
+  KnownProviderId,
+  ProviderContactInfo,
+} from './provider'

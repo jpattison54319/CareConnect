@@ -4,7 +4,12 @@ import {
   getProviderById,
   providers,
 } from '../../data/providers'
-import { saveInquiry } from '../../data/inquiry-storage'
+import {
+  clearInquiryDraft,
+  getInquiryDraft,
+  saveInquiry,
+  saveInquiryDraft,
+} from '../../data/inquiry-storage'
 import {
   InquiryDialog,
   type InquiryDismissal,
@@ -19,7 +24,8 @@ import type {
 export function InquiryContainer() {
   const { user, currentLocation, closeOverlay } = useApp()
   const [stage, setStage] = useState<'form' | 'confirmation'>('form')
-  const [error, setError] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<InquiryField, string>>>({})
 
   const providerId =
     currentLocation.overlayProviderId || currentLocation.providerId || 'primrose'
@@ -30,35 +36,64 @@ export function InquiryContainer() {
     name: provider.name,
   }
 
-  const [values, setValues] = useState<InquiryValues>(() => ({
-    name: user?.name || '',
-    email: user?.email || '',
-    phone: '',
-    message: '',
-  }))
+  const [values, setValues] = useState<InquiryValues>(() => {
+    const draft = getInquiryDraft()
+    if (draft) return draft
+    return {
+      name: user?.name || '',
+      email: user?.email || '',
+      phone: '',
+      message: '',
+    }
+  })
 
   const handleFieldChange = (
     _recipientId: string,
     field: InquiryField,
     val: string
   ) => {
-    setError('')
-    setValues((prev) => ({ ...prev, [field]: val }))
+    setSubmitError('')
+    setFieldErrors((prev) => ({ ...prev, [field]: undefined }))
+    const next = { ...values, [field]: val }
+    setValues(next)
+    saveInquiryDraft(next)
+  }
+
+  const validate = (): boolean => {
+    const errors: Partial<Record<InquiryField, string>> = {}
+    if (!values.name.trim()) {
+      errors.name = 'Please enter your name.'
+    }
+    if (!values.email.trim()) {
+      errors.email = 'Please enter your email address.'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+      errors.email = 'Please enter a valid email address.'
+    }
+    if (!values.message.trim()) {
+      errors.message = 'Please enter a message.'
+    }
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
   }
 
   const handleSubmit = (submission: InquirySubmission) => {
+    if (!validate()) {
+      return
+    }
+
     try {
       saveInquiry({
         recipientId: submission.recipient.id,
-        name: submission.values.name,
-        email: submission.values.email,
-        phone: submission.values.phone,
-        message: submission.values.message,
+        name: submission.values.name.trim(),
+        email: submission.values.email.trim(),
+        phone: submission.values.phone.trim(),
+        message: submission.values.message.trim(),
         sentAt: new Date().toISOString(),
       })
+      clearInquiryDraft()
       setStage('confirmation')
     } catch {
-      setError('Your request could not be saved in this browser. Try again.')
+      setSubmitError('Your request could not be saved in this browser. Try again.')
     }
   }
 
@@ -88,7 +123,8 @@ export function InquiryContainer() {
       onFieldChange={handleFieldChange}
       onSubmit={handleSubmit}
       requiredFields={['name', 'email', 'message']}
-      submitError={error || undefined}
+      fieldErrors={fieldErrors}
+      submitError={submitError || undefined}
       onReturn={handleReturn}
       onDismiss={handleDismiss}
       dismissOnOutside={isForm}

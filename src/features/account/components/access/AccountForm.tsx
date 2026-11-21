@@ -1,4 +1,4 @@
-import { useId, type FormEvent } from 'react'
+import { useEffect, useId, useRef, type FormEvent } from 'react'
 import { Button } from '../../../../design-system/components/button/Button'
 import { Text } from '../../../../design-system/components/text/Text'
 import { TextField } from '../../../../design-system/components/text-field/TextField'
@@ -66,6 +66,13 @@ export function AccountForm({
   const signup = mode === 'signup'
   const guidedCount = path === 'guided' ? matchCount : undefined
   const fields = signup ? signupFields : loginFields
+  const form = useRef<HTMLFormElement>(null)
+  const invalidField = fields.find((field) => fieldErrors?.[field])
+
+  useEffect(() => {
+    const input = invalidField ? form.current?.elements.namedItem(invalidField) : null
+    if (input instanceof HTMLElement) input.focus()
+  }, [invalidField])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -85,7 +92,7 @@ export function AccountForm({
           </Text>
         )}
       </div>
-      <form className={styles.panel} aria-labelledby={id} aria-busy={pending || undefined} noValidate={noValidate} onSubmit={submit}>
+      <form ref={form} className={styles.panel} aria-labelledby={id} aria-busy={pending || undefined} noValidate={noValidate} onSubmit={submit}>
         <Button variant="primary" onClick={onGoogle} disabled={pending || !onGoogle}>
           {signup ? 'Continue with Google' : 'Sign in with Google'}
         </Button>

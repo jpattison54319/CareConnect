@@ -14,9 +14,9 @@ import { Button } from '../../design-system/components/button/Button'
 import styles from './ComparisonPage.module.css'
 
 export function ComparisonPage() {
-  const { session, currentLocation, navigate, goBack, openOverlay } = useApp()
+  const { currentLocation, navigate, goBack, openOverlay } = useApp()
   const [selectedIds, setSelectedIds] = useState<string[]>(() => {
-    if (currentLocation.providerIds && currentLocation.providerIds.length > 0) {
+    if (currentLocation.providerIds) {
       return currentLocation.providerIds
     }
     return getComparisonProviderIds()
@@ -42,7 +42,9 @@ export function ComparisonPage() {
     setSelectedIds(updated)
   }
 
-  const isMember = session === 'member'
+  const backLabel = currentLocation.origin?.route === 'matches' ? 'Back to matches'
+    : currentLocation.origin?.route === 'map' ? 'Back to map'
+    : 'Back to search results'
 
   if (comparisonProviders.length === 0) {
     return (
@@ -54,7 +56,7 @@ export function ComparisonPage() {
           </Text>
           <div className={styles.emptyActions}>
             <Button variant="primary" onClick={goBack}>
-              {isMember ? 'Back to matches' : 'Back to results'}
+              {backLabel}
             </Button>
           </div>
         </div>
@@ -67,7 +69,7 @@ export function ComparisonPage() {
       providers={comparisonProviders}
       strongestFitId={strongestFitId}
       backHref="#back"
-      backLabel={isMember ? 'Back to matches' : 'Back to search results'}
+      backLabel={backLabel}
       onBack={goBack}
       onViewProfile={(id) => {
         navigate({

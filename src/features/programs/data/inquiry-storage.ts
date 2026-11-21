@@ -25,11 +25,7 @@ export function getInquiries(): StoredInquiry[] {
 export function saveInquiry(inquiry: StoredInquiry): void {
   const current = getInquiries()
   const next = [inquiry, ...current.filter((i) => i.recipientId !== inquiry.recipientId)]
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify(next))
-  } catch {
-    // ignore
-  }
+  window.localStorage.setItem(storageKey, JSON.stringify(next))
 }
 
 export function hasInquiry(recipientId: string): boolean {

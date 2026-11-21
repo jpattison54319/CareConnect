@@ -1,42 +1,48 @@
-export type RouteId =
-  | 'guest-home'
-  | 'find-childcare'
-  | 'onboarding'
-  | 'results'
-  | 'map'
-  | 'matches'
-  | 'provider-profile'
-  | 'expanded-reviews'
-  | 'comparison'
-  | 'board'
-  | 'prototype'
+import type { DemoAccount } from '../../features/account/data/demo-account-storage'
+import type { AccountMode, AccountPath } from '../../features/account/components/access/AccountForm'
+import type { CarePreferences } from '../../features/preferences/data/preferences'
+import type { WizardStep } from '../../features/preferences/components/WizardProgress'
+import type { SearchCriteriaValues } from '../../features/search/components/criteria/SearchCriteriaForm'
 
-export type OverlayType = 'inquiry' | 'criteria' | 'account' | null
+export const routeIds = [
+  'guest-home', 'find-childcare', 'onboarding', 'account', 'account-complete', 'guest-search',
+  'loading', 'results', 'map', 'matches', 'provider-profile', 'expanded-reviews', 'comparison',
+  'board', 'prototype',
+] as const
+
+export type RouteId = (typeof routeIds)[number]
+export type OverlayType = 'inquiry' | 'criteria' | null
 
 export interface RouteLocation {
   route: RouteId
   providerId?: string
   providerIds?: string[]
-  step?: number
+  step?: WizardStep
+  accountPath?: AccountPath
+  accountMode?: AccountMode
+  afterSignIn?: RouteId
+  loadTarget?: 'results' | 'matches'
   searchZip?: string
-  origin?: RouteLocation
+  radius?: number
+  criteria?: SearchCriteriaValues
+  origin?: RouteLocation | null
   overlay?: OverlayType
   overlayProviderId?: string
 }
 
 export type SessionType = 'guest' | 'member'
-
-export interface UserSession {
-  name: string
-  email: string
-}
+export type UserSession = DemoAccount
 
 export interface AppContextValue {
   session: SessionType
-  setSession: (session: SessionType) => void
   user: UserSession | null
-  setUser: (user: UserSession | null) => void
+  startSession: (account: UserSession, inheritPreferences?: boolean) => void
+  endSession: () => void
   currentLocation: RouteLocation
+  preferences: CarePreferences
+  hasPreferences: boolean
+  updatePreferences: (changes: Partial<CarePreferences>) => void
+  completePreferences: () => void
   navigate: (destination: RouteLocation | RouteId) => void
   goBack: () => void
   openOverlay: (overlay: Exclude<OverlayType, null>, providerId?: string) => void

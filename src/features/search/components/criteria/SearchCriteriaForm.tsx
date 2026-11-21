@@ -122,6 +122,8 @@ export function SearchCriteriaForm<Context extends SearchCriteriaContext>({
         label="Maximum weekly tuition"
         placeholder="Enter max weekly budget"
         inputMode="decimal"
+        pattern={'[$]?[0-9]+([.][0-9]{1,2})?'}
+        title="Enter a weekly amount in dollars"
         value={values.weeklyTuition}
         onChange={(event) => onFieldChange('weeklyTuition', event.target.value)}
         description={fieldErrors?.weeklyTuition}

@@ -5,12 +5,12 @@ export function getSavedProviderIds(): string[] {
     const raw = window.localStorage.getItem(storageKey)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed)) return parsed
+      if (Array.isArray(parsed)) return [...new Set(parsed.filter((id): id is string => typeof id === 'string'))]
     }
   } catch {
     // ignore local storage errors
   }
-  return ['primrose']
+  return ['primrose', 'little-oaks']
 }
 
 export function saveProviderId(id: string): string[] {

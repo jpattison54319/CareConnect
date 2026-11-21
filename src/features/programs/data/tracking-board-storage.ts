@@ -33,7 +33,6 @@ const defaultCardStates: Record<string, BoardCardState> = {
   'little-oaks': {
     providerId: 'little-oaks',
     stage: 'consideration',
-    customNote: 'Next: Request information',
   },
 }
 
@@ -96,6 +95,7 @@ function getCardTransitions(
   const chosenCol: TrackingDestination = { id: 'chosen', label: 'Chosen' }
 
   const inquirySent = hasInquiry(providerId)
+  const weeklyTuition = getProviderById(providerId)?.weeklyTuition
 
   switch (stage) {
     case 'consideration':
@@ -111,7 +111,7 @@ function getCardTransitions(
       }
     case 'final-contenders':
       return {
-        note: 'Top 2 choice · $275/wk',
+        note: weeklyTuition === undefined ? 'Top 2 choice' : 'Top 2 choice · $' + weeklyTuition + '/wk',
         back: touredCol,
         forward: chosenCol,
       }
@@ -133,27 +133,8 @@ export function buildTrackingBoardColumns(): TrackingColumnData[] {
   const savedIds = getSavedProviderIds()
   const boardStates = readBoardStates()
 
-  // Ensure all saved providers have a state
-  for (const id of savedIds) {
-    if (!boardStates[id]) {
-      boardStates[id] = { providerId: id, stage: 'consideration' }
-    }
-  }
-
-  // Ensure primrose and little-oaks have baseline states
-  if (!boardStates['primrose']) {
-    boardStates['primrose'] = { providerId: 'primrose', stage: 'consideration' }
-  }
-  if (!boardStates['little-oaks']) {
-    boardStates['little-oaks'] = {
-      providerId: 'little-oaks',
-      stage: 'consideration',
-      customNote: 'Next: Request information',
-    }
-  }
-
   return boardColumnsDefinition.map((col) => {
-    const cards: TrackingCardData[] = Object.values(boardStates)
+    const cards: TrackingCardData[] = savedIds.map((id): BoardCardState => boardStates[id] ?? { providerId: id, stage: 'consideration' })
       .filter((state) => state.stage === col.id)
       .map((state) => {
         const provider = getProviderById(state.providerId)
@@ -173,7 +154,7 @@ export function buildTrackingBoardColumns(): TrackingColumnData[] {
           forward: transitions.forward,
           reserveMoveSpace:
             state.stage === 'consideration' &&
-            Object.values(boardStates).some((s) => s.stage !== 'consideration'),
+            savedIds.some((id) => boardStates[id] && boardStates[id].stage !== 'consideration'),
         }
       })
 

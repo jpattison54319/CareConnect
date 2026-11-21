@@ -19,6 +19,7 @@ import type {
 export function InquiryContainer() {
   const { user, currentLocation, closeOverlay } = useApp()
   const [stage, setStage] = useState<'form' | 'confirmation'>('form')
+  const [error, setError] = useState('')
 
   const providerId =
     currentLocation.overlayProviderId || currentLocation.providerId || 'primrose'
@@ -41,19 +42,24 @@ export function InquiryContainer() {
     field: InquiryField,
     val: string
   ) => {
+    setError('')
     setValues((prev) => ({ ...prev, [field]: val }))
   }
 
   const handleSubmit = (submission: InquirySubmission) => {
-    saveInquiry({
-      recipientId: submission.recipient.id,
-      name: submission.values.name,
-      email: submission.values.email,
-      phone: submission.values.phone,
-      message: submission.values.message,
-      sentAt: new Date().toISOString(),
-    })
-    setStage('confirmation')
+    try {
+      saveInquiry({
+        recipientId: submission.recipient.id,
+        name: submission.values.name,
+        email: submission.values.email,
+        phone: submission.values.phone,
+        message: submission.values.message,
+        sentAt: new Date().toISOString(),
+      })
+      setStage('confirmation')
+    } catch {
+      setError('Your request could not be saved in this browser. Try again.')
+    }
   }
 
   const handleDismiss = (dismissal: InquiryDismissal) => {
@@ -81,6 +87,8 @@ export function InquiryContainer() {
       values={values}
       onFieldChange={handleFieldChange}
       onSubmit={handleSubmit}
+      requiredFields={['name', 'email', 'message']}
+      submitError={error || undefined}
       onReturn={handleReturn}
       onDismiss={handleDismiss}
       dismissOnOutside={isForm}

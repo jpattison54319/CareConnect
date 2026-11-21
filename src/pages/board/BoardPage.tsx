@@ -10,7 +10,7 @@ import { Button } from '../../design-system/components/button/Button'
 import styles from './BoardPage.module.css'
 
 export function BoardPage() {
-  const { session, setSession, currentLocation, navigate } = useApp()
+  const { session, currentLocation, navigate } = useApp()
   const [columns, setColumns] = useState(() => buildTrackingBoardColumns())
 
   const handleMove = (id: string, destination: string) => {
@@ -28,7 +28,7 @@ export function BoardPage() {
 
   const handleAddDaycare = () => {
     navigate({
-      route: session === 'member' ? 'find-childcare' : 'results',
+      route: 'results',
       origin: currentLocation,
     })
   }
@@ -46,7 +46,7 @@ export function BoardPage() {
             <Button
               variant="primary"
               onClick={() => {
-                setSession('member')
+                navigate({ route: 'account', accountMode: 'login', accountPath: 'direct', afterSignIn: 'board' })
               }}
             >
               Sign in to view my board

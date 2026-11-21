@@ -16,7 +16,6 @@ import {
 export function ProfilePage() {
   const { session, currentLocation, navigate, goBack, openOverlay } = useApp()
   const isExpandedRoute = currentLocation.route === 'expanded-reviews'
-  const [reviewsExpanded, setReviewsExpanded] = useState(isExpandedRoute)
 
   const provider =
     getProviderById(currentLocation.providerId || 'primrose') ?? providers[0]
@@ -36,8 +35,12 @@ export function ProfilePage() {
 
   const isMember = session === 'member'
 
+  const origin = (isExpandedRoute ? currentLocation.origin?.origin : currentLocation.origin)?.route
+  const backLabel = origin === 'board' ? 'Back to board'
+    : origin === 'comparison' ? 'Back to comparison'
+    : origin === 'matches' ? 'Back to matches' : 'Back to results'
+
   const handleReviewsExpanded = (_context: unknown, expanded: boolean) => {
-    setReviewsExpanded(expanded)
     if (expanded && currentLocation.route !== 'expanded-reviews') {
       navigate({
         route: 'expanded-reviews',
@@ -45,11 +48,7 @@ export function ProfilePage() {
         origin: currentLocation,
       })
     } else if (!expanded && currentLocation.route === 'expanded-reviews') {
-      navigate({
-        route: 'provider-profile',
-        providerId: provider.id,
-        origin: currentLocation.origin,
-      })
+      goBack()
     }
   }
 
@@ -58,9 +57,9 @@ export function ProfilePage() {
       provider={profileData}
       session={isMember ? 'member' : 'guest'}
       backHref="#back"
-      backLabel={isMember ? 'Back to matches' : 'Back to results'}
+      backLabel={backLabel}
       onBack={goBack}
-      reviewsExpanded={reviewsExpanded || isExpandedRoute}
+      reviewsExpanded={isExpandedRoute}
       onReviewsExpanded={handleReviewsExpanded}
       onRequestInfo={() => {
         openOverlay('inquiry', provider.id)

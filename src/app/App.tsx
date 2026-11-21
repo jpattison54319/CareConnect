@@ -1,67 +1,58 @@
 import { useApp } from './routing/useApp'
 import { AppShell } from './layout/AppShell'
 import { HomePage } from '../pages/home/HomePage'
+import { GuestSearchPage } from '../pages/home/GuestSearchPage'
 import { ProfilePage } from '../pages/profile/ProfilePage'
 import { ComparisonPage } from '../pages/comparison/ComparisonPage'
 import { BoardPage } from '../pages/board/BoardPage'
 import { PrototypePage } from '../pages/prototype/PrototypePage'
+import { AccountCompletionPage, AccountPage } from '../pages/account/AccountPage'
+import { GuidedPage } from '../pages/guided/GuidedPage'
+import { DiscoveryPage } from '../pages/discovery/DiscoveryPage'
+import { LoadingPage } from '../pages/discovery/LoadingPage'
+import { SearchCriteriaRoute } from '../pages/discovery/SearchCriteriaRoute'
 import { InquiryContainer } from '../features/programs/components/inquiry/InquiryContainer'
-import { Text } from '../design-system/components/text/Text'
-import { Button } from '../design-system/components/button/Button'
-import styles from './App.module.css'
 
 export function App() {
-  const { currentLocation, navigate, goBack } = useApp()
+  const { currentLocation } = useApp()
+  const { route, overlay, providerId } = currentLocation
 
-  const renderRouteContent = () => {
-    switch (currentLocation.route) {
+  function content() {
+    switch (route) {
       case 'guest-home':
       case 'find-childcare':
-        return <HomePage />
-
+        return <HomePage key={route} />
+      case 'onboarding':
+        return <GuidedPage />
+      case 'account':
+        return <AccountPage key={(currentLocation.accountPath ?? 'direct') + ':' + (currentLocation.accountMode ?? 'signup')} />
+      case 'account-complete':
+        return <AccountCompletionPage />
+      case 'guest-search':
+        return <GuestSearchPage />
+      case 'loading':
+        return <LoadingPage />
+      case 'results':
+      case 'map':
+      case 'matches':
+        return <DiscoveryPage key={route} />
       case 'provider-profile':
       case 'expanded-reviews':
-        return <ProfilePage />
-
+        return <ProfilePage key={providerId} />
       case 'comparison':
         return <ComparisonPage />
-
       case 'board':
         return <BoardPage />
-
       case 'prototype':
         return <PrototypePage />
-
-      default:
-        // Placeholder for feature stories (CC-205..CC-216) before their owning stories wire them
-        return (
-          <div className={styles.placeholderContainer}>
-            <div className={styles.placeholderCard}>
-              <Text as="h2" variant="display-s">
-                Route: {currentLocation.route}
-              </Text>
-              <Text as="p" tone="muted">
-                {currentLocation.providerId && `Provider ID: ${currentLocation.providerId}`}
-                {currentLocation.searchZip && `Search ZIP: ${currentLocation.searchZip}`}
-              </Text>
-              <div className={styles.placeholderActions}>
-                <Button variant="secondary" onClick={goBack}>
-                  Go Back
-                </Button>
-                <Button variant="primary" onClick={() => navigate('guest-home')}>
-                  Home
-                </Button>
-              </div>
-            </div>
-          </div>
-        )
     }
   }
 
   return (
     <AppShell>
-      {renderRouteContent()}
-      {currentLocation.overlay === 'inquiry' && <InquiryContainer />}
+      {content()}
+      {overlay === 'criteria' && <SearchCriteriaRoute />}
+      {overlay === 'inquiry' && <InquiryContainer />}
     </AppShell>
   )
 }

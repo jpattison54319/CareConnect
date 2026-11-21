@@ -1,0 +1,12 @@
+.page {
+  flex: 1;
+  min-inline-size: 0;
+  background: var(--cc-color-page);
+}
+.page > :first-child {
+  min-inline-size: 0;
+}
+
+.empty {
+  margin: var(--cc-space-16) var(--cc-space-32);
+}

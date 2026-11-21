@@ -1,116 +1,88 @@
-import {
-  useCallback,
-  useState,
-  type PropsWithChildren,
-} from 'react'
-import {
-  clearDemoAccount,
-  readDemoAccount,
-  saveDemoAccount,
-} from '../../features/account/data/demo-account-storage'
+import { useCallback, useState, type PropsWithChildren } from 'react'
+import { readAccountSession, writeAccountSession } from '../../features/account/data/account-session'
+import { createPreferences, readPreferences, savePreferences } from '../../features/preferences/data/preferences'
 import { AppContext } from './app-context'
-import type {
-  AppContextValue,
-  OverlayType,
-  RouteId,
-  RouteLocation,
-  SessionType,
-  UserSession,
-} from './route-types'
+import { routeIds, type AppContextValue, type RouteId, type RouteLocation } from './route-types'
 
-const defaultLocation: RouteLocation = {
-  route: 'guest-home',
-  searchZip: '43110',
+function baseLocation(route: RouteId): RouteLocation {
+  return { route, origin: null }
+}
+
+function withoutOverlay(location: RouteLocation): RouteLocation {
+  return { ...location, overlay: null, overlayProviderId: undefined }
 }
 
 export function AppContextProvider({ children }: PropsWithChildren) {
+  const [user, setUser] = useState(readAccountSession)
+  const [savedPreferences, setSavedPreferences] = useState(() => user ? readPreferences(user.email) : null)
+  const [preferences, setPreferences] = useState(() => savedPreferences ?? createPreferences())
   const [currentLocation, setCurrentLocation] = useState<RouteLocation>(() => {
-    // Check if initial hash specifies a route
-    if (typeof window !== 'undefined' && window.location.hash) {
-      const hashRoute = window.location.hash.replace(/^#\/?/, '') as RouteId
-      if (hashRoute) {
-        return { route: hashRoute, searchZip: '43110' }
-      }
-    }
-    return defaultLocation
+    const hashRoute = window.location.hash.replace(/^#[/]?/, '') as RouteId
+    if (routeIds.includes(hashRoute)) return baseLocation(hashRoute)
+    return baseLocation(user ? 'find-childcare' : 'guest-home')
   })
 
-  const [session, setSessionState] = useState<SessionType>('guest')
-  const [user, setUserState] = useState<UserSession | null>(() => {
-    const existing = readDemoAccount()
-    return existing ? { name: existing.name, email: existing.email } : null
-  })
-
-  const setSession = useCallback((newSession: SessionType) => {
-    setSessionState(newSession)
-    if (newSession === 'member') {
-      if (!user) {
-        const defaultMember = { name: 'Caitlin Zimmerman', email: 'caitlin@example.com' }
-        setUserState(defaultMember)
-        saveDemoAccount(defaultMember)
+  const navigate = useCallback<AppContextValue['navigate']>((destination) => {
+    const next = typeof destination === 'string' ? { route: destination } : destination
+    setCurrentLocation((previous) => {
+      const origin = next.origin === undefined
+        ? next.route === previous.route ? previous.origin : previous
+        : next.origin
+      return {
+        searchZip: previous.searchZip,
+        ...next,
+        origin: origin ? withoutOverlay(origin) : origin,
       }
-    }
-  }, [user])
-
-  const setUser = useCallback((newUser: UserSession | null) => {
-    setUserState(newUser)
-    if (newUser) {
-      saveDemoAccount(newUser)
-    } else {
-      clearDemoAccount()
-    }
-  }, [])
-
-  const navigate = useCallback((destination: RouteLocation | RouteId) => {
-    const nextLoc: RouteLocation =
-      typeof destination === 'string' ? { route: destination } : destination
-
-    // Automatically attach origin if none specified and moving between views
-    setCurrentLocation((prev) => {
-      const resolvedOrigin = nextLoc.origin !== undefined ? nextLoc.origin : prev
-      const updated: RouteLocation = {
-        searchZip: prev.searchZip,
-        ...nextLoc,
-        origin: nextLoc.route !== prev.route ? resolvedOrigin : prev.origin,
-      }
-      return updated
     })
   }, [])
 
   const goBack = useCallback(() => {
-    setCurrentLocation((prev) => {
-      if (prev.origin) {
-        return prev.origin
-      }
-      return {
-        route: session === 'member' ? 'find-childcare' : 'guest-home',
-        searchZip: prev.searchZip,
-      }
-    })
-  }, [session])
+    setCurrentLocation((location) => location.origin
+      ?? { ...baseLocation(user ? 'find-childcare' : 'guest-home'), searchZip: location.searchZip })
+  }, [user])
 
-  const openOverlay = useCallback((overlay: Exclude<OverlayType, null>, providerId?: string) => {
-    setCurrentLocation((prev) => ({
-      ...prev,
+  const openOverlay = useCallback<AppContextValue['openOverlay']>((overlay, providerId) => {
+    setCurrentLocation((location) => ({
+      ...location,
       overlay,
-      overlayProviderId: providerId ?? prev.providerId,
+      overlayProviderId: providerId ?? location.providerId,
     }))
   }, [])
 
-  const closeOverlay = useCallback(() => {
-    setCurrentLocation((prev) => ({
-      ...prev,
-      overlay: null,
-      overlayProviderId: undefined,
-    }))
-  }, [])
+  const closeOverlay = useCallback(() => setCurrentLocation(withoutOverlay), [])
+
+  const startSession: AppContextValue['startSession'] = (account, inheritPreferences) => {
+    const existing = inheritPreferences ? preferences : readPreferences(account.email)
+    if (inheritPreferences) savePreferences(account.email, preferences)
+    writeAccountSession(account)
+    setUser(account)
+    setSavedPreferences(existing)
+    setPreferences(existing ?? createPreferences(currentLocation.searchZip))
+  }
+
+  function endSession() {
+    writeAccountSession(null)
+    setUser(null)
+    setSavedPreferences(null)
+    setPreferences(createPreferences())
+    setCurrentLocation(baseLocation('guest-home'))
+  }
+
+  const completePreferences = () => {
+    if (user) savePreferences(user.email, preferences)
+    setSavedPreferences(preferences)
+  }
 
   const value: AppContextValue = {
-    session,
-    setSession,
+    session: user ? 'member' : 'guest',
     user,
-    setUser,
+    startSession,
+    endSession,
     currentLocation,
+    preferences,
+    hasPreferences: savedPreferences !== null,
+    updatePreferences: (changes) => setPreferences((current) => ({ ...current, ...changes })),
+    completePreferences,
     navigate,
     goBack,
     openOverlay,

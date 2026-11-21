@@ -7,6 +7,7 @@ import styles from './SiteHeader.module.css'
 export interface SiteHeaderProps {
   variant?: 'guest-light' | 'guest-dark' | 'member'
   homeHref: string
+  onHome?: () => void
   items: readonly HeaderNavigationItem[]
   activeId?: string
   profile?: ProfileMenuProps
@@ -18,6 +19,7 @@ export interface SiteHeaderProps {
 export function SiteHeader({
   variant = 'guest-light',
   homeHref,
+  onHome,
   items,
   activeId,
   profile,
@@ -27,7 +29,7 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   return (
     <header className={`${styles.header} ${className}`} data-variant={variant}>
-      <a className={styles.home} href={homeHref}>
+      <a className={styles.home} href={homeHref} onClick={onHome && ((event) => { event.preventDefault(); onHome() })}>
         <Wordmark inverse={variant === 'guest-dark'} className={styles.wordmark} />
       </a>
       <HeaderNavigation items={items} activeId={activeId} className={styles.navigation} />

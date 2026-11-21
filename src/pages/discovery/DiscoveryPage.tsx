@@ -18,7 +18,7 @@ const directOrder = ['primrose', 'ridge-mill', 'little-oaks', 'kiwi']
 const directProviders = [...getAllProviders()].sort((first, second) => directOrder.indexOf(first.id) - directOrder.indexOf(second.id))
 
 export function DiscoveryPage() {
-  const { session, currentLocation, hasPreferences, navigate, openOverlay } = useApp()
+  const { session, currentLocation, hasPreferences, updatePreferences, navigate, openOverlay } = useApp()
   const [selectedMarker, setSelectedMarker] = useState<string | null>(null)
   const [selectedIds, setSelectedIds] = useState(getComparisonProviderIds)
   const member = session === 'member'
@@ -30,7 +30,10 @@ export function DiscoveryPage() {
   const providers = matches ? getMatchedProviders() : filterProviders(directProviders, criteria)
 
   if (matches && !hasPreferences) {
-    return <EmptyMatches onFindMatches={() => navigate({ route: 'onboarding', step: 1 })} />
+    return <EmptyMatches onFindMatches={() => {
+      if (currentLocation.searchZip) updatePreferences({ zipCode: currentLocation.searchZip })
+      navigate({ route: 'onboarding', step: 1 })
+    }} />
   }
 
   function changeView(next: ResultsView) {

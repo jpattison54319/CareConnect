@@ -65,13 +65,11 @@ export function ProfilePage() {
         openOverlay('inquiry', provider.id)
       }}
       boardActions={
-        isMember ? (
-          <AddToBoard
-            saved={saved}
-            onAdd={handleSave}
-            onRemove={handleRemove}
-          />
-        ) : undefined
+        <AddToBoard
+          saved={saved}
+          onAdd={handleSave}
+          onRemove={handleRemove}
+        />
       }
     />
   )

@@ -16,10 +16,11 @@ import styles from './ComparisonPage.module.css'
 export function ComparisonPage() {
   const { currentLocation, navigate, goBack, openOverlay } = useApp()
   const [selectedIds, setSelectedIds] = useState<string[]>(() => {
-    if (currentLocation.providerIds) {
+    const stored = getComparisonProviderIds()
+    if (currentLocation.providerIds && currentLocation.providerIds.length > 0) {
       return currentLocation.providerIds
     }
-    return getComparisonProviderIds()
+    return stored
   })
 
   const comparisonProviders = selectedIds

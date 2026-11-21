@@ -2,6 +2,8 @@ const storageKey = 'careconnect.comparison-providers'
 
 const defaultSelection = ['primrose', 'little-oaks', 'ridge-mill']
 
+export const MAX_COMPARISON_LIMIT = 4
+
 export function getComparisonProviderIds(): string[] {
   try {
     const raw = window.localStorage.getItem(storageKey)
@@ -26,6 +28,9 @@ export function saveComparisonProviderIds(ids: string[]): void {
 export function addComparisonProviderId(id: string): string[] {
   const current = getComparisonProviderIds()
   if (!current.includes(id)) {
+    if (current.length >= MAX_COMPARISON_LIMIT) {
+      return current
+    }
     const next = [...current, id]
     saveComparisonProviderIds(next)
     return next

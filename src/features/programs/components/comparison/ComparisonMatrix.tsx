@@ -15,6 +15,7 @@ type ComparisonMatrixProps = {
   onViewProfile: (id: string) => void
   onRequestInfo: (id: string) => void
   onRemove?: (id: string) => void
+  onBack?: () => void
 }
 
 export function ComparisonMatrix({
@@ -26,6 +27,7 @@ export function ComparisonMatrix({
   onViewProfile,
   onRequestInfo,
   onRemove,
+  onBack,
 }: ComparisonMatrixProps) {
   const titleId = useId()
   const board = useRef<HTMLDivElement>(null)
@@ -35,7 +37,19 @@ export function ComparisonMatrix({
     <div className={styles.page}>
       {header}
       <div className={styles.intro}>
-        <ContextBackLink href={backHref} variant="comparison" className={styles.back}>
+        <ContextBackLink
+          href={backHref}
+          variant="comparison"
+          className={styles.back}
+          onClick={
+            onBack
+              ? (e) => {
+                  e.preventDefault()
+                  onBack()
+                }
+              : undefined
+          }
+        >
           <span>{backLabel}</span>
         </ContextBackLink>
         <Text as="h1" id={titleId} variant="display-l" className={styles.title}>Compare providers</Text>

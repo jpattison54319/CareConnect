@@ -49,6 +49,7 @@ type ProviderProfileLayoutProps = {
   reviewsExpanded: boolean
   onReviewsExpanded: (context: ProviderProfileContext, expanded: boolean) => void
   onRequestInfo: (context: ProviderProfileContext) => void
+  onBack?: () => void
 }
 
 export function ProviderProfileLayout({
@@ -61,6 +62,7 @@ export function ProviderProfileLayout({
   reviewsExpanded,
   onReviewsExpanded,
   onRequestInfo,
+  onBack,
 }: ProviderProfileLayoutProps) {
   const [hoursOpen, setHoursOpen] = useState(false)
   const context = { providerId: provider.id, session }
@@ -69,7 +71,21 @@ export function ProviderProfileLayout({
     <article className={styles.profile} data-provider={provider.id} data-session={session}>
       {header}
       <div className={styles.content}>
-        <ContextBackLink variant="profile" href={backHref} className={styles.back}>{backLabel}</ContextBackLink>
+        <ContextBackLink
+          variant="profile"
+          href={backHref}
+          className={styles.back}
+          onClick={
+            onBack
+              ? (e) => {
+                  e.preventDefault()
+                  onBack()
+                }
+              : undefined
+          }
+        >
+          {backLabel}
+        </ContextBackLink>
         <div className={styles.hero}>
           <div className={styles.name}>
             {session === 'member' && provider.match && (

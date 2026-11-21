@@ -1,0 +1,32 @@
+/* Authored panels 404:3990, 406:4108, 440:6086, 473:7155, 556:3359 and 556:3650. */
+.screen {
+  min-block-size: calc(100dvh - 98px);
+}
+.screen[data-wizard-layout="member"] {
+  min-block-size: calc(100dvh - 106px);
+}
+.body {
+  display: grid;
+  justify-items: center;
+  gap: var(--cc-space-24);
+  padding: var(--cc-space-16) clamp(16px, 3vw, 48px);
+}
+.body > fieldset {
+  inline-size: min(100%, 300px);
+}
+.screen[data-step="3"] .body > :last-child,
+.screen[data-step="4"] .body > :last-child,
+.screen[data-step="6"] .body > * {
+  inline-size: 100%;
+}
+.screen[data-step="6"] .body {
+  justify-items: stretch;
+}
+@media (min-width: 1000px) {
+  .screen {
+    min-block-size: calc(var(--cc-wizard-height) - 98px);
+  }
+  .screen[data-wizard-layout="member"] {
+    min-block-size: calc(var(--cc-wizard-height) - 106px);
+  }
+}

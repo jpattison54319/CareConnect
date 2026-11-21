@@ -1,0 +1,25 @@
+.emptyContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 5vw, 4rem);
+  flex: 1;
+}
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2.5rem;
+  max-width: 32rem;
+  width: 100%;
+  background: var(--cc-color-surface, #ffffff);
+  border: var(--cc-border-width, 1px) solid var(--cc-color-border, #e4e4e7);
+  border-radius: var(--cc-control-radius, 8px);
+  text-align: center;
+}
+
+.emptyActions {
+  display: flex;
+  justify-content: center;
+}

@@ -27,6 +27,7 @@ export interface AccountFormProps {
   onSkip?: () => void
   onGoogle?: () => void
   matchCount?: number
+  showConfirmation?: boolean
   requiredFields?: readonly AccountField[]
   fieldErrors?: Partial<Record<AccountField, string>>
   submitError?: string
@@ -55,6 +56,7 @@ export function AccountForm({
   onSkip,
   onGoogle,
   matchCount,
+  showConfirmation = true,
   requiredFields,
   fieldErrors,
   submitError,
@@ -65,18 +67,23 @@ export function AccountForm({
   const id = useId()
   const signup = mode === 'signup'
   const guidedCount = path === 'guided' ? matchCount : undefined
-  const fields = signup ? signupFields : loginFields
+  const fields = signup && showConfirmation ? signupFields : loginFields
   const form = useRef<HTMLFormElement>(null)
+  const focusInvalid = useRef(false)
   const invalidField = fields.find((field) => fieldErrors?.[field])
 
   useEffect(() => {
+    if (!focusInvalid.current) return
+    focusInvalid.current = false
     const input = invalidField ? form.current?.elements.namedItem(invalidField) : null
     if (input instanceof HTMLElement) input.focus()
-  }, [invalidField])
+  }, [fieldErrors, invalidField])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!pending) onSubmit(values)
+    if (pending) return
+    focusInvalid.current = true
+    onSubmit(values)
   }
 
   return (

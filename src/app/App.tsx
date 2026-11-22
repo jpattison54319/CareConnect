@@ -7,6 +7,8 @@ import { ComparisonPage } from '../pages/comparison/ComparisonPage'
 import { BoardPage } from '../pages/board/BoardPage'
 import { PrototypePage } from '../pages/prototype/PrototypePage'
 import { AccountCompletionPage, AccountPage } from '../pages/account/AccountPage'
+import { SettingsPage } from '../pages/account/SettingsPage'
+import { MatchInfoDialog } from '../features/programs/components/results/MatchInfoDialog'
 import { GuidedPage } from '../pages/guided/GuidedPage'
 import { DiscoveryPage } from '../pages/discovery/DiscoveryPage'
 import { LoadingPage } from '../pages/discovery/LoadingPage'
@@ -14,7 +16,7 @@ import { SearchCriteriaRoute } from '../pages/discovery/SearchCriteriaRoute'
 import { InquiryContainer } from '../features/programs/components/inquiry/InquiryContainer'
 
 export function App() {
-  const { currentLocation } = useApp()
+  const { currentLocation, closeOverlay } = useApp()
   const { route, overlay, providerId } = currentLocation
 
   function content() {
@@ -41,6 +43,8 @@ export function App() {
         return <ProfilePage key={providerId} />
       case 'comparison':
         return <ComparisonPage />
+      case 'settings':
+        return <SettingsPage />
       case 'board':
         return <BoardPage />
       case 'prototype':
@@ -52,7 +56,8 @@ export function App() {
     <AppShell>
       {content()}
       {overlay === 'criteria' && <SearchCriteriaRoute />}
-      {overlay === 'inquiry' && <InquiryContainer />}
+      {overlay === 'inquiry' && <InquiryContainer key={currentLocation.overlayProviderId} />}
+      {overlay === 'match-info' && <MatchInfoDialog onClose={closeOverlay} />}
     </AppShell>
   )
 }

@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useApp } from '../../app/routing/useApp'
-import { AccountForm, type AccountValues } from '../../features/account/components/access/AccountForm'
+import { AccountForm, type AccountField, type AccountValues } from '../../features/account/components/access/AccountForm'
 import { AccountCompletion } from '../../features/account/components/access/AccountCompletion'
-import { authenticateLocalAccount, registerLocalAccount } from '../../features/account/data/local-credentials'
+import { readAccountSession } from '../../features/account/data/account-session'
+import { readDemoAccount, type DemoAccount } from '../../features/account/data/demo-account-storage'
 import { getMatchedProviders } from '../../features/programs/data/providers'
 
 const emptyValues: AccountValues = { email: '', password: '', confirmPassword: '' }
-const signupFields = ['email', 'password', 'confirmPassword'] as const
-const loginFields = ['email', 'password'] as const
+const requiredFields = ['email', 'password'] as const
+const googleProfile = { name: 'Google demo user', email: 'google-demo@example.test' }
 
 export function AccountPage() {
   const { currentLocation, preferences, navigate, startSession } = useApp()
@@ -16,45 +17,31 @@ export function AccountPage() {
   const guided = path === 'guided'
   const matchCount = guided ? getMatchedProviders().length : undefined
   const [values, setValues] = useState(emptyValues)
-  const [error, setError] = useState('')
-  const [confirmationError, setConfirmationError] = useState('')
-  const [pending, setPending] = useState(false)
-  const request = useRef<AbortController | null>(null)
+  const [errors, setErrors] = useState<Partial<Record<AccountField, string>>>({})
+  const [submitError, setSubmitError] = useState('')
 
-  useEffect(() => () => request.current?.abort(), [])
-
-  async function submit(input: AccountValues) {
-    if (request.current) return
-    setError('')
-    setConfirmationError('')
-    if (mode === 'signup' && input.password !== input.confirmPassword) {
-      setConfirmationError('Passwords must match.')
-      return
-    }
-    const activeRequest = new AbortController()
-    request.current = activeRequest
-    setPending(true)
+  function signIn(profile: DemoAccount) {
     try {
-      const account = mode === 'signup'
-        ? await registerLocalAccount(input.email, input.password, activeRequest.signal)
-        : await authenticateLocalAccount(input.email, input.password)
-      if (activeRequest.signal.aborted) return
-      if (!account) {
-        setError(mode === 'signup' ? 'An account with this email already exists. Log in to continue.' : 'The email or password is incorrect.')
-        return
-      }
-      startSession(account, guided)
-      if (mode === 'signup') {
-        navigate({ route: 'account-complete', accountPath: path, origin: null })
-      } else {
-        navigate({ route: currentLocation.afterSignIn ?? 'matches', origin: null })
-      }
+      startSession(profile)
+      navigate(mode === 'signup'
+        ? { route: 'account-complete', accountPath: path, origin: null }
+        : { route: currentLocation.afterSignIn ?? 'matches', origin: null })
     } catch {
-      if (!activeRequest.signal.aborted) setError('Your account could not be accessed in this browser. Try again.')
-    } finally {
-      request.current = null
-      if (!activeRequest.signal.aborted) setPending(false)
+      setSubmitError('Your account could not be accessed in this browser. Try again.')
     }
+  }
+
+  function submit(input: AccountValues) {
+    const email = input.email.trim().toLowerCase()
+    const nextErrors: Partial<Record<AccountField, string>> = {}
+    if (!email) nextErrors.email = 'Enter your email address.'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = 'Enter a valid email address.'
+    if (!input.password.trim()) nextErrors.password = 'Enter a password.'
+    setErrors(nextErrors)
+    setSubmitError('')
+    if (Object.keys(nextErrors).length) return
+    const existing = readAccountSession() ?? readDemoAccount()
+    signIn(existing?.email.toLowerCase() === email ? existing : { email, name: email.split('@')[0] })
   }
 
   return (
@@ -64,10 +51,11 @@ export function AccountPage() {
       values={values}
       onFieldChange={(field, value) => {
         setValues((previous) => ({ ...previous, [field]: value }))
-        setError('')
-        if (field !== 'email') setConfirmationError('')
+        setErrors((previous) => ({ ...previous, [field]: undefined }))
+        setSubmitError('')
       }}
-      onSubmit={(input) => { void submit(input) }}
+      onSubmit={submit}
+      onGoogle={() => signIn(googleProfile)}
       onBack={() => {
         if (guided) navigate({ route: 'onboarding', step: 6, origin: currentLocation.origin?.origin })
         else navigate(currentLocation.afterSignIn && currentLocation.origin
@@ -75,13 +63,14 @@ export function AccountPage() {
       }}
       onLogin={() => navigate({ ...currentLocation, accountMode: 'login' })}
       onSkip={() => navigate(guided
-        ? { route: 'map', searchZip: preferences.zipCode, radius: preferences.radius, origin: null }
-        : { route: 'guest-search' })}
+        ? { route: 'loading', loadTarget: 'matches', searchZip: preferences.zipCode, origin: null }
+        : { route: 'onboarding', step: 1 })}
       matchCount={matchCount}
-      pending={pending}
-      requiredFields={mode === 'signup' ? signupFields : loginFields}
-      fieldErrors={confirmationError ? { confirmPassword: confirmationError } : undefined}
-      submitError={error || undefined}
+      showConfirmation={false}
+      requiredFields={requiredFields}
+      fieldErrors={errors}
+      submitError={submitError || undefined}
+      noValidate
     />
   )
 }

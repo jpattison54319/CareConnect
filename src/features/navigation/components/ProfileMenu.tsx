@@ -8,6 +8,7 @@ export interface ProfileMenuProps {
   avatarSrc?: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  onOpenProfile?: () => void
   onAccountSettings?: () => void
   onCareNeeds?: () => void
   onLogout: () => void
@@ -19,6 +20,7 @@ export function ProfileMenu({
   avatarSrc = profileAvatarSrc,
   open,
   onOpenChange,
+  onOpenProfile,
   onAccountSettings,
   onCareNeeds,
   onLogout,
@@ -62,18 +64,38 @@ export function ProfileMenu({
         }
       }}
     >
-      <button
-        className={styles.trigger}
-        type="button"
-        ref={trigger}
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => onOpenChange(!open)}
-      >
-        <img alt="" src={avatarSrc} width={36} height={36} className={styles.avatar} />
-        <span className={styles.name} title={displayName}>{displayName}</span>
-        <Icon name="chevron-down" className={styles.chevron} />
-      </button>
+      {onOpenProfile ? (
+        <div className={styles.trigger} data-split="">
+          <button className={styles.nameAction} type="button" onClick={onOpenProfile}>
+            <img alt="" src={avatarSrc} width={36} height={36} className={styles.avatar} />
+            <span className={styles.name} title={displayName}>{displayName}</span>
+          </button>
+          <button
+            className={styles.menuAction}
+            type="button"
+            ref={trigger}
+            aria-label="Account menu"
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => onOpenChange(!open)}
+          >
+            <Icon name="chevron-down" className={styles.chevron} />
+          </button>
+        </div>
+      ) : (
+        <button
+          className={styles.trigger}
+          type="button"
+          ref={trigger}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => onOpenChange(!open)}
+        >
+          <img alt="" src={avatarSrc} width={36} height={36} className={styles.avatar} />
+          <span className={styles.name} title={displayName}>{displayName}</span>
+          <Icon name="chevron-down" className={styles.chevron} />
+        </button>
+      )}
       <div className={styles.panel} id={id} hidden={!open}>
         {onAccountSettings ? (
           <button className={styles.settings} type="button" onClick={() => closeWithFocus(onAccountSettings)}>

@@ -33,10 +33,12 @@ interface GuidedPreferencesProps {
   onChange: (changes: Partial<CarePreferences>) => void
   onNext: () => void
   onBack: () => void
+  onCancel?: () => void
+  nextLabel?: string
   animate: boolean
 }
 
-export function GuidedPreferences({ step, member, values, onChange, onNext, onBack, animate }: GuidedPreferencesProps) {
+export function GuidedPreferences({ step, member, values, onChange, onNext, onBack, onCancel, nextLabel, animate }: GuidedPreferencesProps) {
   const heading = useId()
   const [phase, setPhase] = useState<WizardProgressPhase | undefined>(() =>
     animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : undefined,
@@ -70,8 +72,8 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
       actions={<WizardActions
         step={step}
         flow={member ? 'member' : 'guest'}
-        back={step > 1 ? { label: 'Back', onActivate: onBack } : undefined}
-        next={{ label: member && step === 6 ? 'View my caregiver matches' : 'Next', onActivate: onNext, disabled: nextDisabled }}
+        back={onCancel ? { label: 'Cancel', onActivate: onCancel } : step > 1 ? { label: 'Back', onActivate: onBack } : undefined}
+        next={{ label: nextLabel ?? (member && step === 6 ? 'View my caregiver matches' : 'Next'), onActivate: onNext, disabled: nextDisabled }}
       />}
     >
       <div className={styles.body} data-child-count={values.children.length}>

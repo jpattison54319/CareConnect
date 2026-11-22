@@ -7,17 +7,18 @@ import type { SearchCriteriaValues } from '../../features/search/components/crit
 export const routeIds = [
   'guest-home', 'find-childcare', 'onboarding', 'account', 'account-complete', 'guest-search',
   'loading', 'results', 'map', 'matches', 'provider-profile', 'expanded-reviews', 'comparison',
-  'board', 'prototype',
+  'board', 'settings', 'prototype',
 ] as const
 
 export type RouteId = (typeof routeIds)[number]
-export type OverlayType = 'inquiry' | 'criteria' | null
+export type OverlayType = 'inquiry' | 'criteria' | 'match-info' | null
 
 export interface RouteLocation {
   route: RouteId
   providerId?: string
   providerIds?: string[]
   step?: WizardStep
+  preferenceEdit?: 'care' | 'priorities'
   accountPath?: AccountPath
   accountMode?: AccountMode
   afterSignIn?: RouteId
@@ -36,10 +37,12 @@ export type UserSession = DemoAccount
 export interface AppContextValue {
   session: SessionType
   user: UserSession | null
-  startSession: (account: UserSession, inheritPreferences?: boolean) => void
+  startSession: (account: UserSession) => void
   endSession: () => void
   currentLocation: RouteLocation
   preferences: CarePreferences
+  savedPreferences: CarePreferences | null
+  resetPreferences: () => void
   hasPreferences: boolean
   updatePreferences: (changes: Partial<CarePreferences>) => void
   completePreferences: () => void

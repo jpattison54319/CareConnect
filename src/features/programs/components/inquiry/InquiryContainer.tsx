@@ -37,7 +37,7 @@ export function InquiryContainer() {
   }
 
   const [values, setValues] = useState<InquiryValues>(() => {
-    const draft = getInquiryDraft()
+    const draft = getInquiryDraft(provider.id)
     if (draft) return draft
     return {
       name: user?.name || '',
@@ -56,7 +56,7 @@ export function InquiryContainer() {
     setFieldErrors((prev) => ({ ...prev, [field]: undefined }))
     const next = { ...values, [field]: val }
     setValues(next)
-    saveInquiryDraft(next)
+    saveInquiryDraft(provider.id, next)
   }
 
   const validate = (): boolean => {
@@ -90,7 +90,7 @@ export function InquiryContainer() {
         message: submission.values.message.trim(),
         sentAt: new Date().toISOString(),
       })
-      clearInquiryDraft()
+      clearInquiryDraft(submission.recipient.id)
       setStage('confirmation')
     } catch {
       setSubmitError('Your request could not be saved in this browser. Try again.')
@@ -124,6 +124,7 @@ export function InquiryContainer() {
       onSubmit={handleSubmit}
       requiredFields={['name', 'email', 'message']}
       fieldErrors={fieldErrors}
+      noValidate
       submitError={submitError || undefined}
       onReturn={handleReturn}
       onDismiss={handleDismiss}

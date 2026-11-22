@@ -185,6 +185,20 @@ Agree on the shared contracts before parallel implementation.
 | D15 | Responsive layouts and additional interface states | JP authorized fully responsive layouts throughout the prototype, including fixed Figma frames. Use the authored 1440 px screens as the desktop reference and verify reflow on tablet and phone. Authentication errors, invalid ZIP feedback, rejected submissions, and a true zero-results-after-filtering screen still require visual specifications. | [Responsive guidance](../AGENTS.md#figma-is-the-source-of-truth), [643:4123](https://www.figma.com/design/q1EW7VHzuIUzCPyVTVsyWs/CaitlinZimmerman-JamesPattison_Project2_ARTGR5300-2?node-id=643-4123) |
 | D16 | Prototype starting point | The page's sole recorded flow starting point is ABC Newton cradle on frame 376:1068. The guest homepage and member journeys must be launched or connected explicitly for application-flow walkthroughs. | [376:1068](https://www.figma.com/design/q1EW7VHzuIUzCPyVTVsyWs/CaitlinZimmerman-JamesPattison_Project2_ARTGR5300-2?node-id=376-1068) |
 
+## Approved prototype decisions
+
+JP approved the following behavior on 2026-11-21. The Figma observations above document the original open questions.
+
+| Decisions | Approved behavior | Evidence |
+| --- | --- | --- |
+| D02, D16 | The normal app entry supports both personas. Guests can finish all six steps, skip the account choice and access matches, comparisons and the full tracking board. Both personas use the same browser-local state. | [CC-204](jira/stories/CC-204.md), [CC-215](jira/stories/CC-215.md) |
+| D03 | Guided answers are optional. Multiple care types and up to three children are supported. Back keeps prior answers, removing a child keeps the siblings, and completed preferences survive reload. | [CC-205](jira/stories/CC-205.md), [CC-206](jira/stories/CC-206.md) |
+| D04 | Email/password and Google start local demo sessions. Email input is checked for format and password for presence. Google is simulated and cloud sync is outside the prototype. | [CC-203](jira/stories/CC-203.md) |
+| D05, D06, D08, D09 | Keep the existing fixture filters and empty recovery. ZIP supplies context. Add filters in the list and remove them from either view. Show one row and marker per provider ID. Member direct-results Map opens My matches. | [CC-207](jira/stories/CC-207.md), [CC-208](jira/stories/CC-208.md), [CC-210](jira/stories/CC-210.md) |
+| D07 | Keep the authored sample scores after onboarding. Match information explains what fit considers in plain language. Preference edits save the answers while scores remain illustrative. | [CC-209](jira/stories/CC-209.md), [CC-217](jira/stories/CC-217.md) |
+| D12 | Required inquiry fields are validated inline. Each provider keeps a separate browser-session draft until successful simulated submission. | [CC-214](jira/stories/CC-214.md) |
+| D14, D15 | The signed-in name opens Settings using draft `332:4090`. Preference editing uses the existing guided controls with Save and Cancel. The responsive layout and additional state evidence are in the story cards. | [CC-217](jira/stories/CC-217.md), [CC-218](jira/stories/CC-218.md) |
+
 ## Journey coverage for integration
 
 | Journey | Demonstrated path and important branch |

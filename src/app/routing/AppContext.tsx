@@ -14,7 +14,7 @@ function withoutOverlay(location: RouteLocation): RouteLocation {
 
 export function AppContextProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState(readAccountSession)
-  const [savedPreferences, setSavedPreferences] = useState(() => user ? readPreferences(user.email) : null)
+  const [savedPreferences, setSavedPreferences] = useState(() => readPreferences(user?.email))
   const [preferences, setPreferences] = useState(() => savedPreferences ?? createPreferences())
   const [currentLocation, setCurrentLocation] = useState<RouteLocation>(() => {
     const hashRoute = window.location.hash.replace(/^#[/]?/, '') as RouteId
@@ -51,25 +51,29 @@ export function AppContextProvider({ children }: PropsWithChildren) {
 
   const closeOverlay = useCallback(() => setCurrentLocation(withoutOverlay), [])
 
-  const startSession: AppContextValue['startSession'] = (account, inheritPreferences) => {
-    const existing = inheritPreferences ? preferences : readPreferences(account.email)
-    if (inheritPreferences) savePreferences(account.email, preferences)
+  const startSession: AppContextValue['startSession'] = (account) => {
     writeAccountSession(account)
     setUser(account)
-    setSavedPreferences(existing)
-    setPreferences(existing ?? createPreferences(currentLocation.searchZip))
+    if (!savedPreferences) {
+      const legacy = readPreferences(account.email)
+      if (legacy) {
+        savePreferences(legacy)
+        setSavedPreferences(legacy)
+        setPreferences(legacy)
+      }
+    }
   }
 
   function endSession() {
+    if (savedPreferences) savePreferences(savedPreferences)
     writeAccountSession(null)
     setUser(null)
-    setSavedPreferences(null)
-    setPreferences(createPreferences())
+    setPreferences(savedPreferences ?? createPreferences())
     setCurrentLocation(baseLocation('guest-home'))
   }
 
   const completePreferences = () => {
-    if (user) savePreferences(user.email, preferences)
+    savePreferences(preferences)
     setSavedPreferences(preferences)
   }
 
@@ -80,8 +84,10 @@ export function AppContextProvider({ children }: PropsWithChildren) {
     endSession,
     currentLocation,
     preferences,
+    savedPreferences,
     hasPreferences: savedPreferences !== null,
     updatePreferences: (changes) => setPreferences((current) => ({ ...current, ...changes })),
+    resetPreferences: () => setPreferences(savedPreferences ?? createPreferences()),
     completePreferences,
     navigate,
     goBack,

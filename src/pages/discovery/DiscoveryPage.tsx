@@ -27,7 +27,7 @@ export function DiscoveryPage() {
   const home = member ? 'find-childcare' : 'guest-home'
   const criteria = currentLocation.criteria ?? createSearchCriteria(currentLocation.searchZip)
   const filters = matches ? [] : describeCriteria(criteria)
-  const providers = matches ? getMatchedProviders() : filterProviders(directProviders, criteria)
+  const providers = matches ? getMatchedProviders() : filterProviders(view === 'map' ? getAllProviders() : directProviders, criteria)
 
   if (matches && !hasPreferences) {
     return <EmptyMatches onFindMatches={() => {
@@ -80,6 +80,7 @@ export function DiscoveryPage() {
       onCompareChange={(id, checked) => setSelectedIds(checked ? addComparisonProviderId(id) : removeComparisonProviderId(id))}
       onView={viewProvider}
       onRequest={(id) => openOverlay('inquiry', id)}
+      onMatchInfo={matches ? () => openOverlay('match-info') : undefined}
     />
 
   return <div className={styles.page}>

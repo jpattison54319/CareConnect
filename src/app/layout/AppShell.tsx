@@ -6,20 +6,19 @@ import type { RouteId } from '../routing/route-types'
 import styles from './AppShell.module.css'
 
 export function AppShell({ children }: PropsWithChildren) {
-  const { session, user, currentLocation, navigate, endSession } = useApp()
+  const { user, currentLocation, navigate, resetPreferences, endSession } = useApp()
   const [profileOpen, setProfileOpen] = useState(false)
   const { route } = currentLocation
-  const member = session === 'member'
-  const compactGuestHeader = !member && (route === 'onboarding' || currentLocation.accountPath === 'guided')
-    || route === 'account-complete' && currentLocation.accountPath === 'guided'
-  const home: RouteId = member ? 'find-childcare' : 'guest-home'
+  const compactGuestHeader = (!user && (route === 'onboarding' || currentLocation.accountPath === 'guided'))
+    || (route === 'account-complete' && currentLocation.accountPath === 'guided')
+  const home: RouteId = user ? 'find-childcare' : 'guest-home'
 
   function navItem(id: string, label: string, appearance: HeaderNavigationItem['appearance'], destination: RouteId): HeaderNavigationItem {
     return {
       id, label, appearance, href: '#' + destination,
       onClick: (event) => {
         event.preventDefault()
-        if (member && destination === 'find-childcare' && route === 'matches') {
+        if (user && destination === 'find-childcare' && route === 'matches') {
           navigate({ ...currentLocation, overlay: 'criteria' })
         } else {
           navigate({ route: destination, origin: null })
@@ -28,19 +27,23 @@ export function AppShell({ children }: PropsWithChildren) {
     }
   }
 
-  const items = member ? [
+  const items = [
     navItem('matches', 'My matches', 'matches', 'matches'),
     navItem('board', 'My board', 'board', 'board'),
-    navItem('find', 'Find childcare', 'find', 'find-childcare'),
-  ] : route === 'guest-home' ? [] : [navItem('find', 'Find childcare', 'find', 'onboarding')]
-
+    navItem('find', 'Find childcare', 'find', user ? 'find-childcare' : 'onboarding'),
+  ]
   const activeId = route === 'matches' ? 'matches' : route === 'board' ? 'board'
     : route === 'find-childcare' || route === 'onboarding' ? 'find' : undefined
+
+  function openSettings() {
+    setProfileOpen(false)
+    navigate({ route: 'settings', origin: null })
+  }
 
   return (
     <div className={styles.appContainer}>
       <SiteHeader
-        variant={member && !compactGuestHeader ? 'member' : 'guest-light'}
+        variant={user && !compactGuestHeader ? 'member' : 'guest-light'}
         homeHref={'#' + home}
         onHome={() => navigate({ route: home, origin: null })}
         items={compactGuestHeader ? [] : items}
@@ -49,12 +52,17 @@ export function AppShell({ children }: PropsWithChildren) {
           displayName: user.name,
           open: profileOpen,
           onOpenChange: setProfileOpen,
-          onCareNeeds: () => navigate({ route: 'onboarding', step: 1, searchZip: currentLocation.searchZip }),
+          onOpenProfile: openSettings,
+          onAccountSettings: openSettings,
+          onCareNeeds: () => {
+            resetPreferences()
+            navigate({ route: 'onboarding', step: 1 })
+          },
           onLogout: endSession,
         } : undefined}
-        onLogin={!member && !compactGuestHeader
+        onLogin={!user && !compactGuestHeader
           ? () => navigate({ route: 'account', accountMode: 'login', accountPath: 'direct' }) : undefined}
-        onJoin={!member && !compactGuestHeader
+        onJoin={!user && !compactGuestHeader
           ? () => navigate({ route: 'account', accountMode: 'signup', accountPath: 'direct' }) : undefined}
       />
       <main className={styles.main}>{children}</main>

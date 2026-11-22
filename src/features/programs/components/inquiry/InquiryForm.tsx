@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import { useEffect, useRef, type FormEvent } from 'react'
 import { Button } from '../../../../design-system/components/button/Button'
 import { Text } from '../../../../design-system/components/text/Text'
 import { TextField } from '../../../../design-system/components/text-field/TextField'
@@ -52,13 +52,25 @@ export function InquiryForm({
   noValidate,
   pending,
 }: InquiryFormProps) {
+  const form = useRef<HTMLFormElement>(null)
+  const focusInvalid = useRef(false)
+  useEffect(() => {
+    if (!focusInvalid.current) return
+    focusInvalid.current = false
+    const first = Object.keys(fieldErrors ?? {}).find((field) => fieldErrors?.[field as InquiryField])
+    const input = first ? form.current?.elements.namedItem(first) : null
+    if (input instanceof HTMLElement) input.focus()
+  }, [fieldErrors])
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!pending) onSubmit({ recipient, values })
+    if (pending) return
+    focusInvalid.current = true
+    onSubmit({ recipient, values })
   }
 
   return (
-    <form className={styles.form} aria-busy={pending || undefined} noValidate={noValidate} onSubmit={submit}>
+    <form ref={form} className={styles.form} aria-busy={pending || undefined} noValidate={noValidate} onSubmit={submit}>
       {contactFields.map((field) => {
         const error = fieldErrors?.[field.name]
         return (

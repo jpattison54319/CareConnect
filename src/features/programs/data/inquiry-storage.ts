@@ -1,5 +1,5 @@
 const storageKey = 'careconnect.inquiries'
-const draftStorageKey = 'careconnect.inquiry-draft'
+const draftStorageKey = (providerId: string) => 'careconnect.inquiry-draft.' + providerId
 
 export interface StoredInquiry {
   recipientId: string
@@ -40,9 +40,9 @@ export function hasInquiry(recipientId: string): boolean {
   return getInquiries().some((i) => i.recipientId === recipientId)
 }
 
-export function getInquiryDraft(): InquiryDraft | null {
+export function getInquiryDraft(providerId: string): InquiryDraft | null {
   try {
-    const raw = window.sessionStorage.getItem(draftStorageKey)
+    const raw = window.sessionStorage.getItem(draftStorageKey(providerId))
     if (raw) {
       const parsed = JSON.parse(raw)
       if (parsed && typeof parsed === 'object') {
@@ -60,17 +60,17 @@ export function getInquiryDraft(): InquiryDraft | null {
   return null
 }
 
-export function saveInquiryDraft(draft: InquiryDraft): void {
+export function saveInquiryDraft(providerId: string, draft: InquiryDraft): void {
   try {
-    window.sessionStorage.setItem(draftStorageKey, JSON.stringify(draft))
+    window.sessionStorage.setItem(draftStorageKey(providerId), JSON.stringify(draft))
   } catch {
     // ignore
   }
 }
 
-export function clearInquiryDraft(): void {
+export function clearInquiryDraft(providerId: string): void {
   try {
-    window.sessionStorage.removeItem(draftStorageKey)
+    window.sessionStorage.removeItem(draftStorageKey(providerId))
   } catch {
     // ignore
   }

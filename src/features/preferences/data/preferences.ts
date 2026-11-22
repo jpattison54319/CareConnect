@@ -26,11 +26,12 @@ export function createPreferences(zipCode = ''): CarePreferences {
   }
 }
 
-const preferenceKey = (email: string) => 'careconnect.preferences.' + email.trim().toLowerCase()
+const localPreferenceKey = 'careconnect.preferences.local'
 
-export function readPreferences(email: string): CarePreferences | null {
+export function readPreferences(legacyEmail?: string): CarePreferences | null {
   try {
-    const raw = localStorage.getItem(preferenceKey(email))
+    const legacyKey = legacyEmail && 'careconnect.preferences.' + legacyEmail.trim().toLowerCase()
+    const raw = localStorage.getItem(localPreferenceKey) ?? (legacyKey ? localStorage.getItem(legacyKey) : null)
     if (!raw) return null
     const stored = JSON.parse(raw)
     return Array.isArray(stored?.children) && stored.children.length > 0
@@ -41,10 +42,10 @@ export function readPreferences(email: string): CarePreferences | null {
   }
 }
 
-export function savePreferences(email: string, preferences: CarePreferences) {
+export function savePreferences(preferences: CarePreferences) {
   try {
-    localStorage.setItem(preferenceKey(email), JSON.stringify(preferences))
+    localStorage.setItem(localPreferenceKey, JSON.stringify(preferences))
   } catch {
-    // The completed preferences are also available for this visit.
+    // Retain the completed preferences for this visit if browser storage is unavailable.
   }
 }

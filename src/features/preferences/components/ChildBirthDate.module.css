@@ -6,6 +6,8 @@
 }
 
 .rows {
+  display: grid;
+  gap: var(--cc-space-32);
   inline-size: 100%;
   max-inline-size: 421px;
   margin-block-start: 35px;
@@ -16,10 +18,6 @@
   align-content: start;
   min-inline-size: 0;
   container-type: inline-size;
-}
-
-.row:not(:last-child) {
-  min-block-size: 187px;
 }
 
 .label {
@@ -77,14 +75,7 @@
   --button-fill: var(--cc-grayscale-0);
   --button-ink: var(--cc-brand-900);
   --button-stroke: 1px;
-  inline-size: 100%;
-  min-inline-size: 0;
-  max-inline-size: 415px;
   margin-block-start: 35px;
-  border-radius: 999px;
-  font-size: var(--cc-font-size-body-l);
-  font-weight: var(--cc-weight-semibold);
-  line-height: var(--cc-line-height-body-l);
 }
 
 .group .add:hover:enabled {
@@ -113,13 +104,7 @@
 
 @media (max-width: 460px) {
   .rows {
-    display: grid;
-    gap: var(--cc-space-24);
     margin-block-start: var(--cc-space-24);
-  }
-
-  .row:not(:last-child) {
-    min-block-size: 0;
   }
 
   .group .add {

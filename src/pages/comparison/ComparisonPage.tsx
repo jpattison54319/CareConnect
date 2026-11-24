@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { routeHref } from '../../app/routing/browser-location'
 import { useApp } from '../../app/routing/useApp'
 import { ComparisonMatrix } from '../../features/programs/components/comparison/ComparisonMatrix'
 import {
@@ -15,13 +16,9 @@ import styles from './ComparisonPage.module.css'
 
 export function ComparisonPage() {
   const { currentLocation, navigate, goBack, openOverlay } = useApp()
-  const [selectedIds, setSelectedIds] = useState<string[]>(() => {
-    const stored = getComparisonProviderIds()
-    if (currentLocation.providerIds && currentLocation.providerIds.length > 0) {
-      return currentLocation.providerIds
-    }
-    return stored
-  })
+  const [selectedIds, setSelectedIds] = useState(() =>
+    [...new Set(currentLocation.providerIds ?? getComparisonProviderIds())],
+  )
 
   const comparisonProviders = selectedIds
     .map((id) => getProviderById(id))
@@ -39,8 +36,10 @@ export function ComparisonPage() {
   }, undefined)
 
   const handleRemove = (id: string) => {
-    const updated = removeComparisonProviderId(id)
+    const updated = selectedIds.filter((selected) => selected !== id)
+    removeComparisonProviderId(id)
     setSelectedIds(updated)
+    navigate({ ...currentLocation, providerIds: updated }, { replace: true })
   }
 
   const backLabel = currentLocation.origin?.route === 'matches' ? 'Back to matches'
@@ -56,7 +55,7 @@ export function ComparisonPage() {
             Select providers from search results or matches to compare them side by side.
           </Text>
           <div className={styles.emptyActions}>
-            <Button variant="primary" onClick={goBack}>
+            <Button variant="primary" onClick={() => goBack(currentLocation.origin ?? { route: 'results' })}>
               {backLabel}
             </Button>
           </div>
@@ -69,9 +68,9 @@ export function ComparisonPage() {
     <ComparisonMatrix
       providers={comparisonProviders}
       strongestFitId={strongestFitId}
-      backHref="#back"
+      backHref={routeHref(currentLocation.origin ?? { route: 'results' })}
       backLabel={backLabel}
-      onBack={goBack}
+      onBack={() => goBack(currentLocation.origin ?? { route: 'results' })}
       onViewProfile={(id) => {
         navigate({
           route: 'provider-profile',

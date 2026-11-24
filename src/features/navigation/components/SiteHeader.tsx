@@ -29,7 +29,11 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   return (
     <header className={`${styles.header} ${className}`} data-variant={variant}>
-      <a className={styles.home} href={homeHref} onClick={onHome && ((event) => { event.preventDefault(); onHome() })}>
+      <a className={styles.home} href={homeHref} onClick={onHome && ((event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        onHome()
+      })}>
         <Wordmark inverse={variant === 'guest-dark'} className={styles.wordmark} />
       </a>
       <HeaderNavigation items={items} activeId={activeId} className={styles.navigation} />

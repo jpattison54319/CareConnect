@@ -16,9 +16,9 @@ export function AccountCompletion({ path, matchCount, onContinue, className = ''
   const showNotice = guided && matchCount != null
 
   return (
-    <section className={`${styles.completion} ${className}`} data-path={path} data-notice={showNotice}>
+    <section className={`${styles.completion} ${className}`} data-path={path}>
+      {showNotice && <GuidedMatchNotice count={matchCount} className={styles.notice} />}
       <div className={styles.content}>
-        {showNotice && <GuidedMatchNotice count={matchCount} />}
         <Text as="h1" variant="heading-1" tone="inherit">Sign up complete!</Text>
         <Button variant="primary" onClick={onContinue}>
           {guided ? 'View your matches' : 'Find caregivers near you'}

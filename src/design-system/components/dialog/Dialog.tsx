@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { DialogHeader, type DialogVariant } from './DialogHeader'
+import { useBackdropDismiss } from './useBackdropDismiss'
 import styles from './Dialog.module.css'
 
 export type DialogCloseReason = 'closeButton' | 'escape' | 'outside'
@@ -69,14 +70,14 @@ export function Dialog({
   description,
   children,
   variant = 'search',
-  dismissOnOutside = variant !== 'confirmation',
+  dismissOnOutside = true,
   dismissOnEscape = true,
   closeLabel,
   className = '',
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
-  const pointerStartedOutside = useRef(false)
+  const backdrop = useBackdropDismiss(() => onClose('outside'), dismissOnOutside)
   const titleId = useId()
   const descriptionId = useId()
 
@@ -114,23 +115,7 @@ export function Dialog({
         event.preventDefault()
         if (dismissOnEscape) onClose('escape')
       }}
-      onPointerDown={(event) => {
-        pointerStartedOutside.current = event.button === 0 && event.target === event.currentTarget
-      }}
-      onPointerCancel={() => {
-        pointerStartedOutside.current = false
-      }}
-      onClick={(event) => {
-        const startedOutside = pointerStartedOutside.current
-        pointerStartedOutside.current = false
-        if (!dismissOnOutside || !startedOutside || event.target !== event.currentTarget) return
-
-        const bounds = event.currentTarget.getBoundingClientRect()
-        if (event.clientX < bounds.left || event.clientX >= bounds.right
-          || event.clientY < bounds.top || event.clientY >= bounds.bottom) {
-          onClose('outside')
-        }
-      }}
+      {...backdrop}
     >
       <div className={styles.surface}>
         <DialogHeader

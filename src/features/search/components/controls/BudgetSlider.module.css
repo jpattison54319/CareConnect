@@ -1,11 +1,11 @@
 /* Weekly Budget Slider 404:3841, a 605px frame with an inset rail. */
 .slider {
-  container-type: inline-size;
+  --thumb-size: 24px;
   display: grid;
-  gap: 10px;
+  gap: var(--cc-space-8);
   inline-size: 100%;
   max-inline-size: 605px;
-  color: var(--cc-brand-500);
+  color: var(--cc-brand-700);
   font-family: var(--cc-font-body);
   font-size: var(--cc-font-size-body-s);
   font-variant-numeric: tabular-nums;
@@ -13,10 +13,10 @@
 }
 
 .amount {
-  display: grid;
-  gap: 10px;
-  justify-items: center;
-  text-align: center;
+  display: flex;
+  gap: var(--cc-space-8);
+  align-items: baseline;
+  justify-content: center;
 }
 
 .value {
@@ -24,31 +24,49 @@
   font-family: var(--cc-font-display);
   font-size: var(--cc-font-size-display-s);
   font-weight: var(--cc-weight-bold);
-  font-variant-numeric: proportional-nums; /* The authored Baloo 2 amount uses its proportional glyphs. */
   line-height: var(--cc-line-height-display-s);
 }
 
 .rail {
   position: relative;
-  min-block-size: 26px;
-  margin-inline: 2.5px;
+  min-block-size: 58px;
+  margin-inline: 8px;
 }
 
 .input {
   position: absolute;
   z-index: 1;
-  inset: -9px 0 auto;
+  inset: 0 0 auto;
+  appearance: none;
   inline-size: 100%;
-  block-size: 44px;
+  block-size: 36px;
   padding: 0;
   margin: 0;
   opacity: 0;
   cursor: pointer;
 }
 
+.input::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: var(--thumb-size);
+  block-size: var(--thumb-size);
+}
+
+.input::-moz-range-thumb {
+  inline-size: var(--thumb-size);
+  block-size: var(--thumb-size);
+  border: 0;
+}
+
+.positions {
+  position: absolute;
+  inset: 0 calc(var(--thumb-size) / 2) 0;
+  pointer-events: none;
+}
+
 .track {
   position: absolute;
-  inset: 9px 0 auto;
+  inset: 14px 0 auto;
   block-size: var(--cc-space-8);
   border-radius: 999px;
   background: var(--cc-brand-200);
@@ -56,27 +74,37 @@
 
 .track::before {
   display: block;
-  inline-size: var(--cc-budget-fill-position);
+  inline-size: var(--position);
   block-size: 100%;
   border-radius: inherit;
   background: var(--cc-brand-600);
   content: '';
 }
 
-.slider[data-amount="100"] .track::before {
-  background: #2b2b2b;
+.tick {
+  position: absolute;
+  inset-block-start: 21px;
+  display: grid;
+  justify-items: center;
+  inline-size: max-content;
+  transform: translateX(-50%);
 }
 
-.slider[data-amount="700"] .track {
-  background: #f0f0f0;
+.tick::before {
+  display: block;
+  inline-size: 1px;
+  block-size: 10px;
+  margin-block-end: 4px;
+  background: var(--cc-brand-700);
+  content: '';
 }
 
 .thumb {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: var(--cc-budget-thumb-position);
-  inline-size: 24px;
-  block-size: 24px;
+  inset-block-start: 6px;
+  inset-inline-start: var(--position);
+  inline-size: var(--thumb-size);
+  block-size: var(--thumb-size);
   border: 2px solid var(--cc-brand-900);
   border-radius: 50%;
   background: var(--cc-grayscale-0);
@@ -84,25 +112,15 @@
   transform: translateX(-50%);
 }
 
-@container (max-width: 600px) {
-  .thumb {
-    inset-inline-start: clamp(12px, var(--cc-budget-thumb-position), calc(100% - 12px));
-  }
-}
-
-.slider[data-amount="250"] .thumb {
-  border-color: #000;
-}
-
-.input:enabled:hover ~ .thumb {
+.input:enabled:hover + .positions .thumb {
   background: var(--cc-brand-50);
 }
 
-.input:enabled:active ~ .thumb {
+.input:enabled:active + .positions .thumb {
   background: var(--cc-brand-200);
 }
 
-.input:focus-visible ~ .thumb {
+.input:focus-visible + .positions .thumb {
   outline: var(--cc-focus-width) solid var(--cc-color-focus);
   outline-offset: var(--cc-focus-offset, 2px);
 }
@@ -111,11 +129,6 @@
   cursor: not-allowed;
 }
 
-.input:disabled ~ .thumb {
+.input:disabled + .positions .thumb {
   border-color: var(--cc-color-disabled-text, var(--cc-grayscale-500));
-}
-
-.bounds {
-  display: flex;
-  justify-content: space-between;
 }

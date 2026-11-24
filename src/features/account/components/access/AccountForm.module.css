@@ -4,7 +4,7 @@
   flex-direction: column;
   align-items: center;
   min-block-size: 926px;
-  padding: 68px 19px 85px;
+  padding: 68px var(--cc-page-gutter, 19px) 85px;
   background: var(--cc-color-page);
   color: var(--cc-brand-900);
 }

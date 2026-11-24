@@ -15,6 +15,7 @@ type CommonOptionGroupProps = {
   options: readonly Choice[]
   disabled?: boolean
   labelHidden?: boolean
+  error?: string
   className?: string
 }
 
@@ -23,8 +24,9 @@ type OptionGroupProps = CommonOptionGroupProps & (
   | { multiple: true; value: readonly string[]; onValueChange: (value: string[]) => void; required?: never }
 )
 
-export function OptionGroup({ name, options, label, disabled, labelHidden, className = '', ...selection }: OptionGroupProps) {
+export function OptionGroup({ name, options, label, disabled, labelHidden, error, className = '', ...selection }: OptionGroupProps) {
   const generatedName = useId()
+  const errorId = generatedName + '-error'
 
   return (
     <fieldset disabled={disabled} className={`${styles.group} ${className}`}>
@@ -40,6 +42,8 @@ export function OptionGroup({ name, options, label, disabled, labelHidden, class
             label={option.label}
             disabled={option.disabled}
             checked={selection.multiple ? selection.value.includes(option.value) : selection.value === option.value}
+            aria-invalid={!!error || undefined}
+            aria-describedby={error ? errorId : undefined}
             required={!selection.multiple && selection.required}
             onChange={(event) => {
               if (!selection.multiple) {
@@ -53,6 +57,7 @@ export function OptionGroup({ name, options, label, disabled, labelHidden, class
           />
         ))}
       </div>
+      {error && <p className={styles.error} id={errorId} role="alert">{error}</p>}
     </fieldset>
   )
 }

@@ -2,7 +2,7 @@
 .section {
   display: grid;
   gap: var(--cc-space-16);
-  padding: var(--cc-space-32);
+  padding: var(--cc-space-32) var(--cc-page-gutter, var(--cc-space-32));
   background: var(--cc-color-page);
   color: var(--cc-brand-900);
 }
@@ -17,7 +17,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   gap: var(--cc-space-24);
-  padding: var(--cc-space-16);
+  padding: var(--cc-space-16) var(--cc-benefits-inset, var(--cc-space-16));
 }
 
 .benefit {
@@ -50,7 +50,7 @@
 
 @media (max-width: 920px) {
   .section {
-    padding: var(--cc-space-24) var(--cc-space-16);
+    padding: var(--cc-space-24) var(--cc-page-gutter, var(--cc-space-16));
   }
 
   .sectionTitle {

@@ -16,7 +16,7 @@
   justify-content: center;
   gap: 10px;
   min-block-size: calc(100svh - var(--result-header-size));
-  padding: var(--cc-space-16);
+  padding: var(--cc-space-16) var(--cc-page-gutter, var(--cc-space-16));
   text-align: center;
   overflow-wrap: anywhere;
 }

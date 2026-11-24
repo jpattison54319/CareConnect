@@ -1,12 +1,20 @@
 .page {
+  --cc-provider-list-inset: 0px;
   flex: 1;
   min-inline-size: 0;
+  padding-inline: var(--cc-page-gutter);
   background: var(--cc-color-page);
 }
+.page[data-view='map'] {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
 .page > :first-child {
   min-inline-size: 0;
 }
 
 .empty {
-  margin: var(--cc-space-16) var(--cc-space-32);
+  margin: var(--cc-space-16) 0;
 }

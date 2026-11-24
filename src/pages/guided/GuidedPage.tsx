@@ -24,9 +24,19 @@ export function GuidedPage() {
       moveStep((step + 1) as WizardStep)
       return
     }
+    if (editing !== 'priorities') {
+      if (!preferences.careKinds.length) {
+        moveStep(1)
+        return
+      }
+      if (preferences.children.some(({ month, year }) => !month || !year)) {
+        moveStep(3)
+        return
+      }
+    }
     completePreferences()
     if (editing) {
-      goBack()
+      navigate(currentLocation.origin ?? 'settings', { replace: true })
     } else if (member) {
       navigate({ route: 'loading', loadTarget: 'matches', searchZip: preferences.zipCode, origin: currentLocation.origin })
     } else {
@@ -42,7 +52,13 @@ export function GuidedPage() {
       values={preferences}
       onChange={updatePreferences}
       onNext={advance}
-      onBack={() => moveStep((step - 1) as WizardStep)}
+      onBack={() => {
+        if (step === firstStep) {
+          goBack()
+        } else {
+          goBack({ ...currentLocation, step: (step - 1) as WizardStep })
+        }
+      }}
       onCancel={editing && step === firstStep ? cancel : undefined}
       nextLabel={editing && step === lastStep ? 'Save changes' : undefined}
       animate={step > firstStep}

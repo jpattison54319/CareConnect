@@ -121,6 +121,7 @@ function Toolbar({ variant, report }: { variant: ResultsToolbarProps['variant'];
           report('All sample filters are applied')
         }
       }}
+      compareCount={2}
       onCompare={() => report('Compare providers requested')}
     />
   )

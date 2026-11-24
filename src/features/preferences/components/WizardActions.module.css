@@ -4,7 +4,7 @@
   align-items: start;
   justify-content: space-between;
   gap: var(--cc-space-12);
-  padding: 21px 15px 21px 19px;
+  padding: 21px var(--cc-page-gutter, 15px) 21px var(--cc-page-gutter, 19px);
 }
 
 .actions .action {
@@ -54,11 +54,11 @@
 
 @media (min-width: 1000px) {
   .actions[data-step="1"] {
-    padding-inline-end: 18px;
+    padding-inline-end: var(--cc-page-gutter, 18px);
   }
 
   .actions[data-step="1"][data-flow="member"] {
-    padding-inline-end: 38px;
+    padding-inline-end: var(--cc-page-gutter, 38px);
   }
 
   .actions[data-step="1"][data-flow="member"] .next {
@@ -66,13 +66,13 @@
   }
 
   .actions[data-step="6"][data-flow="member"] {
-    padding-inline: 20px 14px;
+    padding-inline: var(--cc-page-gutter, 20px) var(--cc-page-gutter, 14px);
   }
 }
 
 @media (max-width: 540px) {
   .actions {
-    padding-inline: var(--cc-space-16);
+    padding-inline: var(--cc-page-gutter, var(--cc-space-16));
     padding-block: var(--cc-space-16);
   }
 

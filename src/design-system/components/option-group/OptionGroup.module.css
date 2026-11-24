@@ -18,6 +18,17 @@
   text-align: center;
 }
 
+.error {
+  margin: var(--cc-space-8) 0 0;
+  color: var(--cc-error-800);
+  font-size: var(--cc-font-size-body-s);
+  line-height: var(--cc-line-height-body-s);
+}
+
+.input[aria-invalid="true"] + .surface {
+  border-color: var(--cc-error-700);
+}
+
 .options {
   display: grid;
   gap: var(--cc-option-gap, var(--cc-space-16));

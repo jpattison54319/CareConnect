@@ -1,7 +1,5 @@
 const storageKey = 'careconnect.comparison-providers'
 
-const defaultSelection = ['primrose', 'little-oaks', 'ridge-mill']
-
 export const MAX_COMPARISON_LIMIT = 4
 
 export function getComparisonProviderIds(): string[] {
@@ -14,7 +12,7 @@ export function getComparisonProviderIds(): string[] {
   } catch {
     // ignore local storage errors
   }
-  return [...defaultSelection]
+  return []
 }
 
 export function saveComparisonProviderIds(ids: string[]): void {

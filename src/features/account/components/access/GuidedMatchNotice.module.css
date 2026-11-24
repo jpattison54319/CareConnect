@@ -2,12 +2,15 @@
 .notice {
   display: inline-flex;
   align-items: center;
-  inline-size: min(356.7px, 100%);
-  gap: 27px;
-  padding: 9px 34px 9px 40px;
+  justify-content: center;
+  inline-size: min(440px, 100%);
+  gap: var(--cc-space-16);
+  padding: var(--cc-space-16);
+  border: 1px solid var(--cc-brand-500);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 14%);
   border-radius: var(--cc-radius-24);
   background: var(--cc-brand-200);
-  color: #000;
+  color: var(--cc-brand-900);
 }
 
 .notice img {

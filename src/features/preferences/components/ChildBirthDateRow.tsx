@@ -16,19 +16,30 @@ type ChildBirthDateRowProps = {
   child: ChildBirthDate
   number: number
   onDateChange: (id: string, field: BirthDateField, value: string) => void
+  showErrors?: boolean
   onRemove?: (id: string) => void
 }
 
-export function ChildBirthDateRow({ child, number, onDateChange, onRemove }: ChildBirthDateRowProps) {
+export function ChildBirthDateRow({ child, number, onDateChange, onRemove, showErrors }: ChildBirthDateRowProps) {
   const id = useId()
   const label = `Child ${number}`
 
   return (
-    <div className={styles.row} role="group" aria-labelledby={id}>
+    <div className={styles.row} data-child-row="" role="group" aria-labelledby={id}>
       <h2 id={id} className={styles.label}>{label}</h2>
       <div className={styles.dates}>
-        <BirthMonthSelect value={child.month} onValueChange={(month) => onDateChange(child.id, 'month', month)} />
-        <BirthYearSelect value={child.year} onValueChange={(year) => onDateChange(child.id, 'year', year)} />
+        <BirthMonthSelect
+          value={child.month}
+          required
+          error={showErrors && !child.month ? 'Select a birth month.' : undefined}
+          onValueChange={(month) => onDateChange(child.id, 'month', month)}
+        />
+        <BirthYearSelect
+          value={child.year}
+          required
+          error={showErrors && !child.year ? 'Select a birth year.' : undefined}
+          onValueChange={(year) => onDateChange(child.id, 'year', year)}
+        />
       </div>
       {child.canRemove && onRemove && (
         <button

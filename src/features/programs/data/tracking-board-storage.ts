@@ -1,8 +1,5 @@
-import type {
-  TrackingCardData,
-  TrackingColumnData,
-  TrackingDestination,
-} from '../components/tracking/tracking-board-types'
+import type { TrackingColumnData } from '../components/tracking/tracking-board-types'
+import { boardStorageKey } from './board-storage-scope'
 import { getProviderById } from './providers'
 import { getSavedProviderIds } from './saved-providers-storage'
 import { hasInquiry } from './inquiry-storage'
@@ -17,152 +14,72 @@ export const boardColumnsDefinition = [
   { id: 'chosen', label: 'Chosen' },
 ] as const
 
-export type StageId = (typeof boardColumnsDefinition)[number]['id']
+type StageId = (typeof boardColumnsDefinition)[number]['id']
 
-export interface BoardCardState {
+interface BoardCardState {
   providerId: string
   stage: StageId
   customNote?: string
 }
 
-const defaultCardStates: Record<string, BoardCardState> = {
-  primrose: {
-    providerId: 'primrose',
-    stage: 'consideration',
-  },
-  'little-oaks': {
-    providerId: 'little-oaks',
-    stage: 'consideration',
-  },
-}
-
-export function readBoardStates(): Record<string, BoardCardState> {
+function readBoardStates(email?: string): Record<string, BoardCardState> {
   try {
-    const raw = window.localStorage.getItem(storageKey)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (typeof parsed === 'object' && parsed !== null) {
-        return { ...defaultCardStates, ...parsed }
-      }
-    }
+    const raw = localStorage.getItem(boardStorageKey(storageKey, email))
+    const parsed = raw && JSON.parse(raw)
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed
   } catch {
-    // ignore
+    // Storage may be disabled in the browser.
   }
-  return { ...defaultCardStates }
+  return {}
 }
 
-export function saveBoardStates(states: Record<string, BoardCardState>): void {
+export function moveBoardCard(providerId: string, targetStage: string, email?: string) {
+  const stage = boardColumnsDefinition.find(({ id }) => id === targetStage)?.id
+  if (!stage || !getSavedProviderIds(email).includes(providerId)) return
+
+  const current = readBoardStates(email)
+  current[providerId] = { ...current[providerId], providerId, stage }
   try {
-    window.localStorage.setItem(storageKey, JSON.stringify(states))
+    localStorage.setItem(boardStorageKey(storageKey, email), JSON.stringify(current))
   } catch {
-    // ignore
+    // Storage may be disabled in the browser.
   }
 }
 
-export function resetBoardStates(): void {
-  try {
-    window.localStorage.removeItem(storageKey)
-  } catch {
-    // ignore
-  }
-}
-
-export function moveBoardCard(providerId: string, targetStage: string): void {
-  const current = readBoardStates()
-  const validStages = boardColumnsDefinition.map((c) => c.id)
-  if (!validStages.includes(targetStage as StageId)) return
-
-  current[providerId] = {
-    providerId,
-    stage: targetStage as StageId,
-    customNote: current[providerId]?.customNote,
-  }
-  saveBoardStates(current)
-}
-
-function getCardTransitions(
-  stage: StageId,
-  providerId: string
-): {
-  note: string
-  appearance?: 'standard' | 'chosen'
-  back?: TrackingDestination
-  forward?: TrackingDestination
-} {
-  const touredCol: TrackingDestination = { id: 'toured', label: 'Toured' }
-  const considerationCol: TrackingDestination = { id: 'consideration', label: 'In consideration' }
-  const contendersCol: TrackingDestination = { id: 'final-contenders', label: 'Final Contenders' }
-  const chosenCol: TrackingDestination = { id: 'chosen', label: 'Chosen' }
-
-  const inquirySent = hasInquiry(providerId)
-  const weeklyTuition = getProviderById(providerId)?.weeklyTuition
-
+function stageNote(stage: StageId, providerId: string, weeklyTuition?: number) {
   switch (stage) {
     case 'consideration':
-      return {
-        note: inquirySent ? 'Request sent ✓' : 'Next: Request information',
-        forward: touredCol,
-      }
+      return hasInquiry(providerId) ? 'Request sent ✓' : 'Next: Request information'
     case 'toured':
-      return {
-        note: 'Tour completed ✓',
-        back: considerationCol,
-        forward: contendersCol,
-      }
+      return 'Tour completed ✓'
     case 'final-contenders':
-      return {
-        note: weeklyTuition === undefined ? 'Top 2 choice' : 'Top 2 choice · $' + weeklyTuition + '/wk',
-        back: touredCol,
-        forward: chosenCol,
-      }
+      return weeklyTuition === undefined ? 'Top 2 choice' : `Top 2 choice · $${weeklyTuition}/wk`
     case 'chosen':
-      return {
-        note: '⭐ Chose Caregiver!',
-        appearance: 'chosen',
-        back: contendersCol,
-      }
+      return '⭐ Chose Caregiver!'
     case 'rejected':
-      return {
-        note: 'Not proceeding',
-        back: considerationCol,
-      }
+      return 'Not proceeding'
   }
 }
 
-export function buildTrackingBoardColumns(): TrackingColumnData[] {
-  const savedIds = getSavedProviderIds()
-  const boardStates = readBoardStates()
+export function buildTrackingBoardColumns(email?: string): TrackingColumnData[] {
+  const savedIds = getSavedProviderIds(email)
+  const boardStates = readBoardStates(email)
 
-  return boardColumnsDefinition.map((col) => {
-    const cards: TrackingCardData[] = savedIds.map((id): BoardCardState => boardStates[id] ?? { providerId: id, stage: 'consideration' })
-      .filter((state) => state.stage === col.id)
-      .map((state) => {
-        const provider = getProviderById(state.providerId)
-        const name = provider?.shortName || provider?.name || state.providerId
-        const location = provider?.location || 'Canal Winchester, OH'
-        const matchText = provider ? `${provider.score}% Match` : undefined
-        const transitions = getCardTransitions(state.stage, state.providerId)
-
-        return {
-          id: state.providerId,
-          name,
-          location,
-          matchText,
-          note: state.customNote || transitions.note,
-          appearance: transitions.appearance,
-          back: transitions.back,
-          forward: transitions.forward,
-          reserveMoveSpace:
-            state.stage === 'consideration' &&
-            savedIds.some((id) => boardStates[id] && boardStates[id].stage !== 'consideration'),
-        }
+  return boardColumnsDefinition.map((column) => {
+    const cards = savedIds
+      .filter((id) => (boardStates[id]?.stage ?? 'consideration') === column.id)
+      .flatMap((id) => {
+        const provider = getProviderById(id)
+        if (!provider) return []
+        return [{
+          id,
+          name: provider.shortName || provider.name,
+          location: provider.location,
+          matchText: `${provider.score}% Match`,
+          note: boardStates[id]?.customNote || stageNote(column.id, id, provider.weeklyTuition),
+          appearance: column.id === 'chosen' ? 'chosen' as const : undefined,
+        }]
       })
-
-    return {
-      id: col.id,
-      label: col.label,
-      count: cards.length,
-      cards,
-    }
+    return { ...column, cards }
   })
 }

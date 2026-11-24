@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { routeHref } from '../../app/routing/browser-location'
 import { useApp } from '../../app/routing/useApp'
 import { Text } from '../../design-system/components/text/Text'
 import { filterProviders } from '../../features/programs/data/filter-providers'
@@ -37,10 +38,6 @@ export function DiscoveryPage() {
   }
 
   function changeView(next: ResultsView) {
-    if (member && next === 'map') {
-      navigate({ route: 'matches', origin: currentLocation })
-      return
-    }
     navigate({ ...currentLocation, route: next === 'map' ? 'map' : 'results', origin: currentLocation.origin })
   }
 
@@ -61,8 +58,9 @@ export function DiscoveryPage() {
       onViewChange={changeView}
       onRemoveFilter={removeFilter}
       onAddFilter={view === 'list' ? () => openOverlay('criteria') : undefined}
+      compareCount={selectedIds.length}
       onCompare={() => navigate({ route: 'comparison', providerIds: selectedIds, origin: currentLocation })}
-      back={matches ? undefined : <ContextBackLink href={'#' + home} onClick={(event) => {
+      back={matches ? undefined : <ContextBackLink href={routeHref({ route: home })} onClick={(event) => {
         event.preventDefault()
         navigate({ route: home, origin: null })
       }}>Back to homepage</ContextBackLink>}
@@ -76,6 +74,7 @@ export function DiscoveryPage() {
       variant={matches ? 'match' : session}
       columns={view === 'map' ? 1 : 2}
       selectedIds={selectedIds}
+      uniformHeight={!matches}
       openIdentity={view === 'map'}
       onCompareChange={(id, checked) => setSelectedIds(checked ? addComparisonProviderId(id) : removeComparisonProviderId(id))}
       onView={viewProvider}
@@ -83,9 +82,10 @@ export function DiscoveryPage() {
       onMatchInfo={matches ? () => openOverlay('match-info') : undefined}
     />
 
-  return <div className={styles.page}>
+  return <div className={styles.page} data-view={view}>
     {view === 'map' ? <MapResultsLayout
       variant={matches ? 'member' : 'guest'}
+      fitViewport
       toolbar={toolbar}
       results={list}
       markers={makeMapMarkers(providers, matches)}

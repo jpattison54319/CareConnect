@@ -6,6 +6,32 @@
   max-inline-size: 700px;
 }
 
+.scale {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  justify-self: end;
+  inline-size: min(100%, 320px);
+  gap: var(--cc-space-8);
+  margin: 0 0 calc(-1 * var(--cc-space-12));
+  color: var(--cc-grayscale-700);
+}
+
+.error {
+  margin: 0;
+  color: var(--cc-error-800);
+}
+
+.option[aria-invalid="true"] {
+  border-color: var(--cc-error-700);
+}
+
+@media (max-width: 690px) {
+  .scale {
+    justify-self: start;
+  }
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

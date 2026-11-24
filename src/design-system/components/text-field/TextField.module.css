@@ -11,7 +11,7 @@
   caret-color: currentColor;
   font-family: var(--cc-field-font, var(--cc-font-body));
   font-size: var(--cc-field-font-size, var(--cc-font-size-body-s));
-  font-weight: var(--cc-weight-regular);
+  font-weight: var(--cc-field-value-weight, var(--cc-weight-regular));
   font-variant-numeric: tabular-nums;
   line-height: var(--cc-field-line-height, var(--cc-line-height-body-s));
 }

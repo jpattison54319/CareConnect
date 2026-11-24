@@ -13,8 +13,8 @@ export function GuidedMatchNotice({ count, className = '' }: GuidedMatchNoticePr
   return (
     <div className={`${styles.notice} ${className}`}>
       <img src={check} width={28} height={28} alt="" />
-      <Text as="p" variant="body-s" tone="inherit">
-        We’ve found {number} {count === 1 ? 'caregiver' : 'caregivers'} near you!
+      <Text as="p" variant="body-l" weight="semibold" tone="inherit">
+        We’ve found {number} {count === 1 ? 'caregiver match' : 'caregiver matches'}.
       </Text>
     </div>
   )

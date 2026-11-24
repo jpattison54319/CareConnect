@@ -1,12 +1,11 @@
-import { useCallback, useState, type PropsWithChildren } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useState, type PropsWithChildren } from 'react'
+import { useLocation, useNavigate, type Location } from 'react-router'
 import { readAccountSession, writeAccountSession } from '../../features/account/data/account-session'
 import { createPreferences, readPreferences, savePreferences } from '../../features/preferences/data/preferences'
+import { claimLegacyBoard } from '../../features/programs/data/board-storage-scope'
 import { AppContext } from './app-context'
-import { routeIds, type AppContextValue, type RouteId, type RouteLocation } from './route-types'
-
-function baseLocation(route: RouteId): RouteLocation {
-  return { route, origin: null }
-}
+import { readBrowserLocation, routeHref, type NavigationState } from './browser-location'
+import type { AppContextValue, RouteId, RouteLocation } from './route-types'
 
 function withoutOverlay(location: RouteLocation): RouteLocation {
   return { ...location, overlay: null, overlayProviderId: undefined }
@@ -16,42 +15,61 @@ export function AppContextProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState(readAccountSession)
   const [savedPreferences, setSavedPreferences] = useState(() => readPreferences(user?.email))
   const [preferences, setPreferences] = useState(() => savedPreferences ?? createPreferences())
-  const [currentLocation, setCurrentLocation] = useState<RouteLocation>(() => {
-    const hashRoute = window.location.hash.replace(/^#[/]?/, '') as RouteId
-    if (routeIds.includes(hashRoute)) return baseLocation(hashRoute)
-    return baseLocation(user ? 'find-childcare' : 'guest-home')
-  })
+  const browser = useLocation() as Location<NavigationState | null>
+  const browserNavigate = useNavigate()
+  const home: RouteId = user ? 'find-childcare' : 'guest-home'
+  const currentLocation = useMemo(() => readBrowserLocation(browser, home), [browser, home])
 
-  const navigate = useCallback<AppContextValue['navigate']>((destination) => {
-    const next = typeof destination === 'string' ? { route: destination } : destination
-    setCurrentLocation((previous) => {
-      const origin = next.origin === undefined
-        ? next.route === previous.route ? previous.origin : previous
-        : next.origin
-      return {
-        searchZip: previous.searchZip,
-        ...next,
-        origin: origin ? withoutOverlay(origin) : origin,
-      }
-    })
-  }, [])
-
-  const goBack = useCallback(() => {
-    setCurrentLocation((location) => location.origin
-      ?? { ...baseLocation(user ? 'find-childcare' : 'guest-home'), searchZip: location.searchZip })
+  useLayoutEffect(() => {
+    claimLegacyBoard(user?.email.trim().toLowerCase() ?? 'guest')
   }, [user])
 
-  const openOverlay = useCallback<AppContextValue['openOverlay']>((overlay, providerId) => {
-    setCurrentLocation((location) => ({
-      ...location,
-      overlay,
-      overlayProviderId: providerId ?? location.providerId,
-    }))
-  }, [])
+  const navigate = useCallback<AppContextValue['navigate']>((destination, options) => {
+    const next = typeof destination === 'string' ? { route: destination } : destination
+    const origin = next.origin === undefined
+      ? next.route === currentLocation.route ? currentLocation.origin : currentLocation
+      : next.origin
+    const location = {
+      searchZip: currentLocation.searchZip,
+      ...next,
+      origin: origin ? withoutOverlay(origin) : origin,
+    }
+    const state: NavigationState = {
+      careconnect: location,
+      previousHref: options?.replace ? browser.state?.previousHref : browser.pathname + browser.search,
+      overlayEntry: !!location.overlay && (options?.replace ? browser.state?.overlayEntry : true),
+    }
+    browserNavigate(routeHref(location), { state, replace: options?.replace })
+  }, [browser, browserNavigate, currentLocation])
 
-  const closeOverlay = useCallback(() => setCurrentLocation(withoutOverlay), [])
+  const goBack = useCallback<AppContextValue['goBack']>((fallback) => {
+    const destination = fallback ?? currentLocation.origin ?? { route: home, searchZip: currentLocation.searchZip, origin: null }
+    if (browser.state?.previousHref && (!fallback || browser.state.previousHref === routeHref(fallback))) {
+      browserNavigate(-1)
+    } else {
+      navigate(destination, { replace: true })
+    }
+  }, [browser.state, browserNavigate, currentLocation, home, navigate])
+
+  const openOverlay = useCallback<AppContextValue['openOverlay']>((overlay, providerId, searchZip) => {
+    navigate({
+      ...currentLocation,
+      searchZip: searchZip ?? currentLocation.searchZip,
+      overlay,
+      overlayProviderId: providerId ?? currentLocation.providerId,
+    }, {
+      replace: !!currentLocation.overlay,
+    })
+  }, [currentLocation, navigate])
+
+  const closeOverlay = useCallback(() => {
+    if (!currentLocation.overlay) return
+    if (browser.state?.overlayEntry) browserNavigate(-1)
+    else navigate(withoutOverlay(currentLocation), { replace: true })
+  }, [browser.state, browserNavigate, currentLocation, navigate])
 
   const startSession: AppContextValue['startSession'] = (account) => {
+    claimLegacyBoard(user?.email.trim().toLowerCase() ?? 'guest')
     writeAccountSession(account)
     setUser(account)
     if (!savedPreferences) {
@@ -69,7 +87,7 @@ export function AppContextProvider({ children }: PropsWithChildren) {
     writeAccountSession(null)
     setUser(null)
     setPreferences(savedPreferences ?? createPreferences())
-    setCurrentLocation(baseLocation('guest-home'))
+    navigate({ route: 'guest-home', origin: null }, { replace: true })
   }
 
   const completePreferences = () => {

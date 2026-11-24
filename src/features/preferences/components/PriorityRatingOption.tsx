@@ -8,15 +8,18 @@ type PriorityRatingOptionProps = {
   selected: boolean
   onToggle: () => void
   disabled?: boolean
+  errorId?: string
 }
 
-export function PriorityRatingOption({ value, label, selected, onToggle, disabled }: PriorityRatingOptionProps) {
+export function PriorityRatingOption({ value, label, selected, onToggle, disabled, errorId }: PriorityRatingOptionProps) {
   return (
     <button
       type="button"
       className={styles.option}
       aria-label={`${label}, ${value} of 5`}
       aria-pressed={selected}
+      aria-invalid={!!errorId || undefined}
+      aria-describedby={errorId}
       onClick={onToggle}
       disabled={disabled}
     >

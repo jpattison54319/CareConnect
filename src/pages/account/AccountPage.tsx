@@ -11,7 +11,7 @@ const requiredFields = ['email', 'password'] as const
 const googleProfile = { name: 'Google demo user', email: 'google-demo@example.test' }
 
 export function AccountPage() {
-  const { currentLocation, preferences, navigate, startSession } = useApp()
+  const { currentLocation, preferences, navigate, goBack, startSession } = useApp()
   const path = currentLocation.accountPath ?? 'direct'
   const mode = currentLocation.accountMode ?? 'signup'
   const guided = path === 'guided'
@@ -56,11 +56,9 @@ export function AccountPage() {
       }}
       onSubmit={submit}
       onGoogle={() => signIn(googleProfile)}
-      onBack={() => {
-        if (guided) navigate({ route: 'onboarding', step: 6, origin: currentLocation.origin?.origin })
-        else navigate(currentLocation.afterSignIn && currentLocation.origin
-          ? currentLocation.origin : { route: 'guest-home', origin: null })
-      }}
+      onBack={() => goBack(guided
+        ? { ...currentLocation.origin, route: 'onboarding', step: 6, searchZip: preferences.zipCode }
+        : undefined)}
       onLogin={() => navigate({ ...currentLocation, accountMode: 'login' })}
       onSkip={() => navigate(guided
         ? { route: 'loading', loadTarget: 'matches', searchZip: preferences.zipCode, origin: null }

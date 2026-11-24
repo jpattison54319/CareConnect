@@ -13,6 +13,7 @@ export type MarkerProps = {
   onOpenChange: (open: boolean) => void
   onViewProvider: (id: string) => void
   position?: MapPosition
+  externalPreviewId?: string
 }
 
 type PinStyle =
@@ -21,9 +22,10 @@ type PinStyle =
   | { kind: 'info'; score: number; band: MatchBand; phase?: MapInfoPhase }
 
 function ProviderMarker({
-  provider, open, onOpenChange, onViewProvider, position, appearance,
+  provider, open, onOpenChange, onViewProvider, position, appearance, externalPreviewId,
 }: MarkerProps & { appearance: PinStyle }) {
-  const previewId = useId()
+  const generatedId = useId()
+  const previewId = externalPreviewId ?? generatedId
   const pin = useRef<HTMLButtonElement>(null)
   const phase = appearance.kind === 'info' ? appearance.phase : undefined
   const expanded = phase === undefined ? open : phase === 'active'
@@ -61,6 +63,7 @@ function ProviderMarker({
         type="button"
         ref={pin}
         aria-label={`${markerName}, ${provider.name}`}
+        data-map-marker={position ? provider.id : undefined}
         aria-expanded={expanded}
         aria-controls={expanded ? previewId : undefined}
         onClick={() => onOpenChange(!expanded)}
@@ -71,7 +74,7 @@ function ProviderMarker({
           <InfoArtwork score={appearance.score} band={appearance.band} phase={phase ?? (expanded ? 'active' : 'rest')} animate={animate} />
         )}
       </button>
-      {expanded && (
+      {expanded && !externalPreviewId && (
         <div className={styles.previewAnchor}>
           <MapProviderPreview
             id={previewId}

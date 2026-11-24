@@ -56,9 +56,9 @@ export function QuickSearchForm(props: QuickSearchFormProps) {
             onValueChange={props.onRadiusChange}
           />
           <ZipCodeField
-            appearance="input"
+            appearance="from"
             className={styles.from}
-            label="From:"
+            label="From"
             aria-label="Zip code"
             name="zipCode"
             value={zipCode}
@@ -72,6 +72,18 @@ export function QuickSearchForm(props: QuickSearchFormProps) {
   }
 
   const variant = props.variant ?? 'guest'
+  if (props.variant === 'member') {
+    return (
+      <div className={styles.actions}>
+        <Button variant="primary" className={styles.mainAction} onClick={() => onSubmit({ zipCode })}>
+          {actions.member.main}
+        </Button>
+        <Button variant="secondary" className={styles.advancedAction} onClick={props.onAdvancedSearch}>
+          {actions.member.secondary}
+        </Button>
+      </div>
+    )
+  }
   return (
     <form className={`${styles.quickSearch} ${className}`} data-variant={variant} aria-label="Search by zip code" onSubmit={submit}>
       <ZipCodeField
@@ -84,7 +96,7 @@ export function QuickSearchForm(props: QuickSearchFormProps) {
       />
       <div className={styles.actions}>
         <Button variant="primary" type="submit" className={styles.mainAction}>{actions[variant].main}</Button>
-        {(props.variant === 'member' || props.variant === 'advanced-background') && (
+        {props.variant === 'advanced-background' && (
           <Button className={styles.advancedAction} onClick={props.onAdvancedSearch}>
             {actions[props.variant].secondary}
           </Button>

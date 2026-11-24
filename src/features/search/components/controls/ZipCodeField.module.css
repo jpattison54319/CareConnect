@@ -44,6 +44,24 @@
   --cc-field-padding: 10px 14px;
 }
 
+/* Match the field silhouette and typography of the birth date controls 430:5697 and 430:5827. */
+.from {
+  --cc-field-gap: 6px;
+  --cc-field-label-color: var(--cc-brand-900);
+  --cc-field-label-size: var(--cc-font-size-body-l);
+  --cc-field-label-line: var(--cc-line-height-body-l);
+  --cc-field-label-weight: var(--cc-weight-regular);
+  --cc-field-height: 48px;
+  --cc-field-border: var(--cc-brand-900);
+  --cc-field-filled-border: var(--cc-brand-900);
+  --cc-field-radius: var(--cc-radius-12);
+  --cc-field-padding: 0 var(--cc-space-16);
+  --cc-field-font-size: var(--cc-font-size-body-l);
+  --cc-field-value-weight: var(--cc-weight-semibold);
+  --cc-field-line-height: var(--cc-line-height-body-l);
+  inline-size: min(173px, 100%);
+}
+
 .input {
   min-inline-size: 0;
 }

@@ -66,14 +66,14 @@
 }
 
 .progress {
-  inline-size: min(900px, calc(100% - 2 * var(--cc-space-16)));
+  inline-size: min(900px, calc(100% - 2 * var(--cc-page-gutter, var(--cc-space-16))));
   margin-inline: auto;
   margin-block-start: clamp(24px, 5.3vw, var(--cc-wizard-progress-gap));
 }
 
 .panel {
   position: relative;
-  inline-size: min(var(--cc-wizard-panel-width), calc(100% - 2 * var(--cc-space-16)));
+  inline-size: min(var(--cc-wizard-panel-width), calc(100% - 2 * var(--cc-page-gutter, var(--cc-space-16))));
   min-inline-size: 0;
   margin-inline: auto;
   margin-block-start: clamp(24px, 4.6vw, var(--cc-wizard-panel-gap));
@@ -86,6 +86,39 @@
   margin-block-start: auto;
   padding-block-start: var(--cc-wizard-footer-gap);
   padding-block-end: var(--cc-space-16);
+}
+
+.layout[data-fit] {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.scroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-block-end: var(--cc-space-16);
+}
+
+.layout[data-fit] .progress {
+  margin-block-start: clamp(16px, calc((100dvh - 480px) / 8), var(--cc-wizard-progress-gap));
+}
+
+.layout[data-fit] .panel {
+  min-block-size: 0;
+  margin-block-start: clamp(16px, calc((100dvh - 480px) / 8), var(--cc-wizard-panel-gap));
+}
+
+.layout[data-fit] .actions {
+  flex: none;
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  border-block-start: var(--cc-shell-divider, 2px solid var(--cc-brand-600));
+  padding-block: 0 env(safe-area-inset-bottom, 0px);
+  background: var(--cc-grayscale-0);
 }
 
 @media (min-width: 1000px) {

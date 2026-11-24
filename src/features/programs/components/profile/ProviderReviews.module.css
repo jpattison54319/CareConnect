@@ -87,7 +87,7 @@
   font-weight: var(--cc-weight-bold);
 }
 
-/* The fade and its shadow come from 566:9042 and 566:9057. */
+/* Review fade source 566:9042 and 566:9057. */
 .copy {
   position: relative;
   font-family: var(--cc-font-body);
@@ -104,15 +104,13 @@
 .copy[data-truncated="true"] {
   max-block-size: calc(3 * var(--cc-line-height-body-m));
   overflow: clip;
-  border-radius: 4px;
-  box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
 }
 
 .copy[data-truncated="true"]::after {
   position: absolute;
   inset: auto 0 0;
   block-size: 45px;
-  background: linear-gradient(to bottom, rgb(102 102 102 / 4%), var(--cc-grayscale-300));
+  background: linear-gradient(to bottom, transparent, var(--cc-grayscale-0));
   content: '';
   pointer-events: none;
 }

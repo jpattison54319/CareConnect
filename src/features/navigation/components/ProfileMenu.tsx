@@ -10,7 +10,6 @@ export interface ProfileMenuProps {
   onOpenChange: (open: boolean) => void
   onOpenProfile?: () => void
   onAccountSettings?: () => void
-  onCareNeeds?: () => void
   onLogout: () => void
   className?: string
 }
@@ -22,7 +21,6 @@ export function ProfileMenu({
   onOpenChange,
   onOpenProfile,
   onAccountSettings,
-  onCareNeeds,
   onLogout,
   className = '',
 }: ProfileMenuProps) {
@@ -97,16 +95,10 @@ export function ProfileMenu({
         </button>
       )}
       <div className={styles.panel} id={id} hidden={!open}>
-        {onAccountSettings ? (
-          <button className={styles.settings} type="button" onClick={() => closeWithFocus(onAccountSettings)}>
-            Account settings
-          </button>
-        ) : <span className={styles.settings}>Account settings</span>}
-        {onCareNeeds ? (
-          <button className={styles.priorities} type="button" onClick={() => closeWithFocus(onCareNeeds)}>
-            Care needs &amp; priorities
-          </button>
-        ) : <span className={styles.priorities}>Care needs &amp; priorities</span>}
+        <button className={styles.settings} type="button" disabled={!onAccountSettings} onClick={() => closeWithFocus(onAccountSettings)}>
+          <span>Account settings</span>
+          <span className={styles.priorities}>Care needs &amp; priorities</span>
+        </button>
         <hr className={styles.divider} aria-hidden="true" />
         <button className={styles.logout} type="button" onClick={() => closeWithFocus(onLogout)}>
           Log out

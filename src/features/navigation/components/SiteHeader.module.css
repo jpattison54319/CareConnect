@@ -7,7 +7,7 @@
   column-gap: var(--cc-space-32);
   min-block-size: 98px;
   padding: 23px var(--cc-space-48);
-  border-block-end: 2px solid var(--cc-brand-600);
+  border-block-end: var(--cc-shell-divider, 2px solid var(--cc-brand-600));
   background: var(--cc-grayscale-0);
 }
 

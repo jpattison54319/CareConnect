@@ -76,7 +76,7 @@ export function DaycareCard({
             />
           )}
           <div className={styles.actionList}>
-            <Button variant="primary" onClick={viewProvider} aria-label={`View daycare ${provider.name}`}>View daycare</Button>
+            <Button variant="secondary" onClick={viewProvider} aria-label={`View daycare ${provider.name}`}>View daycare</Button>
             <CompareSelection
               checked={compared}
               providerName={provider.name}

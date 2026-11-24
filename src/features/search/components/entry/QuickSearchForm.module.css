@@ -24,21 +24,21 @@
   min-inline-size: 157px;
 }
 
-.quickSearch[data-variant='member'] .mainAction {
+.actions .mainAction {
   min-inline-size: 150px;
 }
 
-.quickSearch[data-variant='member'] .advancedAction {
+.actions .advancedAction {
   min-inline-size: 130px;
 }
 
-/* Skip-signup specimen 584:9488. The From label sits beside the independently centered input. */
+/* Skip-signup specimen 584:9488. */
 .skipSearch {
   display: flex;
   flex-direction: column;
   align-items: center;
   min-block-size: 926px;
-  padding: 71px 19px 85px;
+  padding: 71px var(--cc-page-gutter, 19px) 85px;
   background: var(--cc-color-page);
   color: var(--cc-brand-900);
 }
@@ -77,21 +77,8 @@
 }
 
 .skipPanel .from {
-  position: relative;
-  inline-size: 151px;
-  max-inline-size: 100%;
-  margin-block-start: 34px;
-}
-
-.from label {
-  position: absolute;
-  inset-block-start: 5px;
-  inset-inline-end: calc(100% + 10px);
-  color: var(--cc-brand-900);
-  font-family: var(--cc-font-display);
-  font-size: var(--cc-font-size-heading-1);
-  font-weight: var(--cc-weight-semibold);
-  line-height: var(--cc-line-height-heading-1);
+  margin-block-start: var(--cc-space-16);
+  text-align: start;
 }
 
 .skipSearch .skipButton {
@@ -131,18 +118,5 @@
 
   .quickSearch .zip {
     flex-basis: 180px;
-  }
-}
-
-@media (max-width: 360px) {
-  .skipPanel .from {
-    inline-size: min(100%, 222px);
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    column-gap: 10px;
-  }
-
-  .from label {
-    position: static;
   }
 }

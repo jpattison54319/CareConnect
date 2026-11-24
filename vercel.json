@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/:page(guest-home|find-childcare|onboarding|account|account-complete|guest-search|loading|results|map|matches|provider-profile|expanded-reviews|comparison|board|settings|prototype)",
+      "destination": "/index.html"
+    }
+  ]
+}

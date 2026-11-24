@@ -10,6 +10,7 @@ export type DaycareCardListProps = Pick<
   variant: DaycareCardVariant
   columns?: 1 | 2
   selectedIds: readonly string[]
+  uniformHeight?: boolean
   boardAction?: (id: string) => ReactNode
   className?: string
 }
@@ -19,13 +20,14 @@ export function DaycareCardList({
   variant,
   columns = variant === 'guest' || variant === 'member' ? 2 : 1,
   selectedIds,
+  uniformHeight = false,
   boardAction,
   className = '',
   ...actions
 }: DaycareCardListProps) {
   return (
     <div className={`${styles.container} ${className}`}>
-      <ul className={styles.list} data-columns={columns} data-list-variant={variant} aria-label="Daycare providers">
+      <ul className={styles.list} data-columns={columns} data-list-variant={variant} data-uniform-height={uniformHeight || undefined} aria-label="Daycare providers">
         {providers.map(provider => (
           <li key={provider.id}>
             <DaycareCard

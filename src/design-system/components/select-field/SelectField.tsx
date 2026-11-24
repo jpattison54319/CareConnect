@@ -87,6 +87,7 @@ export function SelectField({
 
     const viewport = window.visualViewport
     const dialog = root.current?.closest('dialog[open]')
+    const scrollPanel = root.current?.closest('[data-wizard-scroll]')
     function fitMenu() {
       if (!menu || !button) return
       const top = viewport?.offsetTop ?? 0
@@ -94,8 +95,9 @@ export function SelectField({
       const triggerBox = button.getBoundingClientRect()
       const dialogBox = dialog?.getBoundingClientRect()
       const gap = appearance === 'birthDate' ? 0 : 4
-      const above = triggerBox.top - Math.max(top, dialogBox?.top ?? top) - gap
-      const below = Math.min(bottom, dialogBox?.bottom ?? bottom) - triggerBox.bottom - gap
+      const scrollBox = scrollPanel?.getBoundingClientRect()
+      const above = triggerBox.top - Math.max(top, dialogBox?.top ?? top, scrollBox?.top ?? top) - gap
+      const below = Math.min(bottom, dialogBox?.bottom ?? bottom, scrollBox?.bottom ?? bottom) - triggerBox.bottom - gap
       const fullHeight = menu.scrollHeight + menu.offsetHeight - menu.clientHeight
       const placeAbove = below < fullHeight && above > below
 

@@ -5,7 +5,7 @@ type ZipCodeFieldProps = Omit<InputFieldProps, 'label' | 'value' | 'defaultValue
   label?: string
   value: string
   onValueChange: (value: string) => void
-  appearance?: 'standalone' | 'hero' | 'hero-guest' | 'input'
+  appearance?: 'standalone' | 'hero' | 'hero-guest' | 'input' | 'from'
 }
 
 export function ZipCodeField({

@@ -52,7 +52,7 @@
   inset-block-start: calc(100% + 8px);
   inset-inline-end: 0;
   inline-size: min(240px, calc(100vw - 32px));
-  padding: 19px 15px 24px;
+  padding-block: 8px;
   border: 1px solid #b8b8b8;
   border-radius: 10px;
   background: var(--cc-grayscale-0);
@@ -62,14 +62,13 @@
   display: grid;
 }
 
-.panel button,
-.panel span {
-  display: block;
-  justify-self: start;
-  max-inline-size: 100%;
-  padding: 0 0 0 1px;
+.panel button {
+  display: grid;
+  inline-size: 100%;
+  padding: 11px 16px;
   border: 0;
-  background: none;
+  border-radius: var(--cc-radius-6);
+  background: transparent;
   color: inherit;
   font-family: inherit;
   text-align: start;
@@ -89,9 +88,9 @@
 }
 
 .divider {
-  inline-size: 100%;
+  inline-size: auto;
   block-size: 1px;
-  margin: 15px 0 17px;
+  margin: 4px 15px;
   border: 0;
   background: #d9d9d9;
 }
@@ -106,8 +105,12 @@
   cursor: pointer;
 }
 
-.panel button:is(:hover, :active):enabled {
-  text-decoration: underline;
+.panel button:enabled:hover {
+  background: var(--cc-grayscale-50);
+}
+
+.panel button:enabled:active {
+  background: var(--cc-color-border);
 }
 
 .trigger:focus-visible,

@@ -56,7 +56,7 @@ export function App() {
     <AppShell>
       {content()}
       {overlay === 'criteria' && <SearchCriteriaRoute />}
-      {overlay === 'inquiry' && <InquiryContainer key={currentLocation.overlayProviderId} />}
+      {overlay === 'inquiry' && <InquiryContainer key={'inquiry:' + currentLocation.overlayProviderId} />}
       {overlay === 'match-info' && <MatchInfoDialog onClose={closeOverlay} />}
     </AppShell>
   )

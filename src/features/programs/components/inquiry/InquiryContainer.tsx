@@ -10,10 +10,7 @@ import {
   saveInquiry,
   saveInquiryDraft,
 } from '../../data/inquiry-storage'
-import {
-  InquiryDialog,
-  type InquiryDismissal,
-} from './InquiryDialog'
+import { InquiryDialog } from './InquiryDialog'
 import type {
   InquiryField,
   InquiryRecipient,
@@ -97,23 +94,6 @@ export function InquiryContainer() {
     }
   }
 
-  const handleDismiss = (dismissal: InquiryDismissal) => {
-    if (stage === 'form') {
-      closeOverlay()
-    } else {
-      // In confirmation: reason can be 'close-button' (X) or 'escape'
-      if (dismissal.reason !== 'outside') {
-        closeOverlay()
-      }
-    }
-  }
-
-  const handleReturn = () => {
-    closeOverlay()
-  }
-
-  const isForm = stage === 'form'
-
   return (
     <InquiryDialog
       open={true}
@@ -126,10 +106,8 @@ export function InquiryContainer() {
       fieldErrors={fieldErrors}
       noValidate
       submitError={submitError || undefined}
-      onReturn={handleReturn}
-      onDismiss={handleDismiss}
-      dismissOnOutside={isForm}
-      dismissOnEscape={true}
+      onReturn={closeOverlay}
+      onDismiss={closeOverlay}
     />
   )
 }

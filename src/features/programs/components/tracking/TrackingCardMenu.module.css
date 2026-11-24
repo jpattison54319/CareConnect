@@ -1,0 +1,75 @@
+/* Tracking card name and menu 606:10104, saved actions 481:1398. */
+.menu {
+  position: relative;
+  flex: none;
+}
+
+.menu .trigger {
+  --button-height: 36px;
+}
+
+.dots {
+  font-size: var(--cc-font-size-heading-3);
+  line-height: 1;
+}
+
+.trigger:hover:enabled,
+.panel button:hover:enabled {
+  background: var(--cc-grayscale-50);
+}
+
+.trigger:active:enabled,
+.panel button:active:enabled {
+  background: var(--cc-grayscale-100);
+}
+
+.panel {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  display: grid;
+  inline-size: min(180px, calc(100vw - 32px));
+  padding: var(--cc-space-4);
+  border: 1px solid var(--cc-grayscale-200);
+  border-radius: var(--cc-radius-8);
+  background: var(--cc-grayscale-0);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 16%);
+}
+
+.panel[data-place-above='true'] {
+  inset-block: auto calc(100% + 4px);
+}
+
+.panel button {
+  padding: var(--cc-space-8);
+  border: 0;
+  border-radius: var(--cc-radius-6);
+  background: transparent;
+  color: var(--cc-grayscale-950);
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-font-size-body-s);
+  line-height: var(--cc-line-height-body-s);
+  text-align: start;
+  cursor: pointer;
+}
+
+.panel button:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: var(--cc-focus-offset);
+}
+
+.panel button:disabled {
+  color: var(--cc-color-disabled-text);
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .menu .trigger {
+    --button-height: 44px;
+  }
+
+  .panel button {
+    min-block-size: 44px;
+  }
+}

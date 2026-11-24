@@ -10,7 +10,7 @@
   display: grid;
   gap: 10px;
   min-inline-size: 0;
-  padding: var(--cc-space-16);
+  padding: var(--cc-space-16) var(--cc-page-gutter, var(--cc-space-16));
 }
 
 .back {
@@ -28,7 +28,7 @@
 .hero {
   justify-content: space-between;
   min-block-size: 100px;
-  padding: var(--cc-space-8) var(--cc-space-16);
+  padding-block: var(--cc-space-8);
 }
 
 .profile[data-session="guest"] .hero {
@@ -77,7 +77,7 @@
 .summary {
   grid-template-columns: minmax(0, 475fr) minmax(0, 897fr);
   gap: var(--cc-space-16);
-  padding: 10px;
+  padding-block: 10px;
 }
 
 .photo,
@@ -170,7 +170,7 @@
 .details,
 .reviews {
   min-inline-size: 0;
-  padding: var(--cc-space-16);
+  padding-block: var(--cc-space-16);
 }
 
 .details,

@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useBackdropDismiss } from '../../../../design-system/components/dialog/useBackdropDismiss'
 import { Icon } from '../../../../design-system/components/icon/Icon'
 import { Text } from '../../../../design-system/components/text/Text'
 import { ParentReview, type ParentReviewData } from './ParentReview'
@@ -35,6 +36,7 @@ export function ProviderReviews({
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   const collapse = useRef<HTMLButtonElement>(null)
+  const backdrop = useBackdropDismiss(() => onExpandedChange(false))
   const [openReviews, setOpenReviews] = useState<ReadonlySet<string>>(new Set())
 
   useLayoutEffect(() => {
@@ -100,6 +102,7 @@ export function ProviderReviews({
         className={styles.dialog}
         ref={dialog}
         aria-labelledby={`${id}-expanded`}
+        {...backdrop}
         onKeyDown={keepFocusInside}
         onCancel={(event) => {
           event.preventDefault()

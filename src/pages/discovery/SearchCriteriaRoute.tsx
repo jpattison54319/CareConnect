@@ -6,7 +6,6 @@ import { createSearchCriteria, searchCriteriaOptions } from '../../features/sear
 export function SearchCriteriaRoute() {
   const { currentLocation, session, navigate, closeOverlay } = useApp()
   const [values, setValues] = useState(() => currentLocation.criteria ?? createSearchCriteria(currentLocation.searchZip))
-  const home = session === 'member' ? 'find-childcare' : 'guest-home'
 
   return (
     <SearchCriteriaDialog
@@ -20,9 +19,9 @@ export function SearchCriteriaRoute() {
         loadTarget: 'results',
         criteria,
         searchZip: criteria.zipCode,
-        origin: { route: home, searchZip: criteria.zipCode, origin: null },
-      })}
-      onBack={() => navigate({ route: home, origin: null })}
+        origin: { ...currentLocation, overlay: null, overlayProviderId: undefined },
+      }, { replace: true })}
+      onBack={closeOverlay}
       onDismiss={closeOverlay}
     />
   )

@@ -58,7 +58,6 @@ function HeaderExample({ view, initialActive }: {
     open: profileOpen,
     onOpenChange: setProfileOpen,
     onAccountSettings: () => setStatus('Account settings selected.'),
-    onCareNeeds: () => setStatus('Care needs & priorities selected.'),
     onLogout: () => setStatus('Log out selected.'),
   }
 

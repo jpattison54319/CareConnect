@@ -1,0 +1,20 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--cc-space-12);
+  padding-block-start: var(--cc-space-16);
+}
+
+/* System status colors 353:309, 353:312 and 353:315. */
+.actions .remove:enabled {
+  --button-fill: var(--cc-error-700);
+}
+
+.actions .remove:hover:enabled {
+  --button-fill: var(--cc-error-800);
+}
+
+.actions .remove:active:enabled {
+  --button-fill: var(--cc-error-900);
+}

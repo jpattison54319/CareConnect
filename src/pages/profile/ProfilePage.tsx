@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import type { RouteLocation } from '../../app/routing/route-types'
+import { routeHref } from '../../app/routing/browser-location'
 import { useApp } from '../../app/routing/useApp'
 import {
   getProviderById,
@@ -14,29 +16,32 @@ import {
 } from '../../features/programs/data/saved-providers-storage'
 
 export function ProfilePage() {
-  const { session, currentLocation, navigate, goBack, openOverlay } = useApp()
+  const { session, user, currentLocation, navigate, goBack, openOverlay } = useApp()
   const isExpandedRoute = currentLocation.route === 'expanded-reviews'
 
   const provider =
     getProviderById(currentLocation.providerId || 'primrose') ?? providers[0]
   const profileData = toProviderProfileData(provider)
 
-  const [saved, setSaved] = useState(() => isProviderSaved(provider.id))
+  const [saved, setSaved] = useState(() => isProviderSaved(provider.id, user?.email))
 
   const handleSave = () => {
-    saveProviderId(provider.id)
+    saveProviderId(provider.id, user?.email)
     setSaved(true)
   }
 
   const handleRemove = () => {
-    removeSavedProviderId(provider.id)
+    removeSavedProviderId(provider.id, user?.email)
     setSaved(false)
   }
 
   const isMember = session === 'member'
 
-  const origin = (isExpandedRoute ? currentLocation.origin?.origin : currentLocation.origin)?.route
-  const backLabel = origin === 'board' ? 'Back to board'
+  const origin = currentLocation.origin?.route
+  const back: RouteLocation = currentLocation.origin ?? (isExpandedRoute
+    ? { route: 'provider-profile', providerId: provider.id }
+    : { route: 'results' })
+  const backLabel = isExpandedRoute ? 'Back to provider' : origin === 'board' ? 'Back to board'
     : origin === 'comparison' ? 'Back to comparison'
     : origin === 'matches' ? 'Back to matches' : 'Back to results'
 
@@ -48,7 +53,7 @@ export function ProfilePage() {
         origin: currentLocation,
       })
     } else if (!expanded && currentLocation.route === 'expanded-reviews') {
-      goBack()
+      goBack(back)
     }
   }
 
@@ -56,9 +61,9 @@ export function ProfilePage() {
     <ProviderProfileLayout
       provider={profileData}
       session={isMember ? 'member' : 'guest'}
-      backHref="#back"
+      backHref={routeHref(back)}
       backLabel={backLabel}
-      onBack={goBack}
+      onBack={() => goBack(back)}
       reviewsExpanded={isExpandedRoute}
       onReviewsExpanded={handleReviewsExpanded}
       onRequestInfo={() => {

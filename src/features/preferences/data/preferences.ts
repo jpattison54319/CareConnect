@@ -18,7 +18,7 @@ export function createPreferences(zipCode = ''): CarePreferences {
     zipCode,
     radius: 1,
     careKinds: [],
-    careStart: '',
+    careStart: 'Right now',
     children: [{ id: 'child-1', month: '', year: '' }],
     weeklyBudget: 100,
     schedule: '',
@@ -35,7 +35,7 @@ export function readPreferences(legacyEmail?: string): CarePreferences | null {
     if (!raw) return null
     const stored = JSON.parse(raw)
     return Array.isArray(stored?.children) && stored.children.length > 0
-      ? { ...createPreferences(), ...stored }
+      ? { ...createPreferences(), ...stored, careStart: stored.careStart || 'Right now' }
       : null
   } catch {
     return null

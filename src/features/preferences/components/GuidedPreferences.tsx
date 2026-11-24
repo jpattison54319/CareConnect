@@ -1,8 +1,9 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { OptionGroup } from '../../../design-system/components/option-group/OptionGroup'
 import { MilesCounter } from '../../search/components/controls/MilesCounter'
 import { ZipCodeField } from '../../search/components/controls/ZipCodeField'
 import { BudgetSlider } from '../../search/components/controls/BudgetSlider'
+import { carePriorityLabels } from '../data/priority-preferences'
 import type { CarePreferences } from '../data/preferences'
 import { ChildBirthDateGroup } from './ChildBirthDateGroup'
 import { PriorityRatingGroup } from './PriorityRatingGroup'
@@ -40,6 +41,30 @@ interface GuidedPreferencesProps {
 
 export function GuidedPreferences({ step, member, values, onChange, onNext, onBack, onCancel, nextLabel, animate }: GuidedPreferencesProps) {
   const heading = useId()
+  const body = useRef<HTMLDivElement>(null)
+  const [validationAttempts, setValidationAttempts] = useState(0)
+  const careMissing = step === 1 && values.careKinds.length === 0
+  const datesMissing = step === 3 && values.children.some(({ month, year }) => !month || !year)
+  const prioritiesMissing = step === 6 && carePriorityLabels.some(([key]) => !values.priorities[key])
+  const showErrors = validationAttempts > 0
+
+  useLayoutEffect(() => {
+    if (!validationAttempts) return
+    const control = body.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    if (control) {
+      control.focus({ preventScroll: true })
+      const anchor = control.closest('label') ?? control
+      anchor.scrollIntoView({ block: 'center', inline: 'nearest' })
+    }
+  }, [validationAttempts])
+
+  function next() {
+    if (careMissing || datesMissing || prioritiesMissing) {
+      setValidationAttempts((count) => count + 1)
+      return
+    }
+    onNext()
+  }
   const [phase, setPhase] = useState<WizardProgressPhase | undefined>(() =>
     animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : undefined,
   )
@@ -63,8 +88,8 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
 
   return (
     <WizardLayout
-      className={styles.screen}
       hasExternalHeader
+      fitViewport
       step={step}
       phase={phase}
       flow={member ? 'member' : 'guest'}
@@ -72,11 +97,11 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
       actions={<WizardActions
         step={step}
         flow={member ? 'member' : 'guest'}
-        back={onCancel ? { label: 'Cancel', onActivate: onCancel } : step > 1 ? { label: 'Back', onActivate: onBack } : undefined}
-        next={{ label: nextLabel ?? (member && step === 6 ? 'View my caregiver matches' : 'Next'), onActivate: onNext, disabled: nextDisabled }}
+        back={onCancel ? { label: 'Cancel', onActivate: onCancel } : { label: 'Back', onActivate: onBack }}
+        next={{ label: nextLabel ?? (member && step === 6 ? 'View my caregiver matches' : 'Next'), onActivate: next, disabled: nextDisabled }}
       />}
     >
-      <div className={styles.body} data-child-count={values.children.length}>
+      <div className={styles.body} ref={body} data-child-count={values.children.length}>
         {step !== 3 && <WizardStepHeading
           id={heading}
           title={titles[step]}
@@ -84,15 +109,24 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
           description={step === 6 ? 'We use these ratings to find your best fit. You can change them later.' : undefined}
         />}
         {step === 1 && <>
-          <OptionGroup label={titles[step]} labelHidden options={kinds} multiple value={values.careKinds} onValueChange={(careKinds) => onChange({ careKinds })} />
+          <OptionGroup
+            label={titles[step]}
+            labelHidden
+            options={kinds}
+            multiple
+            value={values.careKinds}
+            onValueChange={(careKinds) => onChange({ careKinds })}
+            error={showErrors && careMissing ? 'Select at least one type of care.' : undefined}
+          />
           <WizardStepHeading as="h2" title="How far are you willing to travel?" />
           <MilesCounter value={values.radius} onValueChange={(radius) => onChange({ radius })} />
-          {member && <ZipCodeField appearance="input" label="From:" aria-label="From ZIP code" value={values.zipCode} onValueChange={(zipCode) => onChange({ zipCode })} />}
+          {member && <ZipCodeField appearance="from" label="From" aria-label="From ZIP code" value={values.zipCode} onValueChange={(zipCode) => onChange({ zipCode })} />}
         </>}
         {step === 2 && <OptionGroup label={titles[step]} labelHidden options={startTimes} value={values.careStart} onValueChange={(careStart) => onChange({ careStart })} />}
         {step === 3 && <ChildBirthDateGroup
           headingId={heading}
           records={values.children}
+          showErrors={showErrors}
           onDateChange={(id, field, value) => onChange({
             children: values.children.map((child) => child.id === id ? { ...child, [field]: value } : child),
           })}
@@ -103,9 +137,12 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
         />}
         {step === 4 && <BudgetSlider value={values.weeklyBudget} onValueChange={(weeklyBudget) => onChange({ weeklyBudget })} />}
         {step === 5 && <OptionGroup label={titles[step]} labelHidden options={schedules} value={values.schedule} onValueChange={(schedule) => onChange({ schedule })} />}
-        {step === 6 && <PriorityRatingGroup values={values.priorities} onValueChange={(key, value) => onChange({
-          priorities: { ...values.priorities, [key]: value },
-        })} />}
+        {step === 6 && <PriorityRatingGroup
+          values={values.priorities}
+          showScale
+          error={showErrors && prioritiesMissing ? 'Select a rating for every priority.' : undefined}
+          onValueChange={(key, value) => onChange({ priorities: { ...values.priorities, [key]: value } })}
+        />}
       </div>
     </WizardLayout>
   )

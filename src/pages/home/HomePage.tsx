@@ -5,7 +5,7 @@ import { useApp } from '../../app/routing/useApp'
 import styles from './HomePage.module.css'
 
 export function HomePage() {
-  const { session, currentLocation, preferences, navigate, updatePreferences } = useApp()
+  const { session, currentLocation, preferences, navigate, openOverlay, updatePreferences } = useApp()
   const [zip, setZip] = useState(currentLocation.searchZip ?? preferences.zipCode)
   const isMember = session === 'member'
 
@@ -17,14 +17,14 @@ export function HomePage() {
         onZipCodeChange={setZip}
         onSubmit={({ zipCode }) => {
           if (isMember) {
-            navigate({ route: 'matches', searchZip: zipCode, origin: null })
+            navigate({ route: 'matches', searchZip: zipCode })
             return
           }
           updatePreferences({ zipCode })
           navigate({ route: 'onboarding', step: 1, searchZip: zipCode })
         }}
         onAdvancedSearch={() => {
-          navigate({ ...currentLocation, searchZip: zip, overlay: 'criteria' })
+          openOverlay('criteria', undefined, zip)
         }}
       />
       <SearchBenefits />

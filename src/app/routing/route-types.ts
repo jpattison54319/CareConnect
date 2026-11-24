@@ -46,8 +46,8 @@ export interface AppContextValue {
   hasPreferences: boolean
   updatePreferences: (changes: Partial<CarePreferences>) => void
   completePreferences: () => void
-  navigate: (destination: RouteLocation | RouteId) => void
-  goBack: () => void
-  openOverlay: (overlay: Exclude<OverlayType, null>, providerId?: string) => void
+  navigate: (destination: RouteLocation | RouteId, options?: { replace?: boolean }) => void
+  goBack: (fallback?: RouteLocation) => void
+  openOverlay: (overlay: Exclude<OverlayType, null>, providerId?: string, searchZip?: string) => void
   closeOverlay: () => void
 }

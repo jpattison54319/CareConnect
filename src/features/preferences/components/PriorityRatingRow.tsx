@@ -9,9 +9,10 @@ type PriorityRatingRowProps = {
   value: PriorityRating | null
   onValueChange: (value: PriorityRating | null) => void
   disabled?: boolean
+  errorId?: string
 }
 
-export function PriorityRatingRow({ label, value, onValueChange, disabled }: PriorityRatingRowProps) {
+export function PriorityRatingRow({ label, value, onValueChange, disabled, errorId }: PriorityRatingRowProps) {
   const id = useId()
 
   return (
@@ -25,6 +26,7 @@ export function PriorityRatingRow({ label, value, onValueChange, disabled }: Pri
             label={label}
             selected={rating === value}
             disabled={disabled}
+            errorId={errorId}
             onToggle={() => onValueChange(rating === value ? null : rating)}
           />
         ))}

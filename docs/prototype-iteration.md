@@ -32,6 +32,7 @@ The prototype iteration request approves the changes below. Figma provides the u
 - [x] 28. Child rows have a 32 px gap.
 - [x] 29. Search results place the map toggle to the right of the title and the compare action to the right of filters, with a minimum 64 px gap and no extra inset around the filter pills.
 - [x] 30. Search results cards are as tall as the tallest card in the list.
+- [x] 31. Keep the sticky header to one row at every width. The full navigation fits inline on wider screens and moves into a three-line Menu button at the left at compact widths. Breadcrumbs follow the header in page content.
 
 ## Design references
 

@@ -36,7 +36,7 @@ export function SiteHeader({
       })}>
         <Wordmark inverse={variant === 'guest-dark'} className={styles.wordmark} />
       </a>
-      <HeaderNavigation items={items} activeId={activeId} className={styles.navigation} />
+      <HeaderNavigation items={items} activeId={activeId} className={styles.navigation} collapsible />
       {variant === 'member' && profile && (
         <div className={styles.account}><ProfileMenu {...profile} /></div>
       )}

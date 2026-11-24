@@ -1,4 +1,13 @@
 /* Header Navigation member 351:6361 and guest 398:1095. */
+.navigation .trigger {
+  display: none;
+}
+
+.navigation[data-collapsible] .items {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
 .items {
   display: flex;
   flex-wrap: wrap;
@@ -48,14 +57,68 @@
 }
 
 @media (max-width: 920px) {
-  .items {
+  .navigation:not([data-collapsible]) .items {
     gap: 0 4px;
   }
 
-  .link,
-  .link[data-appearance] {
+  .navigation:not([data-collapsible]) .link {
     min-inline-size: 0;
     min-block-size: 44px;
     padding: 8px 6px;
+  }
+}
+
+@container site-header (width < 950px) {
+  .navigation[data-collapsible] .items {
+    gap: 4px;
+  }
+
+  .navigation[data-collapsible] .link {
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: 8px 6px;
+  }
+}
+
+@container site-header (width < 640px) {
+  .navigation[data-collapsible] .trigger {
+    display: inline-flex;
+    --button-height: 44px;
+  }
+
+  .navigation[data-collapsible] .trigger:hover:enabled,
+  .navigation[data-collapsible] .trigger[aria-expanded='true'] {
+    --button-fill: var(--cc-brand-50);
+  }
+
+  .menuIcon {
+    inline-size: 18px;
+    block-size: 2px;
+    background: currentColor;
+    box-shadow: 0 -5px currentColor, 0 5px currentColor;
+  }
+
+  .navigation[data-collapsible] .items:not([data-open]) {
+    display: none;
+  }
+
+  .navigation[data-collapsible] .items {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(100% + 4px);
+    inset-inline-start: var(--cc-space-8);
+    display: grid;
+    inline-size: min(208px, calc(100% - 2 * var(--cc-space-8)));
+    padding: var(--cc-space-8);
+    border: 1px solid var(--cc-grayscale-300);
+    border-radius: var(--cc-radius-8);
+    background: var(--cc-grayscale-0);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 16%);
+  }
+
+  .navigation[data-collapsible] .link {
+    display: flex;
+    justify-content: start;
+    padding-inline: var(--cc-space-8);
   }
 }

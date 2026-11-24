@@ -1,7 +1,9 @@
 /* Guest light 334:5679 and 340:5859, guest dark 406:4049, member instance 613:10743. */
 .header {
+  position: relative;
+  container: site-header / inline-size;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(44px, auto) minmax(0, 1fr) auto;
   grid-template-areas: 'home navigation account';
   align-items: center;
   column-gap: var(--cc-space-32);
@@ -71,35 +73,68 @@
 @media (max-width: 920px) {
   .header,
   .header[data-variant='member'] {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'home account';
-    gap: var(--cc-space-8);
+    column-gap: var(--cc-space-8);
     min-block-size: 0;
-    padding: var(--cc-space-12) var(--cc-space-16);
-  }
-
-  .header:has(> .navigation) {
-    grid-template-areas: 'home account' 'navigation navigation';
-  }
-
-  .home {
-    min-inline-size: 0;
+    padding: var(--cc-space-8) var(--cc-space-12);
   }
 }
 
-@media (max-width: 600px) {
+@media (width < 360px) {
+  .header,
+  .header[data-variant='member'] {
+    column-gap: 4px;
+    padding-inline: var(--cc-space-8);
+  }
+}
+
+@container site-header (width < 950px) {
+  .home {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
   .home .wordmark {
-    font-size: clamp(1.25rem, 5vw, 1.75rem);
+    display: block;
+    overflow: hidden;
+    font-size: clamp(1rem, 4cqi, 1.75rem);
     line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .account {
+    --cc-profile-width: clamp(88px, 25cqi, 200px);
     gap: 4px;
   }
 
   .account button:is(.login, .join) {
     min-inline-size: 0;
     min-block-size: 44px;
-    padding: var(--cc-space-8);
+    padding-inline: var(--cc-space-8);
+    white-space: nowrap;
+  }
+}
+
+@container site-header (width < 640px) {
+  .navigation {
+    grid-area: home;
+    justify-self: start;
+  }
+
+  .header:has(> .navigation) > .home {
+    grid-area: navigation;
+  }
+}
+
+@container site-header (width < 440px) {
+  .account {
+    --cc-profile-width: 84px;
+  }
+}
+
+@container site-header (width < 315px) {
+  .account button:is(.login, .join) {
+    padding-inline: 4px;
+    font-size: var(--cc-font-size-body-s);
   }
 }

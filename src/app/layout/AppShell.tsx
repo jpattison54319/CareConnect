@@ -72,8 +72,8 @@ export function AppShell({ children }: PropsWithChildren) {
           onJoin={!user && !compactGuestHeader
             ? () => navigate({ route: 'account', accountMode: 'signup', accountPath: 'direct' }) : undefined}
         />
-        <Breadcrumbs location={currentLocation} home={home} />
       </div>
+      <Breadcrumbs location={currentLocation} home={home} />
       <main className={styles.main}>{children}</main>
     </div>
   )

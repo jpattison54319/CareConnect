@@ -1,7 +1,7 @@
 /* Profile menu closed 332:5146 and open 332:5152. Unbound stroke and divider paints are local. */
 .profile {
   position: relative;
-  inline-size: 240px;
+  inline-size: var(--cc-profile-width, 240px);
   max-inline-size: 100%;
   color: #000;
   font-family: var(--cc-font-legacy, Inter, sans-serif);
@@ -127,7 +127,7 @@
 
 @media (max-width: 600px) {
   .profile {
-    inline-size: min(240px, 45vw);
+    inline-size: var(--cc-profile-width, min(240px, 45vw));
   }
 
   .trigger,
@@ -192,6 +192,21 @@
 .nameAction:disabled,
 .menuAction:disabled {
   opacity: .55;
+}
+
+@container site-header (width < 440px) {
+  .name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+
+  .trigger:not([data-split]) {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    padding-inline: var(--cc-space-8);
+  }
 }
 
 @media (max-width: 600px) {

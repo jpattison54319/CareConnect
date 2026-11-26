@@ -5,7 +5,8 @@
   gap: var(--cc-space-24);
   padding: var(--cc-space-16) clamp(16px, 3vw, 48px);
 }
-.body > fieldset {
+.body > fieldset,
+.travelOrigin {
   inline-size: min(100%, 300px);
 }
 .screen[data-step="3"] .body > :last-child,

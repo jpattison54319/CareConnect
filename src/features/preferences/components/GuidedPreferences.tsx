@@ -4,7 +4,7 @@ import { MilesCounter } from '../../search/components/controls/MilesCounter'
 import { ZipCodeField } from '../../search/components/controls/ZipCodeField'
 import { BudgetSlider } from '../../search/components/controls/BudgetSlider'
 import { carePriorityLabels } from '../data/priority-preferences'
-import type { CarePreferences } from '../data/preferences'
+import { isValidTravelZipCode, type CarePreferences } from '../data/preferences'
 import { ChildBirthDateGroup } from './ChildBirthDateGroup'
 import { PriorityRatingGroup } from './PriorityRatingGroup'
 import { WizardActions } from './WizardActions'
@@ -44,6 +44,7 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
   const body = useRef<HTMLDivElement>(null)
   const [validationAttempts, setValidationAttempts] = useState(0)
   const careMissing = step === 1 && values.careKinds.length === 0
+  const zipInvalid = step === 1 && !isValidTravelZipCode(values.zipCode)
   const datesMissing = step === 3 && values.children.some(({ month, year }) => !month || !year)
   const prioritiesMissing = step === 6 && carePriorityLabels.some(([key]) => !values.priorities[key])
   const showErrors = validationAttempts > 0
@@ -59,7 +60,7 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
   }, [validationAttempts])
 
   function next() {
-    if (careMissing || datesMissing || prioritiesMissing) {
+    if (careMissing || zipInvalid || datesMissing || prioritiesMissing) {
       setValidationAttempts((count) => count + 1)
       return
     }
@@ -84,8 +85,6 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
     return () => timers.forEach((timer) => window.clearTimeout(timer))
   }, [animate])
 
-  const nextDisabled = step === 1 && member && values.zipCode.length > 0 && !/^\d{5}$/.test(values.zipCode)
-
   return (
     <WizardLayout
       hasExternalHeader
@@ -98,7 +97,7 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
         step={step}
         flow={member ? 'member' : 'guest'}
         back={onCancel ? { label: 'Cancel', onActivate: onCancel } : { label: 'Back', onActivate: onBack }}
-        next={{ label: nextLabel ?? (member && step === 6 ? 'View my caregiver matches' : 'Next'), onActivate: next, disabled: nextDisabled }}
+        next={{ label: nextLabel ?? (member && step === 6 ? 'View my caregiver matches' : 'Next'), onActivate: next }}
       />}
     >
       <div className={styles.body} ref={body} data-child-count={values.children.length}>
@@ -120,7 +119,20 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
           />
           <WizardStepHeading as="h2" title="How far are you willing to travel?" />
           <MilesCounter value={values.radius} onValueChange={(radius) => onChange({ radius })} />
-          {member && <ZipCodeField appearance="from" label="From" aria-label="From ZIP code" value={values.zipCode} onValueChange={(zipCode) => onChange({ zipCode })} />}
+          <div className={styles.travelOrigin}>
+            <ZipCodeField
+              appearance="from"
+              label="From"
+              aria-label="From ZIP code"
+              name="zipCode"
+              placeholder="Zip code"
+              value={values.zipCode}
+              onValueChange={(zipCode) => onChange({ zipCode })}
+              required
+              aria-invalid={showErrors && zipInvalid ? true : undefined}
+              description={showErrors && zipInvalid ? 'Enter a five-digit ZIP code.' : undefined}
+            />
+          </div>
         </>}
         {step === 2 && <OptionGroup label={titles[step]} labelHidden options={startTimes} value={values.careStart} onValueChange={(careStart) => onChange({ careStart })} />}
         {step === 3 && <ChildBirthDateGroup

@@ -31,6 +31,8 @@ export interface RouteLocation {
   overlayProviderId?: string
 }
 
+export const guidedSearchStart = { route: 'onboarding', step: 1 } as const satisfies RouteLocation
+
 export type SessionType = 'guest' | 'member'
 export type UserSession = DemoAccount
 

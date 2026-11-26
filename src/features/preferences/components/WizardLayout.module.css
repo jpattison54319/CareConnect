@@ -89,8 +89,13 @@
 }
 
 .layout[data-fit] {
+  --cc-wizard-fit-gap: calc((100dvh - 480px) / 8);
   flex: 1;
   min-block-size: 0;
+}
+
+.layout[data-fit][data-step="1"] {
+  --cc-wizard-fit-gap: calc((100dvh - 825px) / 3);
 }
 
 .scroll {
@@ -103,12 +108,12 @@
 }
 
 .layout[data-fit] .progress {
-  margin-block-start: clamp(16px, calc((100dvh - 480px) / 8), var(--cc-wizard-progress-gap));
+  margin-block-start: clamp(16px, var(--cc-wizard-fit-gap), var(--cc-wizard-progress-gap));
 }
 
 .layout[data-fit] .panel {
   min-block-size: 0;
-  margin-block-start: clamp(16px, calc((100dvh - 480px) / 8), var(--cc-wizard-panel-gap));
+  margin-block-start: clamp(16px, var(--cc-wizard-fit-gap), var(--cc-wizard-panel-gap));
 }
 
 .layout[data-fit] .actions {

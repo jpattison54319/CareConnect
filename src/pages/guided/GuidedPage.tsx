@@ -1,6 +1,7 @@
 import { useApp } from '../../app/routing/useApp'
 import { GuidedPreferences } from '../../features/preferences/components/GuidedPreferences'
 import type { WizardStep } from '../../features/preferences/components/WizardProgress'
+import { isValidTravelZipCode } from '../../features/preferences/data/preferences'
 
 export function GuidedPage() {
   const { session, currentLocation, preferences, hasPreferences, updatePreferences, resetPreferences, completePreferences, navigate, goBack } = useApp()
@@ -25,7 +26,7 @@ export function GuidedPage() {
       return
     }
     if (editing !== 'priorities') {
-      if (!preferences.careKinds.length) {
+      if (!preferences.careKinds.length || !isValidTravelZipCode(preferences.zipCode)) {
         moveStep(1)
         return
       }

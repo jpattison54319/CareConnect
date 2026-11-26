@@ -13,6 +13,10 @@ export interface CarePreferences {
   priorities: PriorityRatings
 }
 
+export function isValidTravelZipCode(zipCode: string): boolean {
+  return /^[0-9]{5}$/.test(zipCode)
+}
+
 export function createPreferences(zipCode = ''): CarePreferences {
   return {
     zipCode,

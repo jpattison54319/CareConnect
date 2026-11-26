@@ -35,6 +35,10 @@
   color: var(--cc-grayscale-600);
 }
 
+.findMatches {
+  min-inline-size: 157px;
+}
+
 .discover {
   display: grid;
   justify-items: start;

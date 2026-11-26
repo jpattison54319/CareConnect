@@ -4,8 +4,7 @@ import { SiteHeader } from '../../features/navigation/components/SiteHeader'
 import type { HeaderNavigationItem } from '../../features/navigation/components/HeaderNavigation'
 import { routeHref } from '../routing/browser-location'
 import { useApp } from '../routing/useApp'
-import type { RouteId } from '../routing/route-types'
-import { Breadcrumbs } from './Breadcrumbs'
+import { guidedSearchStart, type RouteId, type RouteLocation } from '../routing/route-types'
 import styles from './AppShell.module.css'
 
 export function AppShell({ children }: PropsWithChildren) {
@@ -13,32 +12,32 @@ export function AppShell({ children }: PropsWithChildren) {
   const [profileOpen, setProfileOpen] = useState(false)
   const navigationType = useNavigationType()
   const { route, step, providerId, accountMode } = currentLocation
-  const compactGuestHeader = (!user && (route === 'onboarding' || currentLocation.accountPath === 'guided'))
-    || (route === 'account-complete' && currentLocation.accountPath === 'guided')
   const home: RouteId = user ? 'find-childcare' : 'guest-home'
 
   useLayoutEffect(() => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)
   }, [route, step, providerId, accountMode, navigationType])
 
-  function navItem(id: string, label: string, appearance: HeaderNavigationItem['appearance'], destination: RouteId): HeaderNavigationItem {
+  function navItem(id: string, label: string, appearance: HeaderNavigationItem['appearance'], destination: RouteLocation): HeaderNavigationItem {
     return {
-      id, label, appearance, href: routeHref({ route: destination }),
+      id, label, appearance, href: routeHref(destination),
       onClick: (event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
         event.preventDefault()
-        if (route !== destination || currentLocation.overlay) navigate({ route: destination, origin: null })
+        const alreadyAtDestination = route === destination.route
+          && (destination.step === undefined || (step ?? 1) === destination.step)
+        if (!alreadyAtDestination || currentLocation.overlay) navigate({ ...destination, origin: null })
       },
     }
   }
 
   const items = [
-    navItem('matches', 'My matches', 'matches', 'matches'),
-    navItem('board', 'My board', 'board', 'board'),
-    navItem('find', 'Find childcare', 'find', user ? 'find-childcare' : 'onboarding'),
+    navItem('matches', 'My matches', 'matches', { route: 'matches' }),
+    navItem('board', 'My board', 'board', { route: 'board' }),
+    navItem('find', 'Find childcare', 'find', user ? { route: 'find-childcare' } : guidedSearchStart),
   ]
   const activeId = route === 'matches' ? 'matches' : route === 'board' ? 'board'
-    : route === 'find-childcare' || route === 'onboarding' ? 'find' : undefined
+    : route === 'find-childcare' || (user && route === 'onboarding') ? 'find' : undefined
 
   function openSettings() {
     setProfileOpen(false)
@@ -49,14 +48,14 @@ export function AppShell({ children }: PropsWithChildren) {
     <div className={styles.appContainer} data-fit={['onboarding', 'map', 'matches'].includes(route) ? route : undefined}>
       <div className={styles.sticky}>
         <SiteHeader
-          variant={user && !compactGuestHeader ? 'member' : 'guest-light'}
+          variant={user ? 'member' : 'guest-light'}
           homeHref={routeHref({ route: home })}
           onHome={() => {
             if (route !== home || currentLocation.overlay) navigate({ route: home, origin: null })
           }}
-          items={compactGuestHeader ? [] : items}
+          items={items}
           activeId={activeId}
-          profile={user && !compactGuestHeader ? {
+          profile={user ? {
             displayName: user.name,
             open: profileOpen,
             onOpenChange: setProfileOpen,
@@ -67,13 +66,12 @@ export function AppShell({ children }: PropsWithChildren) {
               endSession()
             },
           } : undefined}
-          onLogin={!user && !compactGuestHeader
+          onLogin={!user
             ? () => navigate({ route: 'account', accountMode: 'login', accountPath: 'direct' }) : undefined}
-          onJoin={!user && !compactGuestHeader
+          onJoin={!user
             ? () => navigate({ route: 'account', accountMode: 'signup', accountPath: 'direct' }) : undefined}
         />
       </div>
-      <Breadcrumbs location={currentLocation} home={home} />
       <main className={styles.main}>{children}</main>
     </div>
   )

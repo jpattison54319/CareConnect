@@ -6,26 +6,23 @@ import styles from './SearchHero.module.css'
 const compareSummary = 'Explore tuition, openings, and parent experiences as you compare childcare options.'
 const caregiverSrc = `${import.meta.env.BASE_URL}assets/search/caregiver.webp`
 
-export interface SearchHeroProps {
-  variant?: 'guest' | 'member' | 'advanced-background'
-  zipCode: string
-  onZipCodeChange: (zipCode: string) => void
-  onSubmit: (selection: QuickSearchSelection) => void
+export type SearchHeroProps = {
   onAdvancedSearch: () => void
-  zipRequired?: boolean
   className?: string
-}
+} & (
+  | { variant: 'guest'; onFindMatches: () => void }
+  | {
+    variant?: 'guest' | 'member' | 'advanced-background'
+    onFindMatches?: never
+    zipCode: string
+    onZipCodeChange: (zipCode: string) => void
+    onSubmit: (selection: QuickSearchSelection) => void
+    zipRequired?: boolean
+  }
+)
 
-export function SearchHero({
-  variant = 'guest',
-  zipCode,
-  onZipCodeChange,
-  onSubmit,
-  onAdvancedSearch,
-  zipRequired,
-  className = '',
-}: SearchHeroProps) {
-  const form = { zipCode, onZipCodeChange, onSubmit, zipRequired }
+export function SearchHero(props: SearchHeroProps) {
+  const { variant = 'guest', onAdvancedSearch, className = '' } = props
 
   return (
     <section className={`${styles.hero} ${className}`} data-variant={variant}>
@@ -39,10 +36,16 @@ export function SearchHero({
               ? 'Personalize your childcare search and manage your application process.'
               : compareSummary}
           </Text>
-          {variant === 'guest' ? (
-            <QuickSearchForm {...form} />
+          {props.onFindMatches ? (
+            <Button variant="primary" className={styles.findMatches} onClick={props.onFindMatches}>Find your matches</Button>
           ) : (
-            <QuickSearchForm {...form} variant={variant} onAdvancedSearch={onAdvancedSearch} />
+            <QuickSearchForm
+              {...(variant === 'guest' ? { variant } : { variant, onAdvancedSearch })}
+              zipCode={props.zipCode}
+              onZipCodeChange={props.onZipCodeChange}
+              onSubmit={props.onSubmit}
+              zipRequired={props.zipRequired}
+            />
           )}
         </div>
         {variant === 'guest' && (

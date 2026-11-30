@@ -27,7 +27,7 @@
 }
 
 .marker[data-open="true"] {
-  z-index: 2;
+  z-index: 10;
 }
 
 .pin {

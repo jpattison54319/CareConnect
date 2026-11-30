@@ -1,8 +1,8 @@
-import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import type { MatchBand } from '../results/MatchIndicator'
 import { MapAttribution } from './MapAttribution'
 import { DaycareMarker, MapInfoCard, type MapPosition } from './MapMarkers'
-import { MapProviderPreview, type MapProvider } from './MapProviderPreview'
+import type { MapProvider } from './MapProviderPreview'
 import styles from './MapResultsLayout.module.css'
 
 const mentorMap = `${import.meta.env.BASE_URL}assets/maps/mentor.png`
@@ -63,24 +63,11 @@ export function MapResultsLayout({
   const compact = useSyncExternalStore(subscribeCompact, () => compactQuery.matches)
   const preferPaneToolbar = useSyncExternalStore(subscribeToolbar, () => toolbarQuery.matches)
   const toolbarInPane = fitViewport && (variant === 'member' || preferPaneToolbar)
-  const selected = fitViewport ? markers.find((marker) => marker.id === selectedId) : undefined
-  const previewId = useId()
-  const preview = useRef<HTMLDivElement>(null)
   const scene = useRef<HTMLDivElement>(null)
   const world = useRef<HTMLDivElement>(null)
   const gesture = useRef<{ id: number; x: number; y: number; start: MapPosition } | null>(null)
   const [offset, setOffset] = useState<MapPosition>({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
-
-  useLayoutEffect(() => {
-    if (selectedId) preview.current?.querySelector('button')?.focus({ preventScroll: true })
-  }, [selectedId])
-
-  function closePreview() {
-    const marker = selected && world.current?.querySelector<HTMLElement>(`[data-map-marker="${CSS.escape(selected.provider.id)}"]`)
-    onSelect(null)
-    if (marker) marker.focus({ preventScroll: true })
-  }
 
   function bounds() {
     return {
@@ -154,7 +141,6 @@ export function MapResultsLayout({
               provider: marker.provider,
               position: { x: marker.x, y: marker.y },
               open: selectedId === marker.id,
-              externalPreviewId: fitViewport ? previewId : undefined,
               onOpenChange: (open: boolean) => onSelect(open ? marker.id : null),
               onViewProvider,
             }
@@ -166,23 +152,6 @@ export function MapResultsLayout({
         </div>
         {showAttribution && <MapAttribution className={styles.credit} showExampleNotice={showExampleNotice} />}
       </div>
-      {selected && (
-        <div className={styles.previewOverlay} ref={preview} onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            event.preventDefault()
-            closePreview()
-          }
-        }}>
-          <MapProviderPreview
-            id={previewId}
-            provider={selected.provider}
-            score={'score' in selected ? selected.score : undefined}
-            variant={'letter' in selected ? 'letter' : 'info'}
-            onClose={closePreview}
-            onViewProvider={onViewProvider}
-          />
-        </div>
-      )}
     </section>
   )
 

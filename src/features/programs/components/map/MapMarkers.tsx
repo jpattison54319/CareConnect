@@ -1,4 +1,4 @@
-import { useId, useRef, type CSSProperties } from 'react'
+import { useId, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import type { MatchBand } from '../results/MatchIndicator'
 import { InfoArtwork, LetterArtwork, ScoreArtwork, type MapInfoPhase } from './PinArtwork'
 import { MapProviderPreview, type MapProvider } from './MapProviderPreview'
@@ -27,6 +27,7 @@ function ProviderMarker({
   const generatedId = useId()
   const previewId = externalPreviewId ?? generatedId
   const pin = useRef<HTMLButtonElement>(null)
+  const previewRef = useRef<HTMLDivElement>(null)
   const phase = appearance.kind === 'info' ? appearance.phase : undefined
   const expanded = phase === undefined ? open : phase === 'active'
   const animate = appearance.kind === 'info' && phase === undefined && expanded
@@ -35,6 +36,12 @@ function ProviderMarker({
     '--pin-x': `${position.x}%`,
     '--pin-y': `${position.y}%`,
   } as CSSProperties
+
+  useLayoutEffect(() => {
+    if (expanded && !externalPreviewId) {
+      previewRef.current?.querySelector('button')?.focus({ preventScroll: true })
+    }
+  }, [expanded, externalPreviewId])
 
   function close() {
     onOpenChange(false)
@@ -75,7 +82,7 @@ function ProviderMarker({
         )}
       </button>
       {expanded && !externalPreviewId && (
-        <div className={styles.previewAnchor}>
+        <div ref={previewRef} className={styles.previewAnchor}>
           <MapProviderPreview
             id={previewId}
             provider={provider}

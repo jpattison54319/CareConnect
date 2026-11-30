@@ -176,19 +176,6 @@
   border-radius: 0;
 }
 
-.previewOverlay {
-  position: absolute;
-  z-index: 4;
-  inset-inline-end: var(--cc-space-24);
-  inset-block-end: var(--cc-space-24);
-  inline-size: min(240px, calc(100% - 2 * var(--cc-space-24)));
-  max-block-size: calc(100cqh - 2 * var(--cc-space-24));
-  overflow: auto;
-  border-radius: 10px;
-  box-shadow: 0 4px 6px rgb(0 0 0 / 19%);
-  overscroll-behavior: contain;
-}
-
 .layout[data-fit-viewport] .credit {
   z-index: 3;
 }
@@ -202,12 +189,6 @@
 
   .layout[data-fit-viewport][data-map-variant] .mapShell {
     padding: 0;
-  }
-
-  .previewOverlay {
-    inset-block: var(--cc-space-8) auto;
-    inset-inline-end: var(--cc-space-8);
-    max-block-size: calc(100cqh - var(--cc-space-24));
   }
 }
 

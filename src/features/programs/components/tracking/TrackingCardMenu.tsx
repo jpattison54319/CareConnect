@@ -71,7 +71,7 @@ export function TrackingCardMenu({ providerName, onView, onRemove }: TrackingCar
       <IconButton
         ref={trigger}
         label={`More options for ${providerName}`}
-        icon={<span className={styles.dots}>â‹¯</span>}
+        icon={<span className={styles.dots}>⋯</span>}
         variant="tertiary"
         className={styles.trigger}
         aria-controls={open ? id : undefined}

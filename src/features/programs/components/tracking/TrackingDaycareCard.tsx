@@ -1,6 +1,5 @@
 import type { DragEvent, PointerEvent } from 'react'
 import { Text } from '../../../../design-system/components/text/Text'
-import { TrackingCardMenu } from './TrackingCardMenu'
 import { TrackingMoveActions } from './TrackingMoveActions'
 import type { TrackingCardData, TrackingDestination } from './tracking-board-types'
 import styles from './TrackingDaycareCard.module.css'
@@ -18,7 +17,7 @@ export type TrackingDaycareCardProps = {
 }
 
 export function TrackingDaycareCard({
-  card, onOpenProfile, onMove, destinations, onDragStart, onDragEnd, onTouchStart, moving, onRemove,
+  card, onOpenProfile, onMove, destinations, onDragStart, onDragEnd, onTouchStart, moving,
 }: TrackingDaycareCardProps) {
   const hasExampleMoves = !destinations && (card.back || card.forward)
 
@@ -40,7 +39,6 @@ export function TrackingDaycareCard({
         </h3>
         <div className={styles.cardActions}>
           {onTouchStart && <span className={styles.grip} aria-hidden="true" onPointerDown={onTouchStart} />}
-          {onRemove && <TrackingCardMenu providerName={card.name} onView={() => onOpenProfile(card.id)} onRemove={onRemove} />}
         </div>
       </div>
       <Text as="p" variant="body-s" tone="muted" className={styles.place}>

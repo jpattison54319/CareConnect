@@ -61,18 +61,33 @@
 
 .previewAnchor {
   position: absolute;
-  inset: calc(var(--pin-y) - var(--preview-gap)) 0 auto;
+  top: calc(var(--pin-y) - var(--preview-gap));
+  inset-block-start: calc(var(--pin-y) - var(--preview-gap));
+  bottom: auto;
+  inset-block-end: auto;
   transform: translateY(-100%);
   pointer-events: auto;
 }
 
+.marker:not([data-positioned]) .previewAnchor {
+  left: 0;
+  right: 0;
+  inset-inline: 0;
+}
+
 .marker[data-positioned] .previewAnchor {
-  inset-inline: clamp(8px, calc(var(--pin-x) - 120px), calc(100% - 248px)) auto;
+  left: clamp(8px, calc(var(--pin-x) - 120px), calc(100% - 248px));
+  inset-inline-start: clamp(8px, calc(var(--pin-x) - 120px), calc(100% - 248px));
+  right: auto;
+  inset-inline-end: auto;
   inline-size: min(240px, calc(100% - 16px));
 }
 
 .marker[data-positioned][data-pin-near-top] .previewAnchor {
+  top: calc(var(--pin-y) + 64px);
   inset-block-start: calc(var(--pin-y) + 64px);
+  bottom: auto;
+  inset-block-end: auto;
   transform: none;
 }
 
@@ -98,14 +113,6 @@
   0% { visibility: hidden; opacity: 0; }
   1% { visibility: visible; opacity: 0; }
   100% { visibility: visible; opacity: 1; }
-}
-
-@container map-stage (width < 35rem) {
-  .marker[data-positioned] .previewAnchor,
-  .marker[data-positioned][data-pin-near-top] .previewAnchor {
-    inset-block: auto 8px;
-    transform: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

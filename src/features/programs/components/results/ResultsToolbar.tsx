@@ -17,7 +17,7 @@ export type ResultsToolbarProps = {
   onRemoveFilter?: (id: string) => void
   onAddFilter?: () => void
   compareCount: number
-  onCompare: () => void
+  onCompare?: () => void
   back?: ReactNode
   className?: string
 }
@@ -37,7 +37,7 @@ export function ResultsToolbar({
   const isDirect = variant === 'direct'
   const alternateView = view === 'list' ? 'map' : 'list'
   const hasFilters = filters.length > 0 || !!onAddFilter
-  const compare = compareCount >= 2
+  const compare = onCompare && compareCount >= 2
     ? <Button className={styles.compare} onClick={onCompare}>Compare {compareCount} providers</Button>
     : null
 

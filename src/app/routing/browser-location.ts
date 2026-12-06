@@ -14,8 +14,13 @@ function routeId(value: string): RouteId | undefined {
   return routeIds.find((id) => id === value)
 }
 
+export function isComparisonDesignB(search = window.location.search) {
+  return new URLSearchParams(search).get('design')?.toUpperCase() === 'B'
+}
+
 export function routeHref(location: RouteLocation) {
   const query = new URLSearchParams()
+  if (isComparisonDesignB()) query.set('design', 'B')
   const { route, criteria } = location
   const zip = criteria?.zipCode || location.searchZip
   const params = {

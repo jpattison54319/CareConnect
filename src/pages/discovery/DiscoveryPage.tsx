@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import { routeHref } from '../../app/routing/browser-location'
+import { useLocation } from 'react-router'
+import { isComparisonDesignB, routeHref } from '../../app/routing/browser-location'
 import { useApp } from '../../app/routing/useApp'
 import { Text } from '../../design-system/components/text/Text'
 import { filterProviders } from '../../features/programs/data/filter-providers'
 import { ContextBackLink } from '../../design-system/components/context-back-link/ContextBackLink'
 import { DaycareCardList } from '../../features/programs/components/results/DaycareCardList'
+import { ComparisonTray } from '../../features/programs/components/results/ComparisonTray'
+import { useComparisonMotion } from '../../features/programs/components/results/useComparisonMotion'
+import trayStyles from '../../features/programs/components/results/ComparisonTray.module.css'
 import { EmptyMatches } from '../../features/programs/components/results/LoadingResults'
 import { ResultsToolbar, type ResultsView } from '../../features/programs/components/results/ResultsToolbar'
 import { MapResultsLayout } from '../../features/programs/components/map/MapResultsLayout'
@@ -22,6 +26,8 @@ export function DiscoveryPage() {
   const { session, currentLocation, hasPreferences, updatePreferences, navigate, openOverlay } = useApp()
   const [selectedMarker, setSelectedMarker] = useState<string | null>(null)
   const [selectedIds, setSelectedIds] = useState(getComparisonProviderIds)
+  const designB = isComparisonDesignB(useLocation().search)
+  const { root, layer, flyingId, change } = useComparisonMotion(designB)
   const member = session === 'member'
   const matches = currentLocation.route === 'matches'
   const view: ResultsView = currentLocation.route === 'map' || matches ? 'map' : 'list'
@@ -50,6 +56,23 @@ export function DiscoveryPage() {
     navigate({ route: 'provider-profile', providerId, origin: currentLocation })
   }
 
+  function changeSelection(id: string, checked: boolean, fromTray = false) {
+    change(id, checked, () => {
+      setSelectedIds(checked ? addComparisonProviderId(id) : removeComparisonProviderId(id))
+    }, fromTray)
+  }
+
+  function compare() {
+    navigate({ route: 'comparison', providerIds: selectedIds, origin: currentLocation })
+  }
+
+  const tray = designB && selectedIds.length > 0 && <ComparisonTray
+    ids={selectedIds}
+    flyingId={flyingId}
+    onRemove={id => changeSelection(id, false, true)}
+    onCompare={compare}
+  />
+
   const toolbar = (
     <ResultsToolbar
       variant={matches ? 'matches' : 'direct'}
@@ -59,7 +82,7 @@ export function DiscoveryPage() {
       onRemoveFilter={removeFilter}
       onAddFilter={view === 'list' ? () => openOverlay('criteria') : undefined}
       compareCount={selectedIds.length}
-      onCompare={() => navigate({ route: 'comparison', providerIds: selectedIds, origin: currentLocation })}
+      onCompare={designB ? undefined : compare}
       back={matches ? undefined : <ContextBackLink href={routeHref({ route: home })} onClick={(event) => {
         event.preventDefault()
         navigate({ route: home, origin: null })
@@ -76,13 +99,14 @@ export function DiscoveryPage() {
       selectedIds={selectedIds}
       uniformHeight={!matches}
       openIdentity={view === 'map'}
-      onCompareChange={(id, checked) => setSelectedIds(checked ? addComparisonProviderId(id) : removeComparisonProviderId(id))}
+      onCompareChange={changeSelection}
       onView={viewProvider}
       onRequest={(id) => openOverlay('inquiry', id)}
       onMatchInfo={matches ? () => openOverlay('match-info') : undefined}
     />
 
-  return <div className={styles.page} data-view={view}>
+  return <div ref={root} className={styles.page} data-view={view}>
+    {view === 'map' && tray}
     {view === 'map' ? <MapResultsLayout
       variant={matches ? 'member' : 'guest'}
       fitViewport
@@ -92,6 +116,7 @@ export function DiscoveryPage() {
       selectedId={selectedMarker}
       onSelect={setSelectedMarker}
       onViewProvider={viewProvider}
-    /> : <>{toolbar}{list}</>}
+    /> : <>{toolbar}{tray}{list}</>}
+    {designB && <div ref={layer} className={trayStyles.layer} aria-hidden="true" inert />}
   </div>
 }

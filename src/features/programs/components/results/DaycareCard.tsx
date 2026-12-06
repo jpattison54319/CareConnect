@@ -54,7 +54,7 @@ export function DaycareCard({
   const photo = <img src={provider.imageSrc} alt="" width={176} height={132} className={styles.photo} />
 
   return (
-    <article className={styles.card} aria-label={provider.name} data-result-variant={variant}>
+    <article className={styles.card} aria-label={provider.name} data-provider-id={provider.id} data-result-variant={variant}>
       <div className={styles.layout}>
         <div className={styles.photoSlot}>
           {openIdentity ? (

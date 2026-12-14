@@ -1,3 +1,4 @@
+import { ContextBackLink } from '../../../../design-system/components/context-back-link/ContextBackLink'
 import type { FormEvent } from 'react'
 import { Button } from '../../../../design-system/components/button/Button'
 import { SelectField, type SelectOption } from '../../../../design-system/components/select-field/SelectField'
@@ -136,7 +137,7 @@ export function SearchCriteriaForm<Context extends SearchCriteriaContext>({
         </Text>
       )}
       <div className={styles.actions}>
-        <Button onClick={() => onBack(context)}>{archived ? 'Go back home' : 'Go back'}</Button>
+        <ContextBackLink onClick={() => onBack(context)}>{archived ? 'Go back home' : 'Go back'}</ContextBackLink>
         <Button variant="primary" type="submit" disabled={pending}>Search</Button>
       </div>
     </form>

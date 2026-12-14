@@ -39,7 +39,6 @@ export function ComparisonMatrix({
       <div className={styles.intro}>
         <ContextBackLink
           href={backHref}
-          variant="comparison"
           className={styles.back}
           onClick={
             onBack

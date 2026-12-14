@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { useLocation } from 'react-router'
 import { isComparisonDesignB, routeHref } from '../../app/routing/browser-location'
 import { useApp } from '../../app/routing/useApp'
@@ -83,10 +83,6 @@ export function DiscoveryPage() {
       onAddFilter={view === 'list' ? () => openOverlay('criteria') : undefined}
       compareCount={selectedIds.length}
       onCompare={designB ? undefined : compare}
-      back={matches ? undefined : <ContextBackLink href={routeHref({ route: home })} onClick={(event) => {
-        event.preventDefault()
-        navigate({ route: home, origin: null })
-      }}>Back to homepage</ContextBackLink>}
     />
   )
 
@@ -106,6 +102,11 @@ export function DiscoveryPage() {
     />
 
   return <div ref={root} className={styles.page} data-view={view}>
+    {!matches && <ContextBackLink className={styles.back} href={routeHref({ route: home })}
+      onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+        event.preventDefault()
+        navigate({ route: home, origin: null })
+      }}>Back to homepage</ContextBackLink>}
     {view === 'map' && tray}
     {view === 'map' ? <MapResultsLayout
       variant={matches ? 'member' : 'guest'}

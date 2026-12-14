@@ -72,7 +72,6 @@ export function ProviderProfileLayout({
       {header}
       <div className={styles.content}>
         <ContextBackLink
-          variant="profile"
           href={backHref}
           className={styles.back}
           onClick={

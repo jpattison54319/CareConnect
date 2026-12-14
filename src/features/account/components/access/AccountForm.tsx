@@ -1,3 +1,4 @@
+import { ContextBackLink } from '../../../../design-system/components/context-back-link/ContextBackLink'
 import { useEffect, useId, useRef, type FormEvent } from 'react'
 import { Button } from '../../../../design-system/components/button/Button'
 import { Text } from '../../../../design-system/components/text/Text'
@@ -88,6 +89,7 @@ export function AccountForm({
 
   return (
     <section className={`${styles.stage} ${className}`} data-path={path} data-mode={mode} data-notice={guidedCount != null}>
+      <ContextBackLink className={styles.back} onClick={onBack}>Back</ContextBackLink>
       {guidedCount != null && <GuidedMatchNotice count={guidedCount} className={styles.notice} />}
       <div className={styles.intro}>
         <Text as="h1" variant="heading-1" tone="inherit" id={id}>
@@ -136,9 +138,6 @@ export function AccountForm({
           </div>
         )}
       </form>
-      <div className={styles.footer}>
-        <Button variant="tertiary" size="compact" className={styles.back} onClick={onBack}>Back</Button>
-      </div>
     </section>
   )
 }

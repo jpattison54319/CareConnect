@@ -96,7 +96,7 @@ export function GuidedPreferences({ step, member, values, onChange, onNext, onBa
       actions={<WizardActions
         step={step}
         flow={member ? 'member' : 'guest'}
-        back={onCancel ? { label: 'Cancel', onActivate: onCancel } : { label: 'Back', onActivate: onBack }}
+        back={onCancel ? { label: 'Cancel', onActivate: onCancel, cancel: true } : { label: 'Back', onActivate: onBack }}
         next={{ label: nextLabel ?? (member && step === 6 ? 'View my caregiver matches' : 'Next'), onActivate: next }}
       />}
     >

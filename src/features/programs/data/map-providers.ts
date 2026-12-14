@@ -1,7 +1,8 @@
-import type { MapMarkerPoint } from '../components/map/MapResultsLayout'
+import type { MapMarkerPoint } from '../model/map-location'
 import type { KnownProviderId, Provider } from '../model/provider'
+import { mentorPoint } from './mentor-map'
 
-// Provider-linked markers from I484:1721 and 502:7900. Repeated example pins have no distinct provider destination.
+// Provider-linked example markers from I484:1721 and 502:7900.
 const letterPositions = {
   primrose: ['A', 140, 205],
   'little-oaks': ['B', 275, 224],
@@ -22,9 +23,12 @@ export function makeMapMarkers(providers: readonly Provider[], scored: boolean):
     if (!point) return []
     if (scored) {
       const [x, y] = scorePositions[id]
-      return [{ id, provider, x: x / 711 * 100, y: y / 886 * 100, score: provider.score, band: provider.band }]
+      return [{
+        id, provider, coordinates: mentorPoint(x / 711, (y + 60) / 886),
+        score: provider.score, band: provider.band,
+      }]
     }
     const [letter, x, y] = point
-    return [{ id, provider, x: x / 689 * 100, y: y / 742 * 100, letter }]
+    return [{ id, provider, coordinates: mentorPoint(x / 689, (y + 48) / 742), letter }]
   })
 }

@@ -7,16 +7,13 @@
 }
 
 .intro {
-  padding: var(--cc-space-32) var(--cc-page-gutter, var(--cc-space-16));
+  display: grid;
+  padding: var(--cc-space-16) var(--cc-page-gutter, var(--cc-space-16)) var(--cc-space-32);
 }
 
 .back {
-  display: block;
-  inline-size: fit-content;
-}
-
-.back span:not([aria-hidden]) {
-  text-decoration: underline;
+  justify-self: start;
+  margin-block-end: 10px;
 }
 
 .title,

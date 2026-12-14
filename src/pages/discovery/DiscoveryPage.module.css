@@ -1,13 +1,14 @@
 .page {
   --cc-provider-list-inset: 0px;
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-inline-size: 0;
   padding-inline: var(--cc-page-gutter);
   background: var(--cc-color-page);
 }
+
 .page[data-view='map'] {
-  display: flex;
-  flex-direction: column;
   min-block-size: 0;
 }
 
@@ -17,4 +18,9 @@
 
 .empty {
   margin: var(--cc-space-16) 0;
+}
+
+.back {
+  align-self: flex-start;
+  margin-block: var(--cc-space-16) 2px;
 }

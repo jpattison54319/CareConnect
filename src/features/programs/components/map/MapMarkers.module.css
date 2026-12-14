@@ -18,12 +18,25 @@
   --preview-gap: 22px;
 }
 
-.marker[data-positioned] {
-  position: absolute;
-  inset: 0;
+.marker[data-map-pin] {
   inline-size: auto;
   block-size: auto;
-  pointer-events: none;
+}
+
+.marker[data-map-pin] .pin {
+  position: relative;
+  inset: auto;
+  display: block;
+  transform: none;
+}
+
+.marker[data-map-pin][data-intro] .pin {
+  animation-name: mapped-marker-hop;
+}
+
+@keyframes mapped-marker-hop {
+  0%, 100% { transform: translateY(0); }
+  33.1492%, 66.8508% { transform: translateY(-30px); }
 }
 
 .marker[data-open="true"] {
@@ -69,26 +82,10 @@
   pointer-events: auto;
 }
 
-.marker:not([data-positioned]) .previewAnchor {
+.previewAnchor {
   left: 0;
   right: 0;
   inset-inline: 0;
-}
-
-.marker[data-positioned] .previewAnchor {
-  left: clamp(8px, calc(var(--pin-x) - 120px), calc(100% - 248px));
-  inset-inline-start: clamp(8px, calc(var(--pin-x) - 120px), calc(100% - 248px));
-  right: auto;
-  inset-inline-end: auto;
-  inline-size: min(240px, calc(100% - 16px));
-}
-
-.marker[data-positioned][data-pin-near-top] .previewAnchor {
-  top: calc(var(--pin-y) + 64px);
-  inset-block-start: calc(var(--pin-y) + 64px);
-  bottom: auto;
-  inset-block-end: auto;
-  transform: none;
 }
 
 .marker[data-static-phase="spin-1"] .pin,

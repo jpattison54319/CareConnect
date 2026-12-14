@@ -1,23 +1,19 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps } from 'react'
 import { Icon } from '../icon/Icon'
 import styles from './ContextBackLink.module.css'
 
-export type ContextBackLinkProps = ComponentProps<'a'> & {
-  href: string
-  children: ReactNode
-  variant?: 'results' | 'profile' | 'comparison'
-}
+export type ContextBackLinkProps =
+  | (ComponentProps<'a'> & { href: string })
+  | (ComponentProps<'button'> & { href?: never })
 
-export function ContextBackLink({
-  children,
-  className = '',
-  variant = 'results',
-  ...props
-}: ContextBackLinkProps) {
-  return (
-    <a {...props} className={`${styles.link} ${styles[variant]} ${className}`}>
-      {variant === 'profile' ? <Icon name="chevron" className={styles.chevron} /> : <span aria-hidden="true">{'< '}</span>}
-      {children}
-    </a>
-  )
+export function ContextBackLink(props: ContextBackLinkProps) {
+  const className = `${styles.link} ${props.className ?? ''}`
+  const content = <>
+    <Icon name="chevron" className={styles.chevron} />
+    <span>{props.children}</span>
+  </>
+
+  return props.href !== undefined
+    ? <a {...props} className={className}>{content}</a>
+    : <button type="button" {...props} className={className}>{content}</button>
 }

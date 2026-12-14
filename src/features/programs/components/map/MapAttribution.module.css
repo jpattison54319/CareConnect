@@ -9,7 +9,7 @@
 }
 
 .notice,
-.source {
+.sources {
   background: var(--cc-grayscale-0);
 }
 
@@ -18,26 +18,40 @@
   padding: 6px 9px;
 }
 
-.source {
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--cc-space-8);
   margin-inline-start: auto;
   padding: 4px 6px;
   color: var(--cc-grayscale-900);
   font-family: var(--cc-font-body);
   font-size: var(--cc-font-size-caption);
   line-height: var(--cc-line-height-caption);
-  text-decoration: none;
   pointer-events: auto;
 }
 
-.source:hover {
+.live .sources {
+  position: absolute;
+  inset: auto 0 0 auto;
+  border-radius: var(--cc-radius-6);
+}
+
+.sources a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sources a:hover {
   text-decoration: underline;
 }
 
-.source:active {
+.sources a:active {
   color: var(--cc-color-action-active);
 }
 
-.source:focus-visible {
+.sources a:focus-visible {
   outline: var(--cc-focus-width) solid var(--cc-color-focus);
   outline-offset: var(--cc-focus-offset, 2px);
 }

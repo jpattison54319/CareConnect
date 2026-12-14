@@ -1,0 +1,104 @@
+.stage,
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.stage {
+  color: var(--cc-color-text);
+  background: var(--cc-grayscale-100);
+}
+
+.canvas :global(.maplibregl-canvas:focus-visible) {
+  outline: var(--cc-focus-width) solid var(--cc-color-focus);
+  outline-offset: calc(-1 * var(--cc-focus-width));
+}
+
+.marker[data-selected="true"] {
+  z-index: 1;
+}
+
+.credit {
+  position: absolute;
+  z-index: 2;
+  inset: 8px;
+}
+
+.controls {
+  position: absolute;
+  z-index: 3;
+  inset: 8px 8px auto auto;
+  display: grid;
+  gap: var(--cc-space-4);
+}
+
+.controls .control {
+  --button-height: 40px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.controls .control:hover:enabled {
+  --button-fill: var(--cc-grayscale-100);
+}
+
+.recenterIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 15px;
+  block-size: 15px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.recenterIcon::after {
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: inherit;
+  background: currentColor;
+  content: '';
+}
+
+.preview {
+  position: absolute;
+  z-index: 4;
+  inline-size: min(240px, calc(100% - 64px));
+  max-block-size: calc(100% - 38px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgb(0 0 0 / 19%);
+}
+
+.loading,
+.unavailable {
+  position: absolute;
+  z-index: 2;
+  inset: auto 56px 34px 8px;
+  inline-size: fit-content;
+  padding: var(--cc-space-8);
+  border-radius: var(--cc-radius-6);
+  background: var(--cc-grayscale-0);
+  font-size: var(--cc-font-size-body-s);
+}
+
+.loading {
+  pointer-events: none;
+}
+
+.unavailable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cc-space-8);
+}
+
+.unavailable .retry {
+  --button-height: 36px;
+}
+
+@media (pointer: coarse) {
+  .controls .control {
+    --button-height: 44px;
+  }
+}

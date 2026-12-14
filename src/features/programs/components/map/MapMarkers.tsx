@@ -1,18 +1,16 @@
-import { useId, useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
 import type { MatchBand } from '../results/MatchIndicator'
 import { InfoArtwork, LetterArtwork, ScoreArtwork, type MapInfoPhase } from './PinArtwork'
 import { MapProviderPreview, type MapProvider } from './MapProviderPreview'
 import styles from './MapMarkers.module.css'
 
 export type { MapInfoPhase } from './PinArtwork'
-export type MapPosition = { x: number; y: number }
 
 export type MarkerProps = {
   provider: MapProvider
   open: boolean
   onOpenChange: (open: boolean) => void
   onViewProvider: (id: string) => void
-  position?: MapPosition
   externalPreviewId?: string
 }
 
@@ -22,7 +20,7 @@ type PinStyle =
   | { kind: 'info'; score: number; band: MatchBand; phase?: MapInfoPhase }
 
 function ProviderMarker({
-  provider, open, onOpenChange, onViewProvider, position, appearance, externalPreviewId,
+  provider, open, onOpenChange, onViewProvider, appearance, externalPreviewId,
 }: MarkerProps & { appearance: PinStyle }) {
   const generatedId = useId()
   const previewId = externalPreviewId ?? generatedId
@@ -32,10 +30,6 @@ function ProviderMarker({
   const expanded = phase === undefined ? open : phase === 'active'
   const animate = appearance.kind === 'info' && phase === undefined && expanded
   const markerName = appearance.kind === 'letter' ? `Marker ${appearance.letter}` : `${appearance.score}% match`
-  const coords = position && {
-    '--pin-x': `${position.x}%`,
-    '--pin-y': `${position.y}%`,
-  } as CSSProperties
 
   useLayoutEffect(() => {
     if (expanded && !externalPreviewId) {
@@ -51,13 +45,11 @@ function ProviderMarker({
   return (
     <div
       className={styles.marker}
-      data-positioned={position ? 'true' : undefined}
-      data-pin-near-top={position && position.y < 22 ? 'true' : undefined}
+      data-map-pin={externalPreviewId ? 'true' : undefined}
       data-open={expanded}
       data-kind={appearance.kind}
       data-static-phase={phase}
       data-intro={animate || undefined}
-      style={coords}
       onKeyDown={event => {
         if (expanded && event.key === 'Escape') {
           event.stopPropagation()
@@ -70,7 +62,7 @@ function ProviderMarker({
         type="button"
         ref={pin}
         aria-label={`${markerName}, ${provider.name}`}
-        data-map-marker={position ? provider.id : undefined}
+        data-map-marker={externalPreviewId ? provider.id : undefined}
         aria-expanded={expanded}
         aria-controls={expanded ? previewId : undefined}
         onClick={() => onOpenChange(!expanded)}

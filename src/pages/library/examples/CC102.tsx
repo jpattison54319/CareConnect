@@ -108,8 +108,7 @@ export default function CC102() {
         <h2>Return links</h2>
         <div className={styles.links}>
           <ContextBackLink href="#cc102-buttons">Back to homepage</ContextBackLink>
-          <ContextBackLink href="#cc102-tabs" variant="profile">Back to matches</ContextBackLink>
-          <ContextBackLink href="#cc102-tabs" variant="comparison">Back to matches</ContextBackLink>
+          <ContextBackLink onClick={() => setActivation('Back selected.')}>Back</ContextBackLink>
         </div>
       </section>
 
@@ -136,9 +135,9 @@ export default function CC102() {
           description={dialogs[dialog].description}
           onClose={reason => dismiss(closeMessages[reason])}
         >
-          <Button variant="primary" onClick={() => dismiss(`${dialogs[dialog].action} selected.`)}>
-            {dialogs[dialog].action}
-          </Button>
+          {dialog === 'confirmation'
+            ? <ContextBackLink onClick={() => dismiss('Back to provider selected.')}>Back to provider</ContextBackLink>
+            : <Button variant="primary" onClick={() => dismiss(`${dialogs[dialog].action} selected.`)}>{dialogs[dialog].action}</Button>}
         </Dialog>
       )}
     </div>

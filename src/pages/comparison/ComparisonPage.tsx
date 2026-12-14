@@ -11,7 +11,7 @@ import {
   removeComparisonProviderId,
 } from '../../features/programs/data/comparison-storage'
 import { Text } from '../../design-system/components/text/Text'
-import { Button } from '../../design-system/components/button/Button'
+import { ContextBackLink } from '../../design-system/components/context-back-link/ContextBackLink'
 import styles from './ComparisonPage.module.css'
 
 export function ComparisonPage() {
@@ -49,16 +49,14 @@ export function ComparisonPage() {
   if (comparisonProviders.length === 0) {
     return (
       <div className={styles.emptyContainer}>
+        <ContextBackLink onClick={() => goBack(currentLocation.origin ?? { route: 'results' })}>
+          {backLabel}
+        </ContextBackLink>
         <div className={styles.emptyCard}>
           <Text as="h2" variant="display-s">No providers selected for comparison</Text>
           <Text as="p" tone="muted">
             Select providers from search results or matches to compare them side by side.
           </Text>
-          <div className={styles.emptyActions}>
-            <Button variant="primary" onClick={() => goBack(currentLocation.origin ?? { route: 'results' })}>
-              {backLabel}
-            </Button>
-          </div>
         </div>
       </div>
     )

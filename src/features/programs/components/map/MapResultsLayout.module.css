@@ -18,11 +18,6 @@
   padding: var(--cc-space-16);
 }
 
-.world {
-  position: absolute;
-  inset: 0;
-}
-
 .toolbar {
   grid-area: toolbar;
   min-inline-size: 0;
@@ -45,7 +40,8 @@
 
 .scene {
   position: relative;
-  container: map-stage / inline-size;
+  overflow: hidden;
+  background: var(--cc-grayscale-100);
   isolation: isolate;
   aspect-ratio: 689 / 742;
 }
@@ -54,24 +50,13 @@
   aspect-ratio: 711 / 886;
 }
 
-.mapBackground {
+.loading {
   position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  user-select: none;
+  inset: auto auto 8px 8px;
 }
 
-/* Guest map background I484:1721;484:1649. The member map uses square corners. */
-.layout[data-map-variant="guest"] .mapBackground {
+.layout[data-map-variant="guest"] .scene {
   border-radius: var(--cc-radius-16);
-}
-
-.credit {
-  position: absolute;
-  z-index: 1;
-  inset: 12px 98px auto 12px;
 }
 
 @media (min-width: 62rem) {
@@ -135,49 +120,10 @@
 }
 
 .layout[data-fit-viewport] .scene {
-  container: map-stage / size;
   inline-size: 100%;
   min-block-size: 0;
   max-inline-size: none;
-  overflow: clip;
   aspect-ratio: auto;
-  cursor: grab;
-  touch-action: none;
-}
-
-.layout[data-fit-viewport="true"][data-map-variant="guest"] .scene {
-  border-radius: var(--cc-radius-16);
-}
-
-.scene[data-dragging] {
-  cursor: grabbing;
-}
-
-.scene:focus-visible {
-  outline: var(--cc-focus-width) solid var(--cc-color-focus);
-  outline-offset: calc(-1 * var(--cc-focus-width));
-}
-
-.layout[data-fit-viewport] .world {
-  --map-width: max(120cqw, calc(120cqh * 705 / 694));
-  --map-height: calc(var(--map-width) * 694 / 705);
-  --map-limit-x: calc((var(--map-width) - 100cqw) / 2);
-  --map-limit-y: calc((var(--map-height) - 100cqh) / 2);
-  inset: 50% auto auto 50%;
-  inline-size: var(--map-width);
-  block-size: var(--map-height);
-  transform: translate(
-    calc(-50% + clamp(-1 * var(--map-limit-x), var(--map-x), var(--map-limit-x))),
-    calc(-50% + clamp(-1 * var(--map-limit-y), var(--map-y), var(--map-limit-y)))
-  );
-}
-
-.layout[data-fit-viewport] .mapBackground {
-  border-radius: 0;
-}
-
-.layout[data-fit-viewport] .credit {
-  z-index: 3;
 }
 
 @media (width < 62rem) {
@@ -189,12 +135,6 @@
 
   .layout[data-fit-viewport][data-map-variant] .mapShell {
     padding: 0;
-  }
-}
-
-@container map-stage (width < 35rem) {
-  .credit {
-    inset-inline-end: var(--cc-space-12);
   }
 }
 
@@ -216,5 +156,20 @@
   .scene {
     inline-size: min(100%, 31rem);
     margin-inline: auto;
+  }
+}
+
+@media (height < 540px) {
+  .layout[data-fit-viewport][data-map-variant] .content {
+    container-type: inline-size;
+    grid-template-rows: auto;
+  }
+
+  .layout[data-fit-viewport] .scene {
+    min-block-size: max(240px, 50dvh);
+  }
+
+  .layout[data-fit-viewport] .resultList {
+    overflow: visible;
   }
 }

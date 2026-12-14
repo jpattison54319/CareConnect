@@ -1,4 +1,5 @@
-import type { MapMarkerPoint } from '../../features/programs/components/map/MapResultsLayout'
+import { mentorPoint } from '../../features/programs/data/mentor-map'
+import type { MapMarkerPoint } from '../../features/programs/model/map-location'
 import { libraryProviders } from './providers'
 
 export const matchedProviders = libraryProviders.map(provider => ({
@@ -24,7 +25,7 @@ const letterPositions = [
   ['G', 292, 458, 1], ['H', 512, 346, 1], ['I', 570, 265, 3], ['J', 469, 480, 1],
 ] as const
 export const guestMarkers: readonly MapMarkerPoint[] = letterPositions.map(([letter, x, y, index]) => ({
-  id: letter, letter, x: x / 689 * 100, y: y / 742 * 100, provider: guestMapProviders[index],
+  id: letter, letter, coordinates: mentorPoint(x / 689, (y + 48) / 742), provider: guestMapProviders[index],
 }))
 
 // 502:7900 places these four active instances over a 711 × 886 map.
@@ -38,8 +39,7 @@ const previewReportDates = {
 export const memberMarkers: readonly MapMarkerPoint[] = matchedProviders.map((provider, index) => ({
   id: provider.id,
   provider: { ...provider, reportDate: previewReportDates[provider.id] },
-  x: scorePositions[index][0] / 711 * 100,
-  y: scorePositions[index][1] / 886 * 100,
+  coordinates: mentorPoint(scorePositions[index][0] / 711, (scorePositions[index][1] + 60) / 886),
   score: provider.score, band: provider.band,
 }))
 

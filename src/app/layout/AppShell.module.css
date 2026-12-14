@@ -55,3 +55,14 @@
   flex-direction: column;
   width: 100%;
 }
+
+@media (height < 540px) {
+  .appContainer:is([data-fit='map'], [data-fit='matches']) {
+    block-size: auto;
+    min-block-size: 100dvh;
+  }
+
+  .appContainer:is([data-fit='map'], [data-fit='matches']) .main {
+    overflow: visible;
+  }
+}

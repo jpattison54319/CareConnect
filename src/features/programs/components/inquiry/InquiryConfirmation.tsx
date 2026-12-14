@@ -1,4 +1,4 @@
-import { Button } from '../../../../design-system/components/button/Button'
+import { ContextBackLink } from '../../../../design-system/components/context-back-link/ContextBackLink'
 import type { InquiryRecipient } from './InquiryForm'
 
 export interface InquiryConfirmationProps {
@@ -8,6 +8,6 @@ export interface InquiryConfirmationProps {
 
 export function InquiryConfirmation({ recipient, onReturn }: InquiryConfirmationProps) {
   return (
-    <Button variant="primary" size="compact" onClick={() => onReturn(recipient)}>Back to provider</Button>
+    <ContextBackLink onClick={() => onReturn(recipient)}>Back to provider</ContextBackLink>
   )
 }

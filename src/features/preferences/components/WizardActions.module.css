@@ -1,7 +1,7 @@
 /* Wizard actions 404:4013, 406:4186 and 584:8623 use wide, 48px pill silhouettes. */
 .actions {
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--cc-space-12);
   padding: 21px var(--cc-page-gutter, 15px) 21px var(--cc-page-gutter, 19px);
